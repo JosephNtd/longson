@@ -1,3 +1,5 @@
+// Đã bỏ chương "Kinh tế – Xã hội" (22/12/2026). Id DOM giữ nguyên (chapter-01/03/04/05)
+// để không vỡ các liên kết; chỉ số hiển thị được đánh lại 01–04.
 export const NAV_CHAPTERS = [
   {
     "id": "chapter-01",
@@ -6,29 +8,49 @@ export const NAV_CHAPTERS = [
     "fullTitle": "Thông tin chung"
   },
   {
-    "id": "chapter-02",
-    "num": "02",
-    "label": "Kinh tế",
-    "fullTitle": "Kinh tế – Xã hội"
-  },
-  {
     "id": "chapter-03",
-    "num": "03",
+    "num": "02",
     "label": "Du lịch",
     "fullTitle": "Phát triển du lịch"
   },
   {
     "id": "chapter-04",
-    "num": "04",
+    "num": "03",
     "label": "Ẩm thực",
     "fullTitle": "Ẩm thực địa phương"
   },
   {
     "id": "chapter-05",
-    "num": "05",
+    "num": "04",
     "label": "Phong tục",
     "fullTitle": "Phong tục tập quán"
   }
+];
+
+// Nhận diện trên navbar: logo đơn vị thực hiện + tên trang + slogan.
+// Thêm logo Hội Sinh viên: chép file ảnh vào public/images/brand/ rồi bỏ comment dòng "hoi".
+export const SITE_BRAND = {
+  "name": "Long Sơn",
+  "slogan": "Du lịch cộng đồng",
+  "orgLogos": [
+    {
+      "id": "doan",
+      "src": "/images/brand/logo-doan-tncs-hcm.webp",
+      "alt": "Huy hiệu Đoàn TNCS Hồ Chí Minh",
+      "width": 174,
+      "height": 192
+    }
+    // { "id": "hoi", "src": "/images/brand/logo-hoi-sinh-vien.webp", "alt": "Biểu trưng Hội Sinh viên Việt Nam", "width": 192, "height": 192 }
+  ]
+};
+
+// Thanh liên kết nổi bên phải màn hình (SocialRail.jsx). Thứ tự ở đây = thứ tự từ trên xuống.
+// TODO: thay các link mẫu bên dưới bằng trang Facebook, TikTok, Zalo và form khảo sát thật.
+export const SOCIAL_LINKS = [
+  { "id": "facebook", "label": "Facebook", "href": "https://www.facebook.com/" },
+  { "id": "tiktok", "label": "TikTok", "href": "https://www.tiktok.com/" },
+  { "id": "zalo", "label": "Zalo", "href": "https://zalo.me/" },
+  { "id": "survey", "label": "Khảo sát ý kiến", "href": "https://docs.google.com/forms/" }
 ];
 
 export const HERO_DATA = {
@@ -42,21 +64,27 @@ export const HERO_DATA = {
   "highlights": [
     {
       "num": "01",
+      "kicker": "TỔNG QUAN",
+      "badge": "overview",
       "title": "Thông tin chung",
       "sub": "Xã đảo nằm giữa ba nhánh sông lớn",
       "target": "chapter-01"
     },
     {
       "num": "02",
-      "title": "Kinh tế – Xã hội",
-      "sub": "Nuôi hàu, làm muối và nhịp sống cửa sông",
-      "target": "chapter-02"
-    },
-    {
-      "num": "03",
+      "kicker": "TRẢI NGHIỆM",
+      "badge": "heritage",
       "title": "Phát triển du lịch",
       "sub": "Di sản Nhà Lớn, sông nước và sinh thái đước",
       "target": "chapter-03"
+    },
+    {
+      "num": "03",
+      "kicker": "ĐẶC SẢN",
+      "badge": "river",
+      "title": "Ẩm thực địa phương",
+      "sub": "Hương vị cửa sông Chà Và & chân núi Nứa",
+      "target": "chapter-04"
     }
   ]
 };
@@ -261,68 +289,8 @@ export const GENERAL_INFO_DATA = {
   }
 };
 
-export const ECONOMY_SECTION = {
-  "kicker": "02 · Kinh tế – Xã hội",
-  "heading": "Từ ruộng muối, bè hàu đến vùng công nghiệp mới",
-  "dossierCtaLabel": "Đọc hồ sơ chi tiết Phần 02"
-};
-
-export const ECONOMY_CHAPTERS = [
-  {
-    "id": "salt-making",
-    "num": "01 / 03",
-    "tide": "SINH KẾ TRUYỀN THỐNG",
-    "era": "Trước khi có cầu nối đảo · Nghề muối & chài lưới",
-    "title": "Ruộng muối mùa khô và nghề chài lưới",
-    "place": "Vùng vịnh Gành Rái · Diêm dân Long Sơn",
-    "washColor": "rgba(214, 176, 118, 0.20)",
-    "image": "/images/places/salt-fields.webp",
-    "imageCaption": "Những ô ruộng muối thủ công phụ thuộc chặt vào nắng gió mùa khô và thủy triều.",
-    "paragraphs": [
-      "Khi Long Sơn còn tách biệt bằng phà đò, đời sống cư dân chủ yếu dựa vào những ô ruộng muối vùng vịnh Gành Rái và đánh bắt thủy sản gần bờ.",
-      "Nghề muối vất vả và phụ thuộc hoàn toàn vào nắng gió những tháng đầu năm; đến nay diện tích làm muối thu hẹp dần khi lao động trẻ chuyển sang ngành nghề khác."
-    ],
-    "footnote": "Vụ muối chính thường diễn ra từ tháng 12 đến tháng 4 âm lịch.",
-    "shortLabel": "01 Nghề muối"
-  },
-  {
-    "id": "oyster-aquaculture",
-    "num": "02 / 03",
-    "tide": "KINH TẾ THỦY SẢN CHỦ LỰC",
-    "era": "Từ cuối thập niên 1990 · Nước lợ sông Chà Và",
-    "title": "Nghề nuôi hàu sữa và thủy sản trên sông",
-    "place": "Sông Chà Và · Làng bè nuôi hàu Long Sơn",
-    "washColor": "rgba(116, 170, 156, 0.22)",
-    "image": "/images/places/be-hau.webp",
-    "imageCaption": "Các dãy nhà bè nuôi hàu dọc sông Chà Và tạo nguồn thu ổn định cho nhiều hộ gia đình.",
-    "paragraphs": [
-      "Nhờ vùng nước lợ giao thoa giữa sông và biển giàu phù sa từ rừng đước, người dân phát triển mạnh nghề nuôi hàu lồng bè, sò huyết và cá mú.",
-      "Đây là nguồn thu ổn định lâu năm của nhiều hộ gia đình trên đảo, đồng thời tạo nền cho dịch vụ ăn uống tại nhà bè hình thành một cách tự nhiên."
-    ],
-    "footnote": "Hàu nuôi tự nhiên dựa vào nguồn phù sa sẵn có, thu hoạch rộ nhất vào mùa khô.",
-    "shortLabel": "02 Nuôi hàu"
-  },
-  {
-    "id": "new-industry",
-    "num": "03 / 03",
-    "tide": "CHUYỂN DỊCH CƠ CẤU",
-    "era": "Giai đoạn hiện nay · Hạ tầng & Công nghiệp mới",
-    "title": "Tổ hợp Hóa dầu Long Sơn và nhịp sống mới",
-    "place": "Hạ tầng cầu Chà Và – Gò Găng & Công nghiệp LSP",
-    "washColor": "rgba(118, 134, 146, 0.20)",
-    "image": "/images/places/industry-bridge.webp",
-    "imageCaption": "Cầu vượt sông và khu vực phát triển công nghiệp nhìn từ cửa sông nước lợ.",
-    "paragraphs": [
-      "Cùng với cầu Chà Và, cầu Gò Găng và khu vực cảng nước sâu lân cận, sự xuất hiện của Tổ hợp Hóa dầu Long Sơn (LSP) làm tỷ trọng công nghiệp và dịch vụ kỹ thuật tăng lên rõ rệt.",
-      "Hạ tầng khang trang hơn và có thêm cơ hội việc làm tại chỗ, nhưng cũng đặt ra yêu cầu giữ gìn chất lượng nguồn nước cho vùng bè hàu và dải rừng ngập mặn."
-    ],
-    "footnote": "Bài toán song hành: phát triển công nghiệp đi kèm bảo vệ sinh kế thủy sản bản địa.",
-    "shortLabel": "03 Công nghiệp"
-  }
-];
-
 export const TOURISM_SECTION = {
-  "kicker": "03 · Phát triển du lịch",
+  "kicker": "02 · Phát triển du lịch",
   "heading": "Từ sức hút bản địa đến định hướng du lịch xanh 2030",
   "lead": "Cách TP.HCM khoảng 2 giờ di chuyển qua QL51 và cầu Chà Và, Long Sơn hướng tới mô hình du lịch cộng đồng gắn bảo tồn: giữ nếp Nhà Lớn, mở rộng trải nghiệm làng nghề và bảo vệ vùng đệm rừng ngập mặn.",
   "itineraryKicker": "Gợi ý 1 ngày chậm trên đảo",
@@ -423,7 +391,7 @@ export const DAY_ITINERARY = [
 ];
 
 export const CULINARY_SHOWCASE = {
-  "sectionKicker": "04 · Ẩm thực địa phương",
+  "sectionKicker": "03 · Ẩm thực địa phương",
   "sectionTitle": "Hương vị cửa sông Chà Và & chân núi Nứa",
   "marqueeText": "HÀU SỮA CHÀ VÀ · SÒ HUYẾT SỐT ME · VẸM XANH NƯỚNG SẢ · CÁ DỨA MỘT NẮNG · GÀ NƯỚNG CƠM LAM · ",
   "featuredDishes": [
@@ -691,7 +659,7 @@ export const CULINARY_SHOWCASE = {
   },
   "seasonLabel": "Mùa vụ & Vị đặc trưng",
   "hoverHint": "Rê ngang trên đĩa để xoay xem",
-  "dossierCtaLabel": "Đọc hồ sơ ẩm thực Phần 04",
+  "dossierCtaLabel": "Đọc hồ sơ ẩm thực Phần 03",
   "riverStops": [
     "Xuôi dòng Chà Và · Nước lớn vào bè",
     "Bãi bồi cửa sông · Cọc vẹm xanh"
@@ -700,13 +668,13 @@ export const CULINARY_SHOWCASE = {
 };
 
 export const CUSTOMS_SECTION = {
-  "kicker": "05 · Phong tục tập quán",
+  "kicker": "04 · Phong tục tập quán",
   "heading": "Nếp sống Đạo Ông Trần dưới mái ngói âm dương 1910",
   "image": "/images/places/nha-lon.webp",
   "imageAlt": "Hành lang mái ngói âm dương và cột gỗ lim tại Nhà Lớn Long Sơn",
   "caption": "Di tích kiến trúc nghệ thuật Quốc gia · Nhà Lớn Long Sơn (Đền Ông Trần)",
   "quoteSource": "Đạo Ông Trần · Xã đảo Long Sơn",
-  "dossierCtaLabel": "Đọc hồ sơ chi tiết Phần 05"
+  "dossierCtaLabel": "Đọc hồ sơ chi tiết Phần 04"
 };
 
 export const HERITAGE_QUOTE = "Giữa những đổi thay của cầu đường và công nghiệp mới, người Long Sơn vẫn giữ nguyên nếp đi chân trần vào sân Nhà Lớn, đãi khách bát cơm chay miễn phí và giữ sự bình đẳng đến tận cuối đời.";
@@ -746,6 +714,7 @@ export const SITE_FOOTER = {
   "backToTopLabel": "Về đầu trang",
   "colophonLeft": "Long Sơn · TP. Hồ Chí Minh",
   "colophonRight": "Ghi chép từ vùng cửa sông",
+  "copyright": "© 2026 Thiết kế bởi Đoàn - Hội Trường Cao đẳng Công nghệ Thủ Đức",
   "postcards": [
     {
       "src": "/images/places/hero-river.webp",
@@ -799,43 +768,8 @@ export const CHAPTER_DOSSIERS = {
       }
     ]
   },
-  "chapter-02": {
-    "num": "02",
-    "kicker": "Hồ sơ chuyên đề · Kinh tế – Xã hội",
-    "title": "Chuyển dịch cơ cấu: Song hành truyền thống và công nghiệp mới",
-    "heroImage": "/images/places/industry-bridge.webp",
-    "lead": "Nền kinh tế xã đảo Long Sơn mang nét giao thoa đặc thù: vẫn duy trì nghề nuôi hàu lồng bè, làm muối truyền thống ngay cạnh một trong những tổ hợp công nghiệp hóa dầu quy mô lớn của khu vực.",
-    "facts": [
-      {
-        "label": "Kinh tế truyền thống",
-        "value": "Nuôi hàu lồng bè, sò huyết, làm muối"
-      },
-      {
-        "label": "Công nghiệp động lực",
-        "value": "Tổ hợp Hóa dầu Miền Nam & dịch vụ cảng"
-      },
-      {
-        "label": "Hạ tầng bứt phá",
-        "value": "Cầu Chà Và, cầu Gò Găng, trục Hoàng Sa"
-      },
-      {
-        "label": "Thách thức trọng tâm",
-        "value": "Cân bằng công nghiệp với sinh thái nước lợ"
-      }
-    ],
-    "sections": [
-      {
-        "heading": "Ngư nghiệp và diêm nghiệp giữ gốc sinh kế bản địa",
-        "text": "Dòng sông Chà Và có độ mặn và nguồn phù sa lý tưởng cho hàu sữa phát triển tự nhiên không cần thức ăn công nghiệp. Song song đó, các cánh đồng muối mùa khô và nghề đánh bắt gần bờ vẫn tạo việc làm quen thuộc cho nhiều hộ dân lâu năm trên đảo."
-      },
-      {
-        "heading": "Tác động từ Tổ hợp công nghiệp mới & đô thị hóa",
-        "text": "Khi các dự án công nghiệp quy mô lớn và hệ thống cầu đường đi vào vận hành, diện mạo xã hội Long Sơn thay đổi rõ nét: hạ tầng điện – đường – trường – trạm khang trang hơn, lao động trẻ có thêm lựa chọn việc làm kỹ thuật và dịch vụ, đồng thời đòi hỏi kiểm soát nghiêm ngặt môi trường nước để nghề bè hàu phát triển lâu dài."
-      }
-    ]
-  },
   "chapter-03": {
-    "num": "03",
+    "num": "02",
     "kicker": "Hồ sơ định hướng · Phát triển du lịch",
     "title": "Đánh giá thực trạng, thách thức quy hoạch & tầm nhìn du lịch Long Sơn 2030",
     "heroImage": "/images/places/sunset-rafts.webp",
@@ -874,7 +808,7 @@ export const CHAPTER_DOSSIERS = {
     ]
   },
   "chapter-04": {
-    "num": "04",
+    "num": "03",
     "kicker": "Hồ sơ hương vị · Ẩm thực địa phương",
     "title": "Từ lồng bè sông Chà Và đến mâm gà nướng chân núi Nứa",
     "heroImage": "/images/culinary/grilled-chicken.webp",
@@ -909,7 +843,7 @@ export const CHAPTER_DOSSIERS = {
     ]
   },
   "chapter-05": {
-    "num": "05",
+    "num": "04",
     "kicker": "Hồ sơ di sản · Phong tục tập quán",
     "title": "Đạo Ông Trần: Nếp sống bình đẳng, chân trần và nghĩa tình",
     "heroImage": "/images/places/nha-lon.webp",

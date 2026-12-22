@@ -108,8 +108,12 @@ const ChapterCustoms = memo(function ChapterCustoms({
           </div>
 
           <div className="monograph-colophon">
-            <span>{siteFooter?.colophonLeft}</span>
-            <span>{siteFooter?.colophonRight}</span>
+            <span>
+              {[siteFooter?.colophonLeft, siteFooter?.colophonRight].filter(Boolean).join(' · ')}
+            </span>
+            {siteFooter?.copyright && (
+              <span className="monograph-colophon__copyright">{siteFooter.copyright}</span>
+            )}
           </div>
         </div>
       </footer>
