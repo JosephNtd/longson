@@ -23,3 +23,7 @@ Thumbs.db
 
 # Cài đặt quyền riêng trên từng máy của Claude Code
 .claude/settings.local.json
+
+# Tài liệu làm việc chỉ giữ ở máy, không commit (trừ README.md)
+*.md
+!README.md
