@@ -1,0 +1,25 @@
+# Thư viện cài bằng npm install
+node_modules/
+
+# Bản build, tạo lại bằng npm run build
+dist/
+dist-ssr/
+
+# Biến môi trường: chứa GEMINI_API_KEY, không bao giờ commit.
+# Không dùng mẫu .env* vì sẽ chặn luôn file mẫu .env.example (file đó vẫn cần commit).
+.env
+.env.local
+.env.*.local
+
+# Vercel CLI
+.vercel/
+
+# Log
+*.log
+
+# File rác của hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Cài đặt quyền riêng trên từng máy của Claude Code
+.claude/settings.local.json
