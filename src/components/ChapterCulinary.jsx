@@ -1,0 +1,827 @@
+import { memo, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import CulinaryInkSketches from './culinary/CulinaryInkSketches.jsx';
+import CulinaryLandSpread from './culinary/CulinaryLandSpread.jsx';
+
+function applyFramesOpacity(frameEls, progress) {
+  if (!frameEls) return;
+  const thresholds = [0, 0.22, 0.44, 0.66];
+  for (let i = 1; i <= 3; i += 1) {
+    const imgEl = frameEls[i];
+    if (!imgEl) continue;
+    const localP = Math.max(0, Math.min(1, (progress - thresholds[i]) / 0.14));
+    imgEl.style.opacity = localP.toFixed(3);
+  }
+}
+
+const RIVER_BOAT_STAGES = [
+  { id: 'boat-1', min: 0.14, max: 0.5, mirror: false },
+  { id: 'boat-2', min: 0.5, max: 0.8, mirror: true },
+  { id: 'boat-3', min: 0.8, max: 1.01, mirror: false },
+];
+
+function RiverBoatSketch({ mirror = false }) {
+  return (
+    <svg
+      className={`culinary-river-boat-svg ${mirror ? 'is-mirrored' : ''}`}
+      viewBox="0 0 76 34"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M 8 19 Q 36 25.5 67 16.5 L 61.5 23.5 Q 36 27.5 14 23 Z"
+        className="culinary-boat-hull"
+      />
+      <path d="M 11 20.5 Q 36 25.5 63.5 18.2" className="culinary-boat-ink" />
+      <path d="M 25 19.8 Q 31 12.5 41 13.5 L 43 19.5" className="culinary-boat-ink" />
+      <path d="M 29 19.5 L 30.5 14.5" className="culinary-boat-ink-thin" />
+      <path d="M 46 19.5 L 55 9" className="culinary-boat-accent" />
+      <path d="M 6 28 Q 22 26 37 28 T 68 27.5" className="culinary-boat-wave" />
+      <path d="M 18 31.2 Q 33 29.8 49 31.2" className="culinary-boat-wave-soft" />
+    </svg>
+  );
+}
+
+const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpenDossier }) {
+  const sectionRef = useRef(null);
+  const dishFrameRefs = useRef({});
+  const dishTiltRefs = useRef({});
+  const dishRotateRefs = useRef({});
+  const dishOrbitRefs = useRef({});
+
+  const dishes = culinaryShowcase?.featuredDishes || [];
+  const landSpread = culinaryShowcase?.landSpread || null;
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return undefined;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return undefined;
+
+    const dishState = {};
+    dishes.forEach((d) => {
+      dishState[d.id] = {
+        scrollP: 0,
+        hoverActive: false,
+        hoverBlend: 0,
+        targetP: 0,
+        currentP: 0,
+        cx: 0,
+        cy: 0,
+        tx: 0,
+        ty: 0,
+      };
+    });
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.culinary-par-stage',
+        { backgroundColor: '#F5F1E8' },
+        {
+          backgroundColor: '#ECE5D6',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.culinary-par-stage',
+            start: 'top 60%',
+            end: 'bottom 40%',
+            scrub: true,
+          },
+        }
+      );
+
+      const bridgePath = sectionEl.querySelector('.culinary-bridge-ink-path');
+      const bridgeEcho = sectionEl.querySelector('.culinary-bridge-echo-path');
+      const bridgeStop = sectionEl.querySelector('.culinary-bridge-stop');
+      if (bridgePath) {
+        gsap.to([bridgePath, bridgeEcho].filter(Boolean), {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.culinary-river-bridge',
+            start: 'top 60%',
+            end: 'top 32%',
+            scrub: true,
+          },
+        });
+      }
+      if (bridgeStop) {
+        gsap.fromTo(
+          bridgeStop,
+          { opacity: 0, y: -6 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.culinary-river-bridge',
+              start: 'top 50%',
+              end: 'top 36%',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      const riverInkPath = sectionEl.querySelector('.culinary-river-ink-path');
+      const riverEchoPath = sectionEl.querySelector('.culinary-river-echo-path');
+      const riverMarker = sectionEl.querySelector('.culinary-river-marker');
+      const rowsContainer = sectionEl.querySelector('.culinary-par-rows');
+      const riverStops = gsap.utils.toArray('.culinary-river-stop', sectionEl);
+      const riverBoats = gsap.utils.toArray('.culinary-river-boat', sectionEl);
+
+      if (riverInkPath && rowsContainer) {
+        const totalLen = riverInkPath.getTotalLength();
+        if (riverEchoPath) {
+          gsap.fromTo(
+            riverEchoPath,
+            { strokeDashoffset: 1000 },
+            {
+              strokeDashoffset: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowsContainer,
+                start: 'top 76%',
+                end: 'bottom 40%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        gsap.fromTo(
+          riverInkPath,
+          { strokeDashoffset: 1000 },
+          {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: rowsContainer,
+              start: 'top 74%',
+              end: 'bottom 42%',
+              scrub: true,
+              onUpdate: (self) => {
+                const p = self.progress;
+                if (riverMarker && totalLen > 0) {
+                  const pt = riverInkPath.getPointAtLength(p * totalLen);
+                  const ptAhead = riverInkPath.getPointAtLength(Math.min(totalLen, p * totalLen + 4));
+                  const angle = (Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * 180) / Math.PI;
+                  riverMarker.setAttribute(
+                    'transform',
+                    `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
+                  );
+                  riverMarker.style.opacity = p > 0.015 && p < 0.985 ? '1' : '0';
+                }
+
+                riverStops.forEach((stopEl) => {
+                  const threshold = Number(stopEl.getAttribute('data-at') || 0.5);
+                  stopEl.classList.toggle('is-reached', p >= threshold);
+                });
+
+                riverBoats.forEach((boatEl) => {
+                  const min = Number(boatEl.getAttribute('data-min') || 0);
+                  const max = Number(boatEl.getAttribute('data-max') || 1);
+                  boatEl.classList.toggle('is-active', p >= min && p < max);
+                });
+              },
+            },
+          }
+        );
+      }
+
+      gsap.utils.toArray('.culinary-par-row', sectionEl).forEach((rowEl, rIdx) => {
+        const plateScrollEl = rowEl.querySelector('.culinary-par-plate-scroll');
+        const orbitEl = rowEl.querySelector('.culinary-plate-orbit-ring');
+        const printBackEl = rowEl.querySelector('.culinary-field-print--back');
+        const printFrontEl = rowEl.querySelector('.culinary-field-print--front');
+        const inkA = rowEl.querySelector('.culinary-ink-item--a');
+        const inkB = rowEl.querySelector('.culinary-ink-item--b');
+        const inkC = rowEl.querySelector('.culinary-ink-item--c');
+        const rowBgTypeEl = rowEl.querySelector('.culinary-row-bg-type');
+        const copyEl = rowEl.querySelector('.culinary-par-copy');
+        const dishId = rowEl.getAttribute('data-dish-id');
+        const frameEls = dishFrameRefs.current[dishId] || [];
+
+        const isEven = rIdx % 2 === 0;
+        const plateYStart = isEven ? 70 : 90;
+        const plateYEnd = isEven ? -70 : -84;
+        const rotStart = isEven ? -18 : 20;
+        const rotEnd = isEven ? 22 : -20;
+
+        if (rowBgTypeEl) {
+          gsap.fromTo(
+            rowBgTypeEl,
+            { xPercent: isEven ? 3 : -11 },
+            {
+              xPercent: isEven ? -11 : 3,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        if (printBackEl) {
+          gsap.fromTo(
+            printBackEl,
+            { y: 84, rotate: isEven ? -6 : 5.5 },
+            {
+              y: -86,
+              rotate: isEven ? -2.5 : 2.5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        }
+        if (printFrontEl) {
+          gsap.fromTo(
+            printFrontEl,
+            { y: 124, rotate: isEven ? 4.5 : -4.5 },
+            {
+              y: -120,
+              rotate: isEven ? 1.5 : -1.5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        const inkAnimations = [
+          { el: inkA, yStart: 126, yEnd: -138, rStart: isEven ? -14 : 14, rEnd: isEven ? 16 : -16 },
+          { el: inkB, yStart: 148, yEnd: -156, rStart: isEven ? 12 : -12, rEnd: isEven ? -18 : 18 },
+          { el: inkC, yStart: 112, yEnd: -124, rStart: isEven ? -10 : 10, rEnd: isEven ? 14 : -14 },
+        ];
+        inkAnimations.forEach(({ el, yStart, yEnd, rStart, rEnd }) => {
+          if (!el) return;
+          gsap.fromTo(
+            el,
+            { y: yStart, rotate: rStart },
+            {
+              y: yEnd,
+              rotate: rEnd,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        });
+
+        if (plateScrollEl) {
+          gsap.fromTo(
+            plateScrollEl,
+            { y: plateYStart, rotate: rotStart },
+            {
+              y: plateYEnd,
+              rotate: rotEnd,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top 95%',
+                end: 'bottom 5%',
+                scrub: true,
+                onUpdate: (self) => {
+                  const st = dishState[dishId];
+                  if (!st) return;
+                  st.scrollP = self.progress;
+                  if (!st.hoverActive && st.hoverBlend < 0.01) {
+                    applyFramesOpacity(frameEls, self.progress);
+                  }
+                },
+              },
+            }
+          );
+        }
+
+        if (orbitEl) {
+          gsap.fromTo(
+            orbitEl,
+            { y: plateYStart * 0.65, rotate: isEven ? 14 : -14 },
+            {
+              y: plateYEnd * 0.65,
+              rotate: isEven ? -16 : 16,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top 95%',
+                end: 'bottom 5%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        if (copyEl) {
+          gsap.fromTo(
+            copyEl,
+            { y: 26 },
+            {
+              y: -22,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: rowEl,
+                start: 'top 92%',
+                end: 'bottom 12%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        const clusterEl = rowEl.querySelector('.culinary-field-cluster');
+        const metaEl = rowEl.querySelector('.culinary-par-meta');
+        const titleEl = rowEl.querySelector('.culinary-par-title');
+        const descEl = rowEl.querySelector('.culinary-par-desc');
+        const seasonEl = rowEl.querySelector('.culinary-par-season');
+
+        const revealTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: rowEl,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+
+        if (plateScrollEl) {
+          revealTl.fromTo(
+            plateScrollEl,
+            { scale: 0.84, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.95, ease: 'power3.out' },
+            0
+          );
+        }
+        if (orbitEl) {
+          revealTl.fromTo(
+            orbitEl,
+            { scale: 0.78, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.85, ease: 'power2.out' },
+            0.12
+          );
+        }
+        if (clusterEl) {
+          revealTl.fromTo(
+            clusterEl,
+            { x: isEven ? 34 : -34, scale: 0.88, opacity: 0 },
+            { x: 0, scale: 1, opacity: 1, duration: 0.85, ease: 'power3.out' },
+            0.22
+          );
+        }
+        if (metaEl) {
+          revealTl.fromTo(
+            metaEl,
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+            0.12
+          );
+        }
+        if (titleEl) {
+          revealTl.fromTo(
+            titleEl,
+            { y: 24, opacity: 0, clipPath: 'inset(0 0 100% 0)' },
+            { y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 0.78, ease: 'power3.out' },
+            0.18
+          );
+        }
+        if (descEl) {
+          revealTl.fromTo(
+            descEl,
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.68, ease: 'power2.out' },
+            0.32
+          );
+        }
+        if (seasonEl) {
+          revealTl.fromTo(
+            seasonEl,
+            { x: -16, opacity: 0 },
+            { x: 0, opacity: 1, duration: 0.65, ease: 'power2.out' },
+            0.44
+          );
+        }
+      });
+    }, sectionRef);
+
+    const canHover = window.matchMedia('(min-width: 960px) and (hover: hover)').matches;
+    let isVisible = false;
+    let rafId = 0;
+
+    const cleanups = [];
+
+    const ensureTick = () => {
+      if (canHover && isVisible && !rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    if (canHover) {
+      dishes.forEach((d) => {
+        const tiltEl = dishTiltRefs.current[d.id];
+        const plateWrap = tiltEl?.closest('.culinary-par-plate-wrap');
+        if (!tiltEl || !plateWrap) return;
+
+        let cachedRect = null;
+
+        const updateFromPointer = (e) => {
+          const rect = cachedRect || tiltEl.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+          const st = dishState[d.id];
+          if (!st) return;
+
+          st.hoverActive = true;
+          st.targetP = px;
+          st.tx = (px - 0.5) * 2;
+          st.ty = (py - 0.5) * 2;
+          ensureTick();
+        };
+
+        const onEnter = (e) => {
+          cachedRect = tiltEl.getBoundingClientRect();
+          plateWrap.classList.add('is-inspecting');
+          updateFromPointer(e);
+        };
+
+        const onMove = (e) => {
+          updateFromPointer(e);
+        };
+
+        const onLeave = () => {
+          cachedRect = null;
+          plateWrap.classList.remove('is-inspecting');
+          const st = dishState[d.id];
+          if (!st) return;
+          st.hoverActive = false;
+          st.tx = 0;
+          st.ty = 0;
+          ensureTick();
+        };
+
+        tiltEl.addEventListener('pointerenter', onEnter, { passive: true });
+        tiltEl.addEventListener('pointermove', onMove, { passive: true });
+        tiltEl.addEventListener('pointerleave', onLeave, { passive: true });
+
+        cleanups.push(() => {
+          tiltEl.removeEventListener('pointerenter', onEnter);
+          tiltEl.removeEventListener('pointermove', onMove);
+          tiltEl.removeEventListener('pointerleave', onLeave);
+        });
+      });
+    }
+
+    function tick() {
+      if (!isVisible || !canHover) {
+        rafId = 0;
+        return;
+      }
+
+      let needsNextFrame = false;
+
+      dishes.forEach((d) => {
+        const st = dishState[d.id];
+        const tiltEl = dishTiltRefs.current[d.id];
+        const rotEl = dishRotateRefs.current[d.id];
+        const orbitDot = dishOrbitRefs.current[d.id];
+        const frameEls = dishFrameRefs.current[d.id];
+        if (!st || !tiltEl || !rotEl) return;
+
+        const targetBlend = st.hoverActive ? 1 : 0;
+        st.hoverBlend += (targetBlend - st.hoverBlend) * 0.1;
+
+        if (st.hoverActive) {
+          st.currentP += (st.targetP - st.currentP) * 0.12;
+        } else {
+          st.currentP += (st.scrollP - st.currentP) * 0.08;
+        }
+
+        st.cx += (st.tx - st.cx) * 0.1;
+        st.cy += (st.ty - st.cy) * 0.1;
+
+        const activeMotion =
+          st.hoverActive ||
+          st.hoverBlend > 0.003 ||
+          Math.abs(st.cx) > 0.003 ||
+          Math.abs(st.cy) > 0.003;
+
+        if (activeMotion) {
+          needsNextFrame = true;
+          const rx = (-st.cy * 4.5).toFixed(2);
+          const ry = (st.cx * 5.2).toFixed(2);
+          tiltEl.style.transform = `perspective(960px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        } else if (tiltEl.style.transform !== '') {
+          tiltEl.style.transform = '';
+        }
+
+        if (st.hoverBlend > 0.003) {
+          const effectiveP = st.scrollP * (1 - st.hoverBlend) + st.currentP * st.hoverBlend;
+          const hoverRotDeg = ((st.currentP - 0.5) * 64 * st.hoverBlend).toFixed(2);
+          rotEl.style.transform = `rotate(${hoverRotDeg}deg)`;
+          if (orbitDot) {
+            orbitDot.style.transform = `rotate(${(st.currentP * 360 * st.hoverBlend).toFixed(1)}deg)`;
+          }
+          applyFramesOpacity(frameEls, effectiveP);
+        } else {
+          if (rotEl.style.transform !== '') rotEl.style.transform = '';
+          if (orbitDot && orbitDot.style.transform !== '') orbitDot.style.transform = '';
+        }
+      });
+
+      if (needsNextFrame) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) ensureTick();
+      },
+      { rootMargin: '80px 0px' }
+    );
+    if (canHover) io.observe(sectionEl);
+
+    return () => {
+      isVisible = false;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      io.disconnect();
+      cleanups.forEach((fn) => fn());
+      ctx.revert();
+    };
+  }, [dishes]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="chapter-04"
+      className="culinary-section"
+      aria-label="Ẩm thực địa phương Long Sơn"
+    >
+      <div className="culinary-par-stage">
+        <div className="culinary-par-inner">
+          <header className="culinary-par-header">
+            <div>
+              <span className="chapter-time">{culinaryShowcase.sectionKicker}</span>
+              <h2 className="culinary-heading">{culinaryShowcase.sectionTitle}</h2>
+            </div>
+          </header>
+
+          <div className="culinary-par-rows">
+            <svg
+              className="culinary-river-thread"
+              viewBox="0 0 1000 1200"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                className="culinary-river-ghost-path"
+                d="M 240 165 C 240 375, 760 390, 760 600 C 760 810, 240 825, 240 1035"
+                fill="none"
+              />
+              <path
+                className="culinary-river-echo-path"
+                d="M 254 165 C 266 370, 774 396, 746 600 C 734 804, 254 830, 246 1035"
+                fill="none"
+                pathLength="1000"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+              />
+              <path
+                className="culinary-river-ink-path"
+                d="M 240 165 C 240 375, 760 390, 760 600 C 760 810, 240 825, 240 1035"
+                fill="none"
+                pathLength="1000"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+              />
+
+              <path
+                className="culinary-tide-wave"
+                d="M 380 412 Q 440 400 500 412 T 620 412"
+                fill="none"
+              />
+              <path
+                className="culinary-tide-wave"
+                d="M 396 426 Q 448 416 500 426 T 604 426"
+                fill="none"
+              />
+
+              <g className="culinary-river-stop" data-at="0.33" transform="translate(500, 382)">
+                <circle r="4.5" className="culinary-river-stop-dot" />
+                <text x="14" y="4" className="culinary-river-stop-text">
+                  {culinaryShowcase.riverStops?.[0]}
+                </text>
+              </g>
+              <g className="culinary-river-stop" data-at="0.72" transform="translate(500, 818)">
+                <circle r="4.5" className="culinary-river-stop-dot" />
+                <text x="-14" y="4" textAnchor="end" className="culinary-river-stop-text">
+                  {culinaryShowcase.riverStops?.[1]}
+                </text>
+              </g>
+
+              <g className="culinary-river-marker" style={{ opacity: 0 }}>
+                <path d="M -8 -4.5 L 9 0 L -8 4.5 L -4.5 0 Z" className="culinary-river-marker-shape" />
+              </g>
+            </svg>
+
+            {RIVER_BOAT_STAGES.map((stage) => (
+              <div
+                key={stage.id}
+                className={`culinary-river-boat culinary-river-boat--${stage.id}`}
+                data-min={stage.min}
+                data-max={stage.max}
+                aria-hidden="true"
+              >
+                <RiverBoatSketch mirror={stage.mirror} />
+              </div>
+            ))}
+
+            {dishes.map((dish, dIdx) => {
+              const isReversed = dIdx % 2 === 1;
+              const frames = dish.frames || [];
+              const watermark = dish.watermark || culinaryShowcase.marqueeText;
+              const prints = dish.fieldPrints || [];
+              return (
+                <article
+                  key={dish.id}
+                  data-dish-id={dish.id}
+                  className={`culinary-par-row ${isReversed ? 'is-reversed' : ''}`}
+                >
+                  <div className="culinary-row-bg-wrap" aria-hidden="true">
+                    <div className="culinary-row-bg-type">
+                      <span>{watermark}</span>
+                      <span>{watermark}</span>
+                    </div>
+                  </div>
+
+                  <CulinaryInkSketches dishId={dish.id} />
+
+                  <div className="culinary-par-plate-wrap">
+                    {prints.length >= 2 && (
+                      <div className="culinary-field-cluster" aria-hidden="true">
+                        <figure className="culinary-field-print culinary-field-print--back">
+                          <img
+                            src={prints[0].src}
+                            alt={prints[0].alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <figcaption>{prints[0].caption}</figcaption>
+                        </figure>
+                        <figure className="culinary-field-print culinary-field-print--front">
+                          <img
+                            src={prints[1].src}
+                            alt={prints[1].alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <figcaption>{prints[1].caption}</figcaption>
+                        </figure>
+                      </div>
+                    )}
+
+                    <div className="culinary-plate-orbit-ring" aria-hidden="true">
+                      <span
+                        ref={(el) => {
+                          dishOrbitRefs.current[dish.id] = el;
+                        }}
+                        className="culinary-plate-orbit-arm"
+                      />
+                    </div>
+
+                    <div className="culinary-par-plate-scroll">
+                      <div
+                        ref={(el) => {
+                          dishTiltRefs.current[dish.id] = el;
+                        }}
+                        className="culinary-par-plate-tilt"
+                      >
+                        <div
+                          ref={(el) => {
+                            dishRotateRefs.current[dish.id] = el;
+                          }}
+                          className="culinary-par-plate"
+                        >
+                          {frames.map((frame, fIdx) => (
+                            <img
+                              key={frame.image}
+                              ref={(el) => {
+                                if (!dishFrameRefs.current[dish.id]) {
+                                  dishFrameRefs.current[dish.id] = [];
+                                }
+                                dishFrameRefs.current[dish.id][fIdx] = el;
+                              }}
+                              src={frame.image}
+                              alt={frame.alt}
+                              className={`culinary-platter-img ${fIdx === 0 ? 'is-base' : ''}`}
+                              style={{ zIndex: fIdx + 1 }}
+                              loading={dIdx === 0 ? 'eager' : 'lazy'}
+                              decoding="async"
+                            />
+                          ))}
+                          <div className="culinary-platter-rim" aria-hidden="true" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <span className="culinary-plate-hover-hint" aria-hidden="true">
+                      {culinaryShowcase.hoverHint}
+                    </span>
+                  </div>
+
+                  <div className="culinary-par-copy">
+                    <div className="culinary-par-meta">
+                      <span className="culinary-par-num">{dish.num}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{dish.origin}</span>
+                    </div>
+
+                    <h3 className="culinary-par-title">{dish.title}</h3>
+                    <p className="culinary-par-desc">{dish.poeticLine}</p>
+
+                    <div className="culinary-par-season">
+                      <span className="culinary-par-season-label">
+                        {culinaryShowcase.seasonLabel}
+                      </span>
+                      <p className="culinary-par-note">{dish.marginalNote}</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="culinary-river-bridge" aria-hidden="true">
+          <div className="culinary-bridge-inner">
+            <svg
+              className="culinary-bridge-svg"
+              viewBox="0 0 1000 150"
+              preserveAspectRatio="none"
+            >
+              <path
+                className="culinary-bridge-ghost-path"
+                d="M 240 0 C 240 88, 500 72, 500 148"
+                fill="none"
+              />
+              <path
+                className="culinary-bridge-echo-path"
+                d="M 248 0 C 254 84, 508 72, 500 148"
+                fill="none"
+                pathLength="1000"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+              />
+              <path
+                className="culinary-bridge-ink-path"
+                d="M 240 0 C 240 88, 500 72, 500 148"
+                fill="none"
+                pathLength="1000"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+              />
+            </svg>
+
+            <div className="culinary-bridge-stop">
+              <span className="culinary-bridge-stop-dot" />
+              <span className="culinary-bridge-stop-text">
+                {culinaryShowcase.bridgeStopLabel}
+              </span>
+            </div>
+
+            <svg className="culinary-bridge-arrow-svg" viewBox="0 0 14 10" fill="none">
+              <path d="M 1 1 L 7 8.5 L 13 1" className="culinary-bridge-arrow" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <CulinaryLandSpread
+        landSpread={landSpread}
+        dossierCtaLabel={culinaryShowcase.dossierCtaLabel}
+        onOpenDossier={onOpenDossier}
+      />
+    </section>
+  );
+});
+
+export default ChapterCulinary;

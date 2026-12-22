@@ -1,0 +1,226 @@
+/* mô hình 2d */
+
+.fd-section {
+  position: relative;
+  height: 560svh;
+  background: #F5F1E8;
+  color: var(--ink);
+  border-top: 1px solid rgba(25, 27, 25, 0.08);
+  overflow: clip;
+}
+
+.fd-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 660px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(78px, 10vh, 100px) 3.5vw clamp(22px, 3.2vh, 34px);
+  background: #F5F1E8;
+}
+
+.fd-webgl-canvas,
+.fd-webgl-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #F5F1E8;
+  pointer-events: none;
+}
+
+.fd-webgl-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.fd-hud-top {
+  position: relative;
+  z-index: 12;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  pointer-events: none;
+}
+
+.fd-title {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.fd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.fd-pill {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(25, 27, 25, 0.14);
+  color: var(--ink-soft);
+  background: rgba(245, 241, 232, 0.85);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.fd-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FDFBF7;
+}
+
+.fd-hud-bottom {
+  position: relative;
+  z-index: 12;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  pointer-events: none;
+}
+
+.fd-caption-box {
+  position: relative;
+  max-width: 540px;
+  min-height: 94px;
+  padding: 12px 18px;
+  background: rgba(245, 241, 232, 0.88);
+  border-left: 2px solid var(--accent);
+  backdrop-filter: blur(6px);
+}
+
+.fd-caption-item {
+  position: absolute;
+  inset: 12px 18px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.fd-caption-item.is-active {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.fd-caption-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.fd-caption-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fd-caption-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.fd-scroll-hint {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  opacity: 0.78;
+  white-space: nowrap;
+}
+
+/* di động */
+.fd-mobile-list {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .fd-section {
+    height: auto;
+  }
+
+  .fd-stage {
+    display: none;
+  }
+
+  .fd-mobile-list {
+    display: block;
+    padding: 56px 5vw;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .fd-mobile-head {
+    margin-bottom: 28px;
+  }
+
+  .fd-mobile-items {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .fd-mobile-card {
+    border-left: 2px solid rgba(156, 66, 43, 0.35);
+    padding-left: 16px;
+  }
+
+  .fd-mobile-card img {
+    width: 100%;
+    border-radius: 2px;
+    margin: 10px 0 8px;
+  }
+
+  .fd-mobile-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .fd-mobile-mini-item img {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .fd-mobile-mini-item span {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" fill="none" role="img" aria-label="Cơm lam ống tre trên lá chuối">
+  <!-- Banana leaf base with torn edges and parallel veins -->
+  <path
+    d="M18 124 C44 106, 98 92, 168 82 C176 86, 178 96, 172 106 C158 112, 164 118, 152 124 C112 142, 62 150, 26 144 C18 140, 14 130, 18 124 Z"
+    fill="rgba(23, 79, 64, 0.09)"
+    stroke="#2B2620"
+    stroke-width="1.35"
+    stroke-linejoin="round"
+  />
+  <!-- Leaf midrib & parallel botanical veins -->
+  <path d="M22 134 C68 128, 124 112, 170 94" stroke="#2B2620" stroke-width="1.1" stroke-linecap="round" />
+  <path
+    d="M44 130 L52 110 M62 126 L70 105 M80 122 L88 100 M98 117 L106 96 M116 112 L124 91 M134 106 L142 87 M152 100 L158 84
+       M48 132 L58 143 M68 128 L78 140 M88 124 L98 136 M108 118 L118 130 M128 112 L136 123"
+    stroke="#2B2620"
+    stroke-width="0.7"
+    opacity="0.55"
+  />
+
+  <!-- Split bamboo cơm lam tube (outer shell + inner rim thickness) -->
+  <path
+    d="M44 96 L128 24 C135 19, 148 26, 146 37 L62 114 C52 122, 36 110, 44 96 Z"
+    fill="#F5F1E8"
+    stroke="#2B2620"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
+  <!-- Shaded bamboo underside -->
+  <path
+    d="M46 108 C54 116, 62 114, 72 104 L145 38 C147 33, 144 28, 140 26 L60 102 C54 108, 48 108, 46 108 Z"
+    fill="rgba(43, 38, 32, 0.08)"
+  />
+  <!-- Hollow open end of bamboo tube -->
+  <ellipse cx="52" cy="105" rx="9" ry="13" transform="rotate(-42 52 105)" fill="#EFE9DC" stroke="#2B2620" stroke-width="1.25" />
+  <ellipse cx="53" cy="105" rx="5.5" ry="9" transform="rotate(-42 53 105)" stroke="#2B2620" stroke-width="0.85" />
+
+  <!-- Split top trough revealing textured sticky rice grains -->
+  <path
+    d="M57 96 L132 28 C136 27, 140 31, 138 36 L64 103 C60 103, 57 100, 57 96 Z"
+    fill="rgba(195, 75, 50, 0.08)"
+    stroke="#2B2620"
+    stroke-width="1.05"
+  />
+  <!-- Individual sticky rice grain clusters inside split -->
+  <g stroke="#9C422B" stroke-width="0.85" fill="#F5F1E8">
+    <ellipse cx="68" cy="92" rx="3.4" ry="1.9" transform="rotate(-38 68 92)" />
+    <ellipse cx="75" cy="87" rx="3.2" ry="1.8" transform="rotate(-22 75 87)" />
+    <ellipse cx="81" cy="80" rx="3.5" ry="1.9" transform="rotate(-45 81 80)" />
+    <ellipse cx="89" cy="74" rx="3.2" ry="1.8" transform="rotate(-30 89 74)" />
+    <ellipse cx="95" cy="67" rx="3.4" ry="1.9" transform="rotate(-52 95 67)" />
+    <ellipse cx="103" cy="60" rx="3.2" ry="1.8" transform="rotate(-35 103 60)" />
+    <ellipse cx="110" cy="54" rx="3.4" ry="1.9" transform="rotate(-42 110 54)" />
+    <ellipse cx="117" cy="47" rx="3.2" ry="1.8" transform="rotate(-25 117 47)" />
+    <ellipse cx="124" cy="41" rx="3.4" ry="1.9" transform="rotate(-48 124 41)" />
+    <ellipse cx="131" cy="35" rx="3.0" ry="1.7" transform="rotate(-35 131 35)" />
+    <ellipse cx="73" cy="94" rx="2.8" ry="1.6" transform="rotate(-40 73 94)" />
+    <ellipse cx="86" cy="82" rx="2.8" ry="1.6" transform="rotate(-32 86 82)" />
+    <ellipse cx="100" cy="69" rx="2.8" ry="1.6" transform="rotate(-44 100 69)" />
+    <ellipse cx="114" cy="56" rx="2.8" ry="1.6" transform="rotate(-36 114 56)" />
+    <ellipse cx="127" cy="44" rx="2.8" ry="1.6" transform="rotate(-42 127 44)" />
+  </g>
+
+  <!-- Bamboo node rings & wood grain hatching -->
+  <path d="M84 62 C91 66, 96 73, 98 81" stroke="#2B2620" stroke-width="1.25" stroke-linecap="round" />
+  <path d="M112 37 C119 41, 124 48, 126 56" stroke="#2B2620" stroke-width="1.25" stroke-linecap="round" />
+  <path d="M70 100 L82 89 M94 78 L106 67 M120 54 L132 43" stroke="#2B2620" stroke-width="0.7" opacity="0.6" />
+</svg>

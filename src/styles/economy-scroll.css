@@ -1,0 +1,389 @@
+/* thanh tiến độ */
+
+.econ-scroll-section {
+  position: relative;
+  width: 100%;
+  background-color: var(--econ-paper-tint, #F5F1E8);
+  transition: background-color 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.econ-stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 64px;
+  box-sizing: border-box;
+}
+
+.econ-head {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px clamp(20px, 4vw, 56px) 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  border-bottom: 1px solid rgba(25, 27, 25, 0.1);
+  box-sizing: border-box;
+}
+
+.econ-head-copy {
+  min-width: 0;
+}
+
+.econ-heading {
+  margin: 6px 0 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--ink, #191B19);
+}
+
+.econ-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.econ-pager-btn {
+  position: relative;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft, #5A5F59);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.econ-pager-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent, #9C422B);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.econ-pager-btn:hover,
+.econ-pager-btn.is-active {
+  color: var(--ink, #191B19);
+}
+
+.econ-pager-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+/* thanh cuộn ngang */
+.econ-track {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  width: 300vw;
+  will-change: transform;
+}
+
+/* từng mục ngang */
+.econ-panel {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px clamp(20px, 4vw, 56px) 36px;
+  box-sizing: border-box;
+}
+
+.econ-panel-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.86fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.econ-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.econ-photo-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: calc(100svh - 64px - 104px - 88px);
+  overflow: hidden;
+  background: #E4DDCF;
+  border-radius: 2px;
+}
+
+.econ-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  will-change: transform;
+}
+
+.econ-figcap {
+  margin-top: 12px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft, #4F534E);
+}
+
+.econ-cap-index {
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--accent, #9C422B);
+}
+
+.econ-copy-col {
+  min-width: 0;
+  max-width: 46ch;
+}
+
+.econ-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, #9C422B);
+}
+
+.econ-meta-sep {
+  width: 22px;
+  height: 1px;
+  background: rgba(156, 66, 43, 0.42);
+}
+
+.econ-place {
+  margin: 12px 0 6px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  color: var(--ink-soft, #5A5F59);
+}
+
+.econ-title {
+  margin: 0 0 16px;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink, #191B19);
+}
+
+.econ-prose-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.econ-prose {
+  margin: 0;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: #343833;
+}
+
+.econ-footnote {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(25, 27, 25, 0.12);
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft, #4F534E);
+}
+
+.econ-dossier-btn {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(156, 66, 43, 0.38);
+  background: transparent;
+  color: var(--accent, #9C422B);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: gap 0.2s ease, border-color 0.2s ease;
+}
+
+.econ-dossier-btn:hover {
+  gap: 12px;
+  border-bottom-color: var(--accent, #9C422B);
+}
+
+/* thanh tiến độ */
+.econ-progress-bar {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 56px) 22px;
+  box-sizing: border-box;
+}
+
+.econ-progress-track {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: rgba(25, 27, 25, 0.12);
+}
+
+.econ-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent, #9C422B);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.econ-mobile-bar {
+  display: none;
+}
+
+/* di động */
+@media (max-width: 959px) {
+  .econ-stage {
+    height: auto;
+    min-height: 0;
+    padding-top: 24px;
+    overflow: visible;
+  }
+
+  .econ-head {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 20px 14px;
+    gap: 12px;
+  }
+
+  .econ-pager {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .econ-track {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 14px;
+    padding: 18px 20px 12px;
+    box-sizing: border-box;
+  }
+
+  .econ-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .econ-panel {
+    flex: 0 0 86vw;
+    width: 86vw;
+    height: auto;
+    padding: 0;
+    scroll-snap-align: center;
+  }
+
+  .econ-panel-inner {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .econ-photo-viewport {
+    max-height: none;
+  }
+
+  .econ-photo-img {
+    transform: none;
+  }
+
+  .econ-title {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .econ-prose {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  .econ-footnote {
+    margin-top: 14px;
+    padding-top: 10px;
+    font-size: 13.5px;
+  }
+
+  .econ-copy-col .econ-dossier-btn {
+    display: none;
+  }
+
+  .econ-progress-bar {
+    padding: 4px 20px 12px;
+  }
+
+  .econ-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 20px 28px;
+    gap: 12px;
+  }
+
+  .econ-mobile-bar .econ-dossier-btn {
+    margin-top: 0;
+  }
+
+  .econ-mobile-swipe-cue {
+    font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft, #5A5F59);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .econ-scroll-section {
+    transition: none !important;
+  }
+}

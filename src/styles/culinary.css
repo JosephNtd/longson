@@ -1,0 +1,809 @@
+.culinary-section {
+  background: #F5F1E8;
+  color: var(--ink);
+  overflow: clip;
+}
+
+.culinary-par-stage {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  padding: clamp(72px, 10vh, 124px) 3.5vw 0;
+  overflow: hidden;
+}
+
+.culinary-par-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.culinary-par-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.culinary-heading {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.culinary-par-rows {
+  position: relative;
+  margin-top: clamp(36px, 5.5vh, 64px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(52px, 7.5vh, 88px);
+}
+
+.culinary-river-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.culinary-river-ghost-path {
+  stroke: rgba(25, 27, 25, 0.08);
+  stroke-width: 1.15;
+  stroke-dasharray: 4 9;
+}
+
+.culinary-river-echo-path {
+  stroke: rgba(156, 66, 43, 0.15);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.culinary-river-ink-path {
+  stroke: rgba(156, 66, 43, 0.42);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.culinary-river-stop-dot {
+  fill: #F5F1E8;
+  stroke: rgba(156, 66, 43, 0.42);
+  stroke-width: 1.4;
+  transition: fill 0.35s ease, stroke 0.35s ease;
+}
+
+.culinary-river-stop-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  fill: var(--ink-soft);
+  opacity: 0.38;
+  transition: opacity 0.35s ease, fill 0.35s ease;
+}
+
+.culinary-river-stop.is-reached .culinary-river-stop-dot {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.culinary-river-stop.is-reached .culinary-river-stop-text {
+  opacity: 0.92;
+  fill: var(--ink);
+}
+
+.culinary-river-marker {
+  transition: opacity 0.25s ease;
+}
+
+.culinary-river-marker-shape {
+  fill: var(--accent);
+}
+
+.culinary-river-boat {
+  position: absolute;
+  z-index: 1;
+  width: 62px;
+  height: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 7px)) scale(0.94);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.culinary-river-boat.is-active {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.culinary-river-boat-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.culinary-river-boat-svg.is-mirrored {
+  transform: scaleX(-1);
+}
+
+.culinary-river-boat.is-active .culinary-river-boat-svg {
+  animation: culinaryBoatFloat 3.6s ease-in-out infinite;
+}
+
+.culinary-river-boat.is-active .culinary-river-boat-svg.is-mirrored {
+  animation: culinaryBoatFloatMirrored 3.6s ease-in-out infinite;
+}
+
+.culinary-boat-hull {
+  fill: rgba(156, 66, 43, 0.08);
+  stroke: rgba(74, 66, 56, 0.78);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.culinary-boat-ink {
+  stroke: rgba(74, 66, 56, 0.8);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.culinary-boat-ink-thin {
+  stroke: rgba(74, 66, 56, 0.55);
+  stroke-width: 0.95;
+  stroke-linecap: round;
+}
+
+.culinary-boat-accent {
+  stroke: rgba(156, 66, 43, 0.85);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.culinary-boat-wave {
+  stroke: rgba(156, 66, 43, 0.45);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+}
+
+.culinary-boat-wave-soft {
+  stroke: rgba(74, 66, 56, 0.25);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+/* chặng 1 */
+.culinary-river-boat--boat-1 {
+  left: 44.5%;
+  top: 24.5%;
+}
+
+/* chặng 2 */
+.culinary-river-boat--boat-2 {
+  left: 53.5%;
+  top: 56%;
+}
+
+/* chặng 3 */
+.culinary-river-boat--boat-3 {
+  left: 31%;
+  top: 88.5%;
+}
+
+@keyframes culinaryBoatFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(1.2deg);
+  }
+}
+
+@keyframes culinaryBoatFloatMirrored {
+  0%,
+  100% {
+    transform: scaleX(-1) translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: scaleX(-1) translateY(-2.5px) rotate(1.2deg);
+  }
+}
+
+.culinary-river-bridge {
+  position: relative;
+  z-index: 1;
+  margin: -94px -3.5vw 0;
+  height: clamp(168px, 19vh, 198px);
+  background: linear-gradient(to bottom, rgba(239, 233, 220, 0) 0%, #EFE9DC 100%);
+  pointer-events: none;
+}
+
+.culinary-bridge-inner {
+  position: relative;
+  width: min(1280px, 93vw);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.culinary-bridge-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.culinary-bridge-ghost-path {
+  stroke: rgba(156, 66, 43, 0.14);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+}
+
+.culinary-bridge-echo-path {
+  stroke: rgba(156, 66, 43, 0.22);
+  stroke-width: 1.25;
+}
+
+.culinary-bridge-ink-path {
+  stroke: #9C422B;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.culinary-bridge-stop {
+  position: absolute;
+  left: 37%;
+  top: 52%;
+  transform: translate(-5.5px, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.culinary-bridge-stop-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.culinary-bridge-stop-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(15.5px, 1.35vw, 17.5px);
+  color: var(--ink);
+  opacity: 0.94;
+  transform: translate(2px, -13px);
+}
+
+.culinary-bridge-arrow-svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 12px;
+  height: 9px;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.culinary-bridge-arrow {
+  stroke: #9C422B;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 959px) {
+  .culinary-river-bridge {
+    height: 84px;
+    margin-top: 20px;
+  }
+
+  .culinary-bridge-inner {
+    display: none;
+  }
+}
+
+.culinary-cta-btn {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.culinary-cta-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FAF7F0;
+  transform: translateY(-1px);
+}
+
+.culinary-tide-wave {
+  stroke: rgba(48, 82, 74, 0.16);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.culinary-par-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(36px, 5vw, 88px);
+  align-items: center;
+}
+
+.culinary-row-bg-wrap {
+  position: absolute;
+  top: 50%;
+  left: -18vw;
+  right: -18vw;
+  transform: translateY(-50%);
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.culinary-row-bg-type {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: clamp(64px, 8.8vw, 132px);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: 0.025em;
+  color: var(--ink);
+  opacity: 0.068;
+  will-change: transform;
+}
+
+.culinary-par-plate-wrap,
+.culinary-par-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.culinary-par-row.is-reversed .culinary-par-plate-wrap {
+  order: 2;
+}
+
+.culinary-par-row.is-reversed .culinary-par-copy {
+  order: 1;
+}
+
+.culinary-par-plate-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.culinary-field-cluster {
+  position: absolute;
+  top: 50%;
+  left: clamp(-142px, -9.5vw, -76px);
+  width: 196px;
+  height: 236px;
+  transform: translateY(-50%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.culinary-par-row.is-reversed .culinary-field-cluster {
+  left: auto;
+  right: clamp(-142px, -9.5vw, -76px);
+}
+
+.culinary-field-print {
+  position: absolute;
+  margin: 0;
+  padding: 6px 6px 8px;
+  background: #FAF7F0;
+  border: 1px solid rgba(25, 27, 25, 0.14);
+  box-shadow: 0 22px 42px -20px rgba(20, 18, 14, 0.36);
+  will-change: transform;
+}
+
+.culinary-field-print--back {
+  top: 0;
+  left: 0;
+  width: 152px;
+  z-index: 1;
+}
+
+.culinary-field-print--front {
+  bottom: 0;
+  right: 8px;
+  width: 132px;
+  z-index: 2;
+}
+
+.culinary-par-row.is-reversed .culinary-field-print--back {
+  left: auto;
+  right: 0;
+}
+
+.culinary-par-row.is-reversed .culinary-field-print--front {
+  right: auto;
+  left: 8px;
+}
+
+.culinary-ink-layer {
+  position: absolute;
+  inset: -40px -2vw;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.culinary-ink-item {
+  position: absolute;
+  color: #2B2620;
+  opacity: 0.48;
+  will-change: transform;
+}
+
+.culinary-ink-item--a {
+  top: -12%;
+  right: 6%;
+  width: clamp(92px, 8.5vw, 128px);
+  height: auto;
+}
+
+.culinary-ink-item--b {
+  bottom: -14%;
+  right: 9%;
+  width: clamp(86px, 8vw, 118px);
+  height: auto;
+}
+
+.culinary-ink-item--c {
+  top: -10%;
+  left: 2%;
+  width: clamp(84px, 7.6vw, 112px);
+  height: auto;
+}
+
+.culinary-ink-item--d {
+  bottom: -16%;
+  left: 1%;
+  width: clamp(82px, 7.4vw, 108px);
+  height: auto;
+}
+
+.culinary-ink-item--e {
+  top: 38%;
+  right: 1%;
+  width: clamp(80px, 7.2vw, 106px);
+  height: auto;
+}
+
+.culinary-par-row.is-reversed .culinary-ink-item--a {
+  right: auto;
+  left: 6%;
+}
+
+.culinary-par-row.is-reversed .culinary-ink-item--b {
+  right: auto;
+  left: 9%;
+}
+
+.culinary-par-row.is-reversed .culinary-ink-item--c {
+  left: auto;
+  right: 2%;
+}
+
+.culinary-par-row.is-reversed .culinary-ink-item--d {
+  left: auto;
+  right: 1%;
+}
+
+.culinary-par-row.is-reversed .culinary-ink-item--e {
+  right: auto;
+  left: 1%;
+}
+
+.culinary-field-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.culinary-field-print figcaption {
+  margin-top: 5px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 11px;
+  line-height: 1.22;
+  color: #4A453E;
+  text-align: center;
+}
+
+.culinary-plate-orbit-ring {
+  position: absolute;
+  width: clamp(326px, 37.5vw, 488px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1px dashed rgba(25, 27, 25, 0.16);
+  pointer-events: none;
+  will-change: transform;
+  transition: border-color 0.3s ease;
+}
+
+.culinary-par-plate-wrap.is-inspecting .culinary-plate-orbit-ring {
+  border-color: rgba(156, 66, 43, 0.42);
+}
+
+.culinary-plate-orbit-arm {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.culinary-plate-orbit-arm::before {
+  content: '';
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.culinary-par-plate-scroll {
+  will-change: transform;
+}
+
+.culinary-par-plate-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: ew-resize;
+}
+
+.culinary-par-plate {
+  position: relative;
+  width: clamp(290px, 33.5vw, 440px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #23201B;
+  box-shadow:
+    0 34px 72px -26px rgba(25, 24, 20, 0.38),
+    0 0 0 1px rgba(25, 27, 25, 0.09);
+  will-change: transform;
+}
+
+.culinary-plate-hover-hint {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.culinary-par-plate-wrap.is-inspecting .culinary-plate-hover-hint {
+  opacity: 0.78;
+  transform: translateX(-50%) translateY(0);
+}
+
+.culinary-platter-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.culinary-platter-img.is-base {
+  opacity: 1;
+}
+
+.culinary-platter-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 250, 240, 0.25),
+    inset 0 -14px 28px rgba(20, 18, 14, 0.18);
+}
+
+.culinary-par-copy {
+  will-change: transform, opacity;
+}
+
+.culinary-par-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.culinary-par-num {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+}
+
+.culinary-par-title {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(29px, 3.1vw, 44px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.culinary-par-desc {
+  margin: 0 0 22px;
+  font-size: 16.5px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: #3B3731;
+  max-width: 46ch;
+}
+
+.culinary-par-season {
+  padding: 6px 0 6px 16px;
+  border-left: 2px solid var(--accent);
+  max-width: 44ch;
+}
+
+.culinary-par-season-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.culinary-par-note {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: var(--ink);
+}
+
+@media (max-width: 1180px) {
+  .culinary-field-cluster {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .culinary-par-stage {
+    padding: 52px 20px 0;
+  }
+
+  .culinary-river-bridge {
+    height: 76px;
+    margin: 18px -20px 0;
+    padding-left: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  .culinary-river-bridge::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(156, 66, 43, 0.42) 0 5px,
+      transparent 5px 10px
+    );
+  }
+
+  .culinary-river-bridge::after {
+    content: 'Cập bến Chà Và · Lên bờ chân Núi Nứa';
+    padding-left: 22px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    color: #4A453E;
+  }
+
+  .culinary-river-thread,
+  .culinary-river-boat,
+  .culinary-row-bg-wrap,
+  .culinary-field-cluster,
+  .culinary-ink-layer,
+  .culinary-plate-hover-hint {
+    display: none;
+  }
+
+  .culinary-par-rows {
+    padding-left: 22px;
+    border-left: 1.5px solid rgba(156, 66, 43, 0.28);
+    gap: 44px;
+  }
+
+  .culinary-par-row::before {
+    content: '';
+    position: absolute;
+    left: -27.5px;
+    top: 38px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #F5F1E8;
+    border: 2px solid var(--accent);
+  }
+
+  .culinary-par-row {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .culinary-par-row.is-reversed .culinary-par-plate-wrap,
+  .culinary-par-row.is-reversed .culinary-par-copy {
+    order: initial;
+  }
+
+  .culinary-par-plate {
+    width: min(280px, 76vw);
+    box-shadow: 0 22px 44px -20px rgba(25, 24, 20, 0.3);
+  }
+
+  .culinary-plate-orbit-ring {
+    width: min(310px, 84vw);
+  }
+
+  .culinary-par-desc,
+  .culinary-par-note {
+    font-size: 15.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .culinary-par-plate-tilt,
+  .culinary-par-plate,
+  .culinary-plate-orbit-ring {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,433 @@
+[
+    {
+        "id": "01",
+        "category": "Check-in",
+        "sub": "CỬA NGÕ · SÔNG CHÀ VÀ",
+        "name": "Cầu Chà Và",
+        "x": 1630,
+        "y": 684,
+        "elev": 0.02,
+        "zoom": 5.5,
+        "tilt": 65,
+        "yaw": -14,
+        "coord": "10°27′09″B · 107°07′01″Đ",
+        "tip": "Ngắm toàn cảnh dòng sông & bè nổi từ trên cầu",
+        "time": "16:30 – Hoàng hôn",
+        "img": "./assets/cau-cha-va.webp",
+        "desc": "Cây cầu huyết mạch nối đảo Gò Găng với xã đảo Long Sơn, mở ra khung cảnh sông nước mênh mông của cửa sông Chà Và.",
+        "chapters": [
+            {
+                "era": "Thế kỷ 19",
+                "title": "Bến đò ngang qua dòng nước xoáy",
+                "text": "Trước khi có cầu Chà Và, người dân Long Sơn muốn sang Gò Găng hay về trung tâm Vũng Tàu phải đi đò ngang qua dòng nước xoáy. Bến đò Chà Và từng là thủy lộ giao thương duy nhất nối các ấp trên đảo với đất liền.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Kiến trúc gỗ truyền thống lưu giữ ký ức vùng đảo xưa",
+                "tone": "archival"
+            },
+            {
+                "era": "2011",
+                "title": "Nhịp cầu đánh thức cửa sông",
+                "text": "Khánh thành cầu Chà Và trên tuyến Trường Sa, mở thông đường bộ xuyên đảo Gò Găng và Long Sơn. Từ trên cầu nhìn xuống có thể thấy trọn dải sông nước và những bè nuôi hàu nối nhau.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Cửa sông Chà Và nhìn từ sườn núi phía tây",
+                "tone": "warm"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Hoàng hôn trên những dãy bè nổi",
+                "text": "Cầu Chà Và trở thành cửa ngõ du lịch sinh thái đường sông nổi tiếng của Vũng Tàu, nơi du khách dừng chân ngắm mặt trời lặn xuống vịnh Gành Rái.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Làng bè hàu & nhà gỗ ven sông lúc nắng chiều",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.4519086,
+        "lng": 107.1185467,
+        "lighting": "sunset"
+    },
+    {
+        "id": "02",
+        "category": "Ẩm thực",
+        "sub": "ẨM THỰC · LÀNG BÈ NỔI",
+        "name": "Làng Bè Hàu",
+        "x": 1530.3,
+        "y": 920.3,
+        "elev": 0.0,
+        "zoom": 6.0,
+        "tilt": 64,
+        "yaw": -12,
+        "coord": "10°26′32″B · 107°06′47″Đ",
+        "tip": "Đi ghe gỗ ra bè thưởng thức hàu nướng mỡ hành",
+        "time": "11:30 – Trưa & Chiều",
+        "img": "./assets/cau-cha-va.webp",
+        "desc": "Hàng trăm nhà bè gỗ nổi san sát trên mặt sông giàu phù sa, nơi nuôi hàu sữa và cá lồng bè lâu năm của Long Sơn.",
+        "chapters": [
+            {
+                "era": "Thập niên 1990",
+                "title": "Những cọc hàu đầu tiên bên cửa sông",
+                "text": "Nhờ dòng thủy triều lên xuống điều hòa giữa sông Chà Và và vịnh Gành Rái, ngư dân bắt đầu thử nghiệm đóng cọc và thả bè nuôi hàu tự nhiên ven cửa sông.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Vùng nước giao thoa phù sa giữa sông và vịnh",
+                "tone": "archival"
+            },
+            {
+                "era": "2005 – 2015",
+                "title": "Thủ phủ nhà bè lồng gỗ",
+                "text": "Nghề nuôi hàu lồng bè phát triển mạnh, hình thành hơn 200 hộ nhà bè nổi trên sông Chà Và, cung cấp hải sản tươi cho toàn vùng Đông Nam Bộ.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Cụm nhà bè gỗ nối dài trên mặt sông Chà Và",
+                "tone": "natural"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Bữa trưa lắc lư theo con nước",
+                "text": "Ngồi trên sàn gỗ lắc lư nhẹ theo con nước, nghe gió biển thổi qua mái lá và thưởng thức hàu sữa béo ngọt ngay tại bè là trải nghiệm không thể thiếu.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Không gian ẩm thực sông nước đặc trưng Long Sơn",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.44215,
+        "lng": 107.11305,
+        "lighting": "noon"
+    },
+    {
+        "id": "03",
+        "category": "Di tích",
+        "sub": "DI TÍCH · ĐỀN ÔNG TRẦN",
+        "name": "Nhà Lớn Long Sơn",
+        "x": 1182,
+        "y": 657,
+        "elev": 0.34,
+        "zoom": 5.7,
+        "tilt": 65,
+        "yaw": 4,
+        "coord": "10°27′19″B · 107°05′44″Đ",
+        "tip": "Tham quan nhà gỗ cổ & nếp sống đạo Ông Trần",
+        "time": "08:00 – Buổi sáng",
+        "img": "./assets/nha-lon.webp",
+        "desc": "Quần thể kiến trúc gỗ cổ rộng hơn 2 ha dựng từ năm 1910 dưới chân Núi Nứa, mang đậm dấu ấn khai hoang và văn hóa bản địa.",
+        "chapters": [
+            {
+                "era": "1900",
+                "title": "Ông Trần khai hoang lập ấp",
+                "text": "Ông Lê Văn Mưu (Ông Trần) đưa gia đình và lưu dân từ miền Tây ra khai phá vùng rừng núi Long Sơn, đặt nền móng cho cộng đồng cư dân thuần hậu.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Địa thế lưng tựa Núi Nứa, mặt hướng ra vịnh",
+                "tone": "archival"
+            },
+            {
+                "era": "1910 – 1929",
+                "title": "Quần thể kiến trúc gỗ trăm năm",
+                "text": "Xây dựng quần thể Nhà Lớn gồm Nhà Thờ, Lầu Trời, Trường Học, Nhà Bếp và Lò Muối chung cho cả làng với hàng trăm cột gỗ quý và mái ngói âm dương.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Không gian sân gạch cổ rợp bóng cây và mái ngói âm dương",
+                "tone": "warm"
+            },
+            {
+                "era": "1991 – Nay",
+                "title": "Di tích Quốc gia & nếp sống hiếu khách",
+                "text": "Được công nhận Di tích Lịch sử – Văn hóa cấp Quốc gia năm 1991, đến nay Nhà Lớn vẫn giữ tục ăn chay ngày rằm, mặc áo bà ba đen và tiếp đãi khách thập phương cơm chay miễn phí.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Nét sinh hoạt cộng đồng hiếm có còn giữ nguyên vẹn",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.4544806,
+        "lng": 107.0962364,
+        "lighting": "morning"
+    },
+    {
+        "id": "04",
+        "category": "Check-in",
+        "sub": "NGHỀ CỔ · ĐỒNG MUỐI",
+        "name": "Ruộng Muối Long Sơn",
+        "x": 1320,
+        "y": 555,
+        "elev": 0.01,
+        "zoom": 5.7,
+        "tilt": 64,
+        "yaw": -10,
+        "coord": "10°27′36″B · 107°06′09″Đ",
+        "tip": "Chụp ảnh ruộng muối trắng phản chiếu nắng sớm",
+        "time": "06:30 – Nắng sớm",
+        "img": "./assets/nui-nua.webp",
+        "desc": "Những ô ruộng muối phẳng lặng như gương nằm ven rạch nước mặn phía đông bắc đảo, lấp lánh dưới nắng mùa khô.",
+        "chapters": [
+            {
+                "era": "Đầu thế kỷ 20",
+                "title": "Nghề muối tự cung tự cấp",
+                "text": "Làm muối là một trong những nghề truyền thống lâu đời nhất trên xã đảo, được tổ chức thành hợp tác cộng đồng phục vụ toàn đảo.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Ký ức những lò muối cộng đồng thuở lập ấp",
+                "tone": "archival"
+            },
+            {
+                "era": "Thập niên 1970 – Nay",
+                "title": "Mặt gương kết tinh nắng gió",
+                "text": "Từ tháng 11 đến tháng 4 âm lịch, diêm dân dẫn nước biển qua hệ thống mương rạch tự nhiên vào ruộng phơi, kết tinh thành những ụ muối trắng tinh khôi.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Các ô nước ven rạch phản chiếu bầu trời nắng sớm",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.459895,
+        "lng": 107.102539,
+        "lighting": "dawn"
+    },
+    {
+        "id": "05",
+        "category": "Thiên nhiên",
+        "sub": "ĐỈNH CAO 183M · TOÀN VỊNH",
+        "name": "Đỉnh Núi Nứa",
+        "x": 1045,
+        "y": 735,
+        "elev": 1.0,
+        "zoom": 5.3,
+        "tilt": 66,
+        "yaw": 15,
+        "coord": "10°27′06″B · 107°05′23″Đ",
+        "tip": "Trekking đường rừng ngắm trọn Vịnh Gành Rái",
+        "time": "06:00 – Bình minh",
+        "img": "./assets/nui-nua.webp",
+        "desc": "Đỉnh cao nhất của dãy núi trên đảo Long Sơn, nơi thu trọn vào tầm mắt cả vịnh biển, rừng đước và những dải sông uốn lượn.",
+        "chapters": [
+            {
+                "era": "Thời khai hoang",
+                "title": "Mảng xanh giữa lòng xã đảo",
+                "text": "Rừng Núi Nứa án ngữ ngay trung tâm đảo, xưa kia cung cấp gỗ quý dựng nên các công trình cộng đồng đầu tiên và giữ nguồn nước ngọt cho dân cư.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Những công trình gỗ cổ dưới chân dãy Núi Nứa",
+                "tone": "archival"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Điểm ngắm bình minh trên Vịnh Gành Rái",
+                "text": "Con đường mòn xuyên qua tán rừng dẫn lên mỏm đá đỉnh núi cao 183m, nơi nhìn xuống toàn bộ Vịnh Gành Rái và những bè hàu nhỏ phía xa.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Toàn cảnh vịnh Gành Rái và các kênh rạch rừng đước từ trên cao",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.451708,
+        "lng": 107.089799,
+        "lighting": "dawn"
+    },
+    {
+        "id": "06",
+        "category": "Thiên nhiên",
+        "sub": "THẮNG CẢNH · SƯỜN TÂY",
+        "name": "Hồ Rồng (120m)",
+        "x": 925,
+        "y": 770,
+        "elev": 0.68,
+        "zoom": 5.8,
+        "tilt": 65,
+        "yaw": 18,
+        "coord": "10°27′00″B · 107°05′03″Đ",
+        "tip": "Khám phá hồ đá tự nhiên ẩn giữa sườn núi",
+        "time": "15:30 – Chiều mát",
+        "img": "./assets/nui-nua.webp",
+        "desc": "Cụm đỉnh đá và hồ nước tự nhiên nằm kế bên sườn tây Núi Nứa, tách biệt yên tĩnh giữa tán cây rừng nhiệt đới.",
+        "chapters": [
+            {
+                "era": "1920s",
+                "title": "Mạch nước ngọt trên triền đá",
+                "text": "Ẩn mình ở độ cao 120m trên triền tây, những tảng đá hoa cương xếp tầng tự nhiên giữ lại dòng nước mưa trong vắt quanh năm cho người dân mùa khô.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Triền tây Núi Nứa hướng về phía vịnh biển",
+                "tone": "archival"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Ốc đảo yên tĩnh giữa tán rừng",
+                "text": "Điểm dừng chân mát lành cho người trekking dãy Núi Nứa, mở ra tầm nhìn hoàng hôn hướng tây xuống vịnh Gành Rái.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Nắng chiều trải dài trên mặt nước quanh đảo",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.450116,
+        "lng": 107.08424,
+        "lighting": "morning"
+    },
+    {
+        "id": "07",
+        "category": "Check-in",
+        "sub": "CỰC NAM · VỊNH GÀNH RÁI",
+        "name": "Mũi Bà Nanh",
+        "x": 865,
+        "y": 945,
+        "elev": 0.44,
+        "zoom": 5.6,
+        "tilt": 65,
+        "yaw": 12,
+        "coord": "10°26′32″B · 107°04′53″Đ",
+        "tip": "Đón gió biển & ngắm hoàng hôn trên vịnh mở",
+        "time": "17:15 – Hoàng hôn",
+        "img": "./assets/cau-cha-va.webp",
+        "desc": "Mũi đất vươn ra cửa Vịnh Gành Rái dưới chân núi Bà Nanh, nơi các luồng lạch rừng ngập mặn đổ thẳng ra biển lớn.",
+        "chapters": [
+            {
+                "era": "Thập niên 1980",
+                "title": "Rừng đước chắn sóng cửa vịnh",
+                "text": "Nằm ở rìa tây nam xã đảo, những rặng đước bám rễ sâu vào bãi bồi phù sa tạo thành bức tường xanh bảo vệ đảo trước gió biển.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Hệ thống lạch nước đan xen dưới tán rừng ngập mặn",
+                "tone": "archival"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Hoàng hôn trên biển mở",
+                "text": "Mỗi buổi chiều tà, tàu thuyền đánh cá lướt nhẹ qua mặt vịnh đỏ rực ánh hoàng hôn tạo nên khung cảnh tĩnh lặng hiếm có.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Cửa vịnh mở đón ánh nắng chiều buông",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.442156,
+        "lng": 107.08146,
+        "lighting": "sunset"
+    },
+    {
+        "id": "08",
+        "category": "Ẩm thực",
+        "sub": "RẠCH BẮC · THÔN 1",
+        "name": "Bè Cá Mang Cá",
+        "x": 1035,
+        "y": 440,
+        "elev": 0.01,
+        "zoom": 5.7,
+        "tilt": 64,
+        "yaw": -8,
+        "coord": "10°27′54″B · 107°05′22″Đ",
+        "tip": "Trải nghiệm câu cá chẽm, cá mú trên rạch êm",
+        "time": "09:30 – Cả ngày",
+        "img": "./assets/nha-lon.webp",
+        "desc": "Vùng nước khuất gió phía bắc đảo nơi tập trung các bè nuôi cá biển lâu đời của cư dân Thôn 1 Long Sơn.",
+        "chapters": [
+            {
+                "era": "Thập niên 1980",
+                "title": "Vùng rạch lặng khuất bão",
+                "text": "Khác với sự nhộn nhịp ở cầu Chà Và, vùng rạch phía bắc quanh khu vực Hồ Mang Cá êm ả như mặt hồ lớn, thích hợp nuôi cá nước lợ quanh năm.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Nếp nhà gỗ và bóng dừa ven mặt nước lặng",
+                "tone": "archival"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Trải nghiệm câu cá cuối tuần",
+                "text": "Những lồng bè nuôi cá bớp, cá chẽm nằm rải rác ven bờ rừng đước trở thành điểm thư giãn câu cá yên bình cho du khách.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Những lồng bè gỗ nổi giữa dòng nước hiền hòa",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.465126,
+        "lng": 107.089336,
+        "lighting": "morning"
+    },
+    {
+        "id": "09",
+        "category": "Di tích",
+        "sub": "BẾN CỔ · TÂY BẮC ĐẢO",
+        "name": "Bến Đá Long Sơn",
+        "x": 780,
+        "y": 392,
+        "elev": 0.02,
+        "zoom": 5.8,
+        "tilt": 64,
+        "yaw": -14,
+        "coord": "10°28′08″B · 107°04′39″Đ",
+        "tip": "Đón ghe hải sản tươi cập bến lúc rạng sáng",
+        "time": "05:45 – Rạng sáng",
+        "img": "./assets/cau-cha-va.webp",
+        "desc": "Bến thuyền truyền thống lâu đời phía tây bắc đảo, nhộn nhịp ghe cá nhỏ cập bờ mỗi sớm mai.",
+        "chapters": [
+            {
+                "era": "Đầu thế kỷ 20",
+                "title": "Thủy lộ nối đảo với Bà Rịa",
+                "text": "Bến Đá từng là bến đò cổ đón khách từ vùng Phú Mỹ, Bà Rịa sang đảo trước khi có đường bộ băng qua sông.",
+                "img": "./assets/nha-lon.webp",
+                "cap": "Vẻ cổ kính còn lưu lại trong nếp sinh hoạt đảo",
+                "tone": "archival"
+            },
+            {
+                "era": "Hiện nay",
+                "title": "Phiên chợ cá hừng đông",
+                "text": "Vào lúc hừng đông, tiếng máy ghe nổ giòn tan cùng những sọt tôm cá tươi rói vừa kéo lưới vẫn giữ nguyên hơi thở làng chài thuần khiết.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Nhà sàn gỗ và thuyền nhỏ neo đậu bên rạch nước sớm",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.468764,
+        "lng": 107.077522,
+        "lighting": "dawn"
+    },
+    {
+        "id": "10",
+        "category": "Thiên nhiên",
+        "sub": "ĐẢO RỪNG ĐƯỚC · ĐÔNG NAM",
+        "name": "Đảo Gò Găng",
+        "x": 1855,
+        "y": 965,
+        "elev": 0.16,
+        "zoom": 5.4,
+        "tilt": 64,
+        "yaw": -16,
+        "coord": "10°26′28″B · 107°07′38″Đ",
+        "tip": "Dạo cung đường xuyên rừng ngập mặn hoang sơ",
+        "time": "16:00 – Nắng chiều",
+        "img": "./assets/nui-nua.webp",
+        "desc": "Hòn đảo láng giềng ngăn cách với Long Sơn bởi sông Chà Và, nổi tiếng với hệ sinh thái rừng đước và đầm phá chằng chịt.",
+        "chapters": [
+            {
+                "era": "Thế kỷ 19",
+                "title": "Bức bình phong xanh cửa sông Dinh",
+                "text": "Vùng đất phù sa hoang sơ với ba mặt giáp sông Chà Và, sông Dinh và biển lớn, giữ nguyên hệ sinh thái rừng ngập mặn nguyên sinh.",
+                "img": "./assets/nui-nua.webp",
+                "cap": "Mạng lưới sông rạch và rừng đước xanh ngút ngàn",
+                "tone": "archival"
+            },
+            {
+                "era": "2011 – Nay",
+                "title": "Cung đường liên đảo tự do",
+                "text": "Con đường nhựa thẳng tắp nối cầu Gò Găng và cầu Chà Và, chạy xuyên qua những cánh rừng đước và vuông tôm rộng lớn.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Dòng sông Chà Và ngăn cách Long Sơn và Gò Găng",
+                "tone": "natural"
+            }
+        ],
+        "lat": 10.441246,
+        "lng": 107.127325,
+        "lighting": "sunset"
+    },
+    {
+        "id": "11",
+        "category": "Ẩm thực",
+        "sub": "CHÂN CẦU · SÔNG CHÀ VÀ",
+        "name": "Làng bè Chà Và",
+        "lat": 10.44925,
+        "lng": 107.12130,
+        "elev": 0.0,
+        "zoom": 5.7,
+        "tilt": 65,
+        "yaw": -10,
+        "tip": "Thưởng thức hải sản & hàu tươi sống ngay trên bè nổi",
+        "time": "11:00 – Trưa & Hoàng hôn",
+        "img": "./assets/cau-cha-va.webp",
+        "desc": "Cụm nhà bè nổi ngay dưới chân cầu Chà Và, điểm dừng chân thưởng thức hải sản tươi sống giữa lòng sông nước.",
+        "chapters": [
+            {
+                "era": "Hiện nay",
+                "title": "Hải sản tươi sống giữa lòng sông Chà Và",
+                "text": "Du khách đi ghe gỗ ra cụm bè nổi bên chân cầu Chà Và để trải nghiệm không gian sông nước và thưởng thức hàu nướng, cá mú, ghẹ tươi vừa vớt từ lồng bè.",
+                "img": "./assets/cau-cha-va.webp",
+                "cap": "Cụm bè nổi trên cửa sông Chà Và",
+                "tone": "natural"
+            }
+        ],
+        "lighting": "sunset"
+    }
+]

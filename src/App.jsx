@@ -1,0 +1,815 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import Navbar from './components/Navbar';
+import HeroCinema from './components/HeroCinema';
+import ChapterGeneral from './components/ChapterGeneral';
+import ChapterEconomy from './components/ChapterEconomy';
+import ChapterTourism from './components/ChapterTourism';
+import ChapterCulinary from './components/ChapterCulinary';
+import ChapterCustoms from './components/ChapterCustoms';
+import ChapterDrawer from './components/ChapterDrawer';
+import ChatAssistant from './components/ChatAssistant';
+import SocialRail from './components/SocialRail';
+import EstuaryTidePreloaderRing from './components/EstuaryTidePreloaderRing';
+import { fetchLongSonStory, getInitialStoryData } from './services/storyApi';
+
+const loadMapModal = () => import('./components/LongSonMapModal');
+const LongSonMapModal = lazy(loadMapModal);
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+export default function App() {
+  const rootRef = useRef(null);
+  const lenisRef = useRef(null);
+  const heroStageRef = useRef(null);
+  const navBrandRef = useRef(null);
+  const folioPillsRef = useRef([]);
+  const heroProgressRef = useRef(0);
+
+  const lastHeroDarkRef = useRef(true);
+  const lastNavBrandRef = useRef(false);
+  const lastScrolledRef = useRef(false);
+  const tourStopRef = useRef(null);
+
+  const [story, setStory] = useState(() => getInitialStoryData());
+  const [isAssetsReady, setIsAssetsReady] = useState(false);
+  const [isSiteReady, setIsSiteReady] = useState(false);
+  const [isPreloaderMounted, setIsPreloaderMounted] = useState(true);
+  const finishRevealRef = useRef(null);
+  const [showNavBrand, setShowNavBrand] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isHeroOverNav, setIsHeroOverNav] = useState(true);
+  const [isTwilight, setIsTwilight] = useState(false);
+  const [activeNavId, setActiveNavId] = useState('chapter-01');
+  const [activeDossierId, setActiveDossierId] = useState(null);
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  const [isJumpingTop, setIsJumpingTop] = useState(false);
+  const progressRingRef = useRef(null);
+
+  const handleOpenMap = useCallback(() => setIsMapOpen(true), []);
+  const handleCloseMap = useCallback(() => setIsMapOpen(false), []);
+
+  useEffect(() => {
+    const trigger = () => {
+      loadMapModal().catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(trigger, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(trigger, 1800);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (isMapOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [isMapOpen]);
+
+  const activeDossier = activeDossierId ? story.chapterDossiers?.[activeDossierId] : null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchLongSonStory(controller.signal)
+      .then((liveData) => {
+        setStory(liveData);
+      })
+      .catch(() => {
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const scrollToSection = useCallback((sectionId, options = {}) => {
+    tourStopRef.current?.();
+    const duration = options.duration ?? 1.2;
+    if (typeof sectionId === 'number') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(sectionId, { duration });
+      } else {
+        window.scrollTo({ top: sectionId, behavior: 'smooth' });
+      }
+      return;
+    }
+    if (sectionId === 'top') {
+      const currentY = lenisRef.current ? lenisRef.current.scroll : window.scrollY;
+      if (currentY > window.innerHeight * 2.5) {
+        setIsJumpingTop(true);
+        window.setTimeout(() => {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(0, { immediate: true });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+          window.requestAnimationFrame(() => {
+            window.setTimeout(() => setIsJumpingTop(false), 60);
+          });
+        }, 180);
+      } else if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 0.65 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, {
+        duration,
+        offset: -64,
+        ...(options.easing ? { easing: options.easing } : {}),
+      });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleOpenDossier = useCallback((chapterId) => {
+    setActiveDossierId(chapterId);
+  }, []);
+
+  const handleHeroExplore = useCallback(() => {
+    tourStopRef.current?.();
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      scrollToSection('chapter-01');
+      return;
+    }
+
+    let rafId = null;
+    let startTs = null;
+    let lastTs = null;
+    let active = true;
+    let currentY = lenisRef.current ? lenisRef.current.scroll : window.scrollY;
+
+    const onKeyInterrupt = (e) => {
+      if (
+        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Escape'].includes(
+          e.key
+        )
+      ) {
+        stopTour();
+      }
+    };
+
+    const stopTour = () => {
+      if (!active) return;
+      active = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener('wheel', stopTour);
+      window.removeEventListener('touchstart', stopTour);
+      window.removeEventListener('keydown', onKeyInterrupt);
+      if (tourStopRef.current === stopTour) {
+        tourStopRef.current = null;
+      }
+    };
+
+    tourStopRef.current = stopTour;
+    window.addEventListener('wheel', stopTour, { passive: true });
+    window.addEventListener('touchstart', stopTour, { passive: true });
+    window.addEventListener('keydown', onKeyInterrupt, { passive: true });
+
+    const step = (ts) => {
+      if (!active) return;
+      if (startTs === null) {
+        startTs = ts;
+        lastTs = ts;
+      }
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const remaining = maxY - currentY;
+      if (remaining <= 1) {
+        stopTour();
+        return;
+      }
+
+      const elapsed = (ts - startTs) / 1000;
+      const startEase = Math.min(1, elapsed / 0.35);
+      const heroZone = window.innerHeight * 0.95;
+      const blendZone = 280;
+      let heroBoost = 1;
+      if (currentY < heroZone) {
+        heroBoost = 1.9;
+      } else if (currentY < heroZone + blendZone) {
+        const blendT = (currentY - heroZone) / blendZone;
+        heroBoost = 1.9 - 0.9 * blendT;
+      }
+
+      const endEase = remaining < 180 ? Math.max(0.25, remaining / 180) : 1;
+      const speed = 225 * (0.45 + 0.55 * startEase) * heroBoost * endEase;
+
+      currentY = Math.min(maxY, currentY + speed * dt);
+
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(currentY, { immediate: true });
+      } else {
+        window.scrollTo(0, currentY);
+        ScrollTrigger.update();
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+  }, [scrollToSection]);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isFinePointer = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+
+    let lenis = null;
+    let rafCallback = null;
+
+    if (!prefersReducedMotion && isFinePointer) {
+      lenis = new Lenis({
+        duration: 0.78,
+        lerp: 0.13,
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+
+      lenis.on('scroll', ScrollTrigger.update);
+      rafCallback = (time) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(rafCallback);
+      gsap.ticker.lagSmoothing(500, 33);
+    }
+
+    const setHeroDark = (val) => {
+      if (val !== lastHeroDarkRef.current) {
+        lastHeroDarkRef.current = val;
+        setIsHeroOverNav(val);
+      }
+    };
+
+    const setBrandVisible = (val) => {
+      if (val !== lastNavBrandRef.current) {
+        lastNavBrandRef.current = val;
+        setShowNavBrand(val);
+      }
+    };
+
+    const setScrolledGuarded = (val) => {
+      if (val !== lastScrolledRef.current) {
+        lastScrolledRef.current = val;
+        setIsScrolled(val);
+      }
+    };
+
+    let cleanupMouseMove = null;
+    let heroCancelled = false;
+    let ambientUnlockTimer = null;
+    let hardSafetyReveal = null;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: '.opening-essay',
+        start: 'top 58px',
+        onEnter: () => setHeroDark(false),
+        onLeaveBack: () => setHeroDark(true),
+      });
+
+      ['chapter-01', 'chapter-02', 'chapter-03', 'chapter-04', 'chapter-05'].forEach((chapId) => {
+        const el = document.getElementById(chapId);
+        if (!el) return;
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 46%',
+          end: 'bottom 46%',
+          onEnter: () => setActiveNavId(chapId),
+          onEnterBack: () => setActiveNavId(chapId),
+        });
+      });
+
+      ScrollTrigger.create({
+        trigger: '.hero-stage',
+        start: 'top bottom',
+        end: 'bottom top',
+        onLeave: () => heroStageRef.current?.classList.add('is-offscreen'),
+        onEnterBack: () => heroStageRef.current?.classList.remove('is-offscreen'),
+      });
+
+      if (prefersReducedMotion) {
+        setBrandVisible(true);
+        setIsSiteReady(true);
+        setIsPreloaderMounted(false);
+        return;
+      }
+
+      const stageEl = heroStageRef.current;
+      let hasStartedBloom = false;
+
+      const turbEl = document.getElementById('riverRippleTurb');
+      let rippleTween = null;
+      if (turbEl) {
+        rippleTween = gsap.to(turbEl, {
+          attr: { baseFrequency: '0.011 0.068' },
+          duration: 3.4,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          paused: true,
+        });
+
+        ScrollTrigger.create({
+          trigger: '.hero-stage',
+          start: 'top bottom',
+          end: 'bottom top',
+          onEnter: () => {
+            if (stageEl?.classList.contains('is-settled')) rippleTween?.play();
+          },
+          onLeave: () => rippleTween?.pause(),
+          onEnterBack: () => {
+            if (stageEl?.classList.contains('is-settled')) rippleTween?.play();
+          },
+          onLeaveBack: () => rippleTween?.pause(),
+        });
+      }
+
+      const finishSetupAndReveal = () => {
+        if (heroCancelled || hasStartedBloom || !stageEl) return;
+        hasStartedBloom = true;
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+        setIsSiteReady(true);
+
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            if (heroCancelled || !stageEl) return;
+            stageEl.classList.add('is-entering', 'is-revealed');
+            ambientUnlockTimer = window.setTimeout(() => {
+              stageEl.classList.remove('is-entering', 'is-revealed');
+              stageEl.classList.add('is-settled');
+              setIsPreloaderMounted(false);
+              if (window.scrollY < window.innerHeight) {
+                rippleTween?.play();
+              }
+            }, 1450);
+          });
+        });
+      };
+
+      finishRevealRef.current = finishSetupAndReveal;
+
+      const heroImgs = stageEl ? Array.from(stageEl.querySelectorAll('img.hero-photo')) : [];
+      const decodePromises = heroImgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          return typeof img.decode === 'function' ? img.decode().catch(() => { }) : Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          const done = () => resolve();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        });
+      });
+
+      const fontsReady =
+        document.fonts && document.fonts.ready
+          ? document.fonts.ready.catch(() => { })
+          : Promise.resolve();
+
+      const minCurtain = new Promise((resolve) => window.setTimeout(resolve, 1100));
+      const maxAssetsTimeout = new Promise((resolve) => window.setTimeout(resolve, 2600));
+      hardSafetyReveal = window.setTimeout(() => {
+        setIsAssetsReady(true);
+        finishSetupAndReveal();
+      }, 4200);
+
+      Promise.race([
+        Promise.all([...decodePromises, fontsReady, minCurtain]),
+        maxAssetsTimeout,
+      ]).then(() => {
+        setIsAssetsReady(true);
+      });
+
+      gsap.fromTo(
+        '.ch1-reveal',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.ch1-ledger-band',
+            start: 'top 76%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.utils.toArray('.general-stats-row .digit-reel-strip').forEach((strip) => {
+        const isDown = strip.dataset.dir === 'down';
+        const order = Number(strip.dataset.order || 0);
+        gsap.fromTo(
+          strip,
+          { yPercent: isDown ? -80 : 0 },
+          {
+            yPercent: isDown ? 0 : -80,
+            duration: 1.05 + Math.min(order, 5) * 0.08,
+            delay: Math.min(order, 5) * 0.05,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.general-stats-row',
+              start: 'top 76%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.fromTo(
+        '.general-stat-item dd',
+        { y: 8, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          delay: 0.25,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.general-stats-row',
+            start: 'top 76%',
+            once: true,
+          },
+        }
+      );
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(max-width: 959px)', () => {
+        ScrollTrigger.create({
+          start: 24,
+          end: 'max',
+          onUpdate: (self) => {
+            const s = self.scroll();
+            setScrolledGuarded(s > 20);
+            setBrandVisible(s > 130);
+          },
+        });
+      });
+
+      mm.add('(min-width: 960px)', () => {
+        ScrollTrigger.create({
+          start: 20,
+          end: 'max',
+          onUpdate: (self) => {
+            setScrolledGuarded(self.scroll() > 20);
+          },
+        });
+
+        const bgParX = gsap.quickTo('.hero-photo-bg', 'x', { duration: 0.9, ease: 'power3.out' });
+        const bgParY = gsap.quickTo('.hero-photo-bg', 'y', { duration: 0.9, ease: 'power3.out' });
+        const titleParX = gsap.quickTo('.hero-title-par', 'x', { duration: 0.85, ease: 'power3.out' });
+        const titleParY = gsap.quickTo('.hero-title-par', 'y', { duration: 0.85, ease: 'power3.out' });
+
+        const onHeroMouseMove = (e) => {
+          if (heroProgressRef.current > 0.12) {
+            bgParX(0); bgParY(0);
+            titleParX(0); titleParY(0);
+            return;
+          }
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+          bgParX(nx * -4);
+          bgParY(ny * -3);
+          titleParX(nx * -10);
+          titleParY(ny * -6);
+        };
+
+        window.addEventListener('mousemove', onHeroMouseMove, { passive: true });
+        cleanupMouseMove = () => window.removeEventListener('mousemove', onHeroMouseMove);
+
+        const heroTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.hero-stage',
+            start: 'top top',
+            end: '+=90%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              heroProgressRef.current = self.progress;
+              setBrandVisible(self.progress >= 0.36);
+              if (self.progress > 0.12) {
+                bgParX(0); bgParY(0);
+                titleParX(0); titleParY(0);
+              }
+            },
+            onLeave: () => setBrandVisible(true),
+            onLeaveBack: () => setBrandVisible(false),
+          },
+        });
+
+        heroTl
+          .fromTo('.hero-title-depth', { yPercent: 0, opacity: 1 }, { yPercent: -5, opacity: 1, ease: 'power2.out', duration: 0.45, immediateRender: false }, 0.08)
+          .fromTo('.hero-photo-bg', { scale: 1.01 }, { scale: 1.05, ease: 'none', duration: 0.9 }, 0)
+          .fromTo('.hj-torn-corner', { opacity: 1, y: 0 }, { opacity: 0, y: 18, ease: 'power1.in', duration: 0.22, immediateRender: false }, 0.08)
+          .fromTo('.hero-intro-footer', { y: 0, opacity: 1 }, { y: -20, opacity: 0, ease: 'power1.in', duration: 0.2, immediateRender: false }, 0.06)
+          .fromTo('.hero-expanded-stage', { autoAlpha: 1, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, ease: 'power2.out', duration: 0.44 }, 0.12)
+          .fromTo('.hj-band-col', { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.05, ease: 'power2.out', duration: 0.28 }, 0.22)
+          .fromTo('.hero-paper-rise', { yPercent: 100, opacity: 0.85 }, { yPercent: 0, opacity: 1, ease: 'power2.in', duration: 0.22 }, 0.78);
+      });
+
+      ScrollTrigger.create({
+        trigger: '.sunset-section',
+        start: 'top 64px',
+        end: 'bottom 64px',
+        onEnter: () => setIsTwilight(true),
+        onLeave: () => setIsTwilight(false),
+        onEnterBack: () => setIsTwilight(true),
+        onLeaveBack: () => setIsTwilight(false),
+      });
+
+      gsap.fromTo(
+        '.sunset-frame',
+        { clipPath: 'inset(10% 8% 10% 8% round 4px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.sunset-section',
+            start: 'top 82%',
+            end: 'top 18%',
+            scrub: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.sunset-photo',
+        { scale: 1.1 },
+        {
+          scale: 1.0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.sunset-section',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.sunset-caption-reveal',
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.sunset-section',
+            start: 'top 42%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.customs-cinema-frame',
+        { clipPath: 'inset(8% 7% 8% 7% round 3px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.customs-cinema-section',
+            start: 'top 84%',
+            end: 'top 22%',
+            scrub: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '.customs-cinema-photo',
+        { scale: 1.08 },
+        {
+          scale: 1.0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.customs-cinema-section',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+
+      gsap.to('.quote-word', {
+        opacity: 1,
+        stagger: 0.04,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.heritage-quote',
+          start: 'top 82%',
+          end: 'bottom 44%',
+          scrub: true,
+        },
+      });
+    }, rootRef);
+
+    let layoutSyncTimer = 0;
+    let lastObservedHeight = rootRef.current?.scrollHeight || 0;
+    let layoutObserver = null;
+
+    const updateProgressRing = () => {
+      const ringEl = progressRingRef.current;
+      if (!ringEl) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const circ = 119.38; // 2 * pi * 19
+      ringEl.style.strokeDashoffset = (circ * (1 - ratio)).toFixed(2);
+    };
+    window.addEventListener('scroll', updateProgressRing, { passive: true });
+    updateProgressRing();
+
+    if (rootRef.current && typeof ResizeObserver !== 'undefined') {
+      layoutObserver = new ResizeObserver(() => {
+        const nextHeight = rootRef.current?.scrollHeight || 0;
+        if (Math.abs(nextHeight - lastObservedHeight) < 2) return;
+        lastObservedHeight = nextHeight;
+        if (layoutSyncTimer) window.clearTimeout(layoutSyncTimer);
+        layoutSyncTimer = window.setTimeout(() => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+          updateProgressRing();
+        }, 140);
+      });
+      layoutObserver.observe(rootRef.current);
+    }
+
+    return () => {
+      heroCancelled = true;
+      window.removeEventListener('scroll', updateProgressRing);
+      if (hardSafetyReveal) window.clearTimeout(hardSafetyReveal);
+      if (ambientUnlockTimer) window.clearTimeout(ambientUnlockTimer);
+      if (layoutSyncTimer) window.clearTimeout(layoutSyncTimer);
+      layoutObserver?.disconnect();
+      tourStopRef.current?.();
+      if (cleanupMouseMove) cleanupMouseMove();
+      ctx.revert();
+      if (rafCallback) gsap.ticker.remove(rafCallback);
+      if (lenis) lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const isNavLight = isHeroOverNav || isTwilight;
+
+  return (
+    <div ref={rootRef} className={`island-story ${isTwilight ? 'is-twilight' : ''}`}>
+      {isPreloaderMounted && (
+        <div
+          className={`site-preloader ${isSiteReady ? 'is-done' : ''}`}
+          aria-hidden={isSiteReady}
+        >
+          <div className="site-preloader__frame" aria-hidden="true">
+            <span className="preloader-corner preloader-corner--tl" />
+            <span className="preloader-corner preloader-corner--tr" />
+            <span className="preloader-corner preloader-corner--bl" />
+            <span className="preloader-corner preloader-corner--br" />
+          </div>
+          <div className="site-preloader__inner">
+            <EstuaryTidePreloaderRing
+              isDone={isAssetsReady}
+              onRingComplete={() => finishRevealRef.current?.()}
+            >
+              <img
+                className="site-preloader__emblem"
+                src="/images/brand/loading.webp"
+                alt="Biểu trưng xã đảo Long Sơn"
+                width="320"
+                height="320"
+                loading="eager"
+                decoding="sync"
+              />
+            </EstuaryTidePreloaderRing>
+          </div>
+        </div>
+      )}
+
+      <Navbar
+        navBrandRef={navBrandRef}
+        navChapters={story.navChapters}
+        isNavLight={isNavLight}
+        isScrolled={isScrolled}
+        showNavBrand={showNavBrand}
+        activeNavId={activeNavId}
+        onNavigate={scrollToSection}
+        onOpenMap={handleOpenMap}
+      />
+
+      <HeroCinema
+        heroStageRef={heroStageRef}
+        hero={story.hero}
+        onExplore={handleHeroExplore}
+        onNavigate={scrollToSection}
+      />
+
+      <ChapterGeneral
+        generalInfo={story.generalInfo}
+        folioPillsRef={folioPillsRef}
+        onOpenDossier={handleOpenDossier}
+      />
+
+      <ChapterEconomy
+        economySection={story.economySection}
+        economyChapters={story.economyChapters}
+        onNavigate={scrollToSection}
+        onOpenDossier={handleOpenDossier}
+      />
+
+      <ChapterTourism
+        tourismSection={story.tourismSection}
+        tourismMetrics={story.tourismMetrics}
+        tourismTriptych={story.tourismTriptych}
+        dayItinerary={story.dayItinerary}
+        onOpenDossier={handleOpenDossier}
+        onOpenMap={handleOpenMap}
+      />
+
+      <ChapterCulinary
+        culinaryShowcase={story.culinaryShowcase}
+        onOpenDossier={handleOpenDossier}
+      />
+
+      <ChapterCustoms
+        customsSection={story.customsSection}
+        heritageQuote={story.heritageQuote}
+        customsPillars={story.customsPillars}
+        siteFooter={story.siteFooter}
+        navChapters={story.navChapters}
+        onNavigate={scrollToSection}
+        onOpenDossier={handleOpenDossier}
+      />
+
+      <ChapterDrawer dossier={activeDossier} onClose={() => setActiveDossierId(null)} />
+
+      {isMapOpen && (
+        <Suspense
+          fallback={
+            <div className="ls-map-modal-shell ls-map-modal-shell--booting" aria-hidden="true">
+              <span className="ls-map-modal-boot-label">Đang mở bản đồ…</span>
+            </div>
+          }
+        >
+          <LongSonMapModal onClose={handleCloseMap} />
+        </Suspense>
+      )}
+
+      <div className={`page-top-veil ${isJumpingTop ? 'is-active' : ''}`} aria-hidden="true" />
+
+      <button
+        type="button"
+        className={`floating-back-to-top ${isScrolled ? 'is-visible' : ''}`}
+        onClick={() => scrollToSection('top')}
+        aria-label="Về đầu trang"
+        title="Về đầu trang"
+      >
+        <svg className="back-to-top-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle className="back-to-top-track" cx="22" cy="22" r="19" fill="none" strokeWidth="1.5" />
+          <circle
+            ref={progressRingRef}
+            className="back-to-top-fill"
+            cx="22"
+            cy="22"
+            r="19"
+            fill="none"
+            strokeWidth="1.75"
+            strokeDasharray="119.38"
+            strokeDashoffset="119.38"
+          />
+        </svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19V5" />
+          <path d="M5 12l7-7 7 7" />
+        </svg>
+      </button>
+      {!isMapOpen && <SocialRail />}
+      {!isMapOpen && <ChatAssistant story={story} />}
+    </div>
+  );
+}

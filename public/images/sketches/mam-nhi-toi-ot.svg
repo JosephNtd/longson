@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 160" fill="none" role="img" aria-label="Chén nước mắm nhĩ, tỏi và ớt">
+  <!-- Shallow porcelain fish sauce saucer with foot ring -->
+  <path
+    d="M28 84 C32 108, 52 118, 82 118 C112 118, 132 108, 136 84 Z"
+    fill="rgba(43, 38, 32, 0.05)"
+    stroke="#2B2620"
+    stroke-width="1.4"
+  />
+  <path d="M60 116 L62 123 C72 126, 92 126, 102 123 L104 116" stroke="#2B2620" stroke-width="1.2" />
+  <ellipse cx="82" cy="84" rx="54" ry="15" fill="#F5F1E8" stroke="#2B2620" stroke-width="1.35" />
+  <ellipse cx="82" cy="84" rx="44" ry="10.5" fill="rgba(195, 75, 50, 0.1)" stroke="#9C422B" stroke-width="0.9" />
+
+  <!-- Floating chili rings & minced garlic in sauce -->
+  <circle cx="70" cy="84" r="5" stroke="#9C422B" stroke-width="1.15" />
+  <circle cx="70" cy="84" r="1.5" fill="#9C422B" />
+  <circle cx="94" cy="82" r="4.2" stroke="#9C422B" stroke-width="1.05" />
+  <ellipse cx="82" cy="88" rx="2.8" ry="1.8" fill="#F5F1E8" stroke="#2B2620" stroke-width="0.8" />
+  <ellipse cx="60" cy="86" rx="2.2" ry="1.5" fill="#F5F1E8" stroke="#2B2620" stroke-width="0.8" />
+
+  <!-- Garlic bulb with ribs & peeled clove -->
+  <path
+    d="M114 22 C114 31, 98 38, 98 54 C98 66, 108 72, 118 72 C128 72, 138 66, 138 54 C138 38, 122 31, 122 22"
+    fill="#F5F1E8"
+    stroke="#2B2620"
+    stroke-width="1.25"
+  />
+  <path d="M118 24 C113 40, 109 56, 112 70 M118 24 C123 40, 127 56, 124 70" stroke="#2B2620" stroke-width="0.8" />
+  <path d="M142 68 C144 58, 154 54, 158 62 C158 72, 148 76, 142 68 Z" fill="rgba(195, 75, 50, 0.12)" stroke="#9C422B" stroke-width="1.1" />
+
+  <!-- Curved bird's eye chili with calyx -->
+  <path
+    d="M28 52 C44 50, 62 42, 76 26 C80 22, 85 26, 80 34 C68 54, 48 64, 28 58 Z"
+    fill="rgba(195, 75, 50, 0.14)"
+    stroke="#9C422B"
+    stroke-width="1.25"
+    stroke-linejoin="round"
+  />
+  <path d="M77 27 C84 22, 90 18, 94 14" stroke="#174F40" stroke-width="1.15" stroke-linecap="round" />
+</svg>
