@@ -1,8 +1,9 @@
 import { memo, useEffect } from 'react';
 import '../styles/hero-journal.css';
 
-const BAND_BADGES = [
-  () => (
+// Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của HERO_DATA.highlights.
+const BAND_BADGES = {
+  overview: () => (
     <img
       src="/images/hero-assets/badge-01.webp"
       alt=""
@@ -11,7 +12,7 @@ const BAND_BADGES = [
       decoding="async"
     />
   ),
-  () => (
+  river: () => (
     <svg className="hj-band-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path d="M36 28a10 10 0 0 1 16 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="hj-badge-accent" />
       <path d="M44 10v4.5M53.5 14.5l-3 3M35 14.5l2.5 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="hj-badge-accent" />
@@ -23,7 +24,7 @@ const BAND_BADGES = [
       <path d="M13 52q6-2.2 12 0t12 0t12 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity="0.78" />
     </svg>
   ),
-  () => (
+  heritage: () => (
     <svg className="hj-band-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path d="M32 10v4M22 14l2.5 2.5M42 14l-2.5 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="hj-badge-accent" />
       <path d="M13 20q2.2-2.2 4.4 0q2.2-2.2 4.4 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -36,7 +37,7 @@ const BAND_BADGES = [
       <path d="M16 54q5.5-2 11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity="0.78" />
     </svg>
   ),
-];
+};
 
 const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onNavigate }) {
   useEffect(() => {
@@ -324,9 +325,8 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
           />
 
           <div className="hj-band-grid">
-            {(hero.highlights || []).map((item, idx) => {
-              const kickers = ['TỔNG QUAN', 'SINH KẾ', 'TRẢI NGHIỆM'];
-              const BadgeIcon = BAND_BADGES[idx] || BAND_BADGES[0];
+            {(hero.highlights || []).map((item) => {
+              const BadgeIcon = BAND_BADGES[item.badge] || BAND_BADGES.overview;
               return (
                 <button
                   key={item.num}
@@ -339,7 +339,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                   </span>
                   <span className="hj-band-body">
                     <span className="hj-band-kicker">
-                      {item.num} · {kickers[idx] || 'CHUYÊN MỤC'}
+                      {item.num} · {item.kicker || 'CHUYÊN MỤC'}
                     </span>
                     <strong className="hj-band-title">{item.title}</strong>
                     <span className="hj-band-sub">{item.sub}</span>

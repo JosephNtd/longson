@@ -5,7 +5,6 @@ import Lenis from 'lenis';
 import Navbar from './components/Navbar';
 import HeroCinema from './components/HeroCinema';
 import ChapterGeneral from './components/ChapterGeneral';
-import ChapterEconomy from './components/ChapterEconomy';
 import ChapterTourism from './components/ChapterTourism';
 import ChapterCulinary from './components/ChapterCulinary';
 import ChapterCustoms from './components/ChapterCustoms';
@@ -287,7 +286,7 @@ export default function App() {
         onLeaveBack: () => setHeroDark(true),
       });
 
-      ['chapter-01', 'chapter-02', 'chapter-03', 'chapter-04', 'chapter-05'].forEach((chapId) => {
+      ['chapter-01', 'chapter-03', 'chapter-04', 'chapter-05'].forEach((chapId) => {
         const el = document.getElementById(chapId);
         if (!el) return;
         ScrollTrigger.create({
@@ -713,6 +712,7 @@ export default function App() {
 
       <Navbar
         navBrandRef={navBrandRef}
+        brand={story.brand}
         navChapters={story.navChapters}
         isNavLight={isNavLight}
         isScrolled={isScrolled}
@@ -732,13 +732,6 @@ export default function App() {
       <ChapterGeneral
         generalInfo={story.generalInfo}
         folioPillsRef={folioPillsRef}
-        onOpenDossier={handleOpenDossier}
-      />
-
-      <ChapterEconomy
-        economySection={story.economySection}
-        economyChapters={story.economyChapters}
-        onNavigate={scrollToSection}
         onOpenDossier={handleOpenDossier}
       />
 
@@ -808,7 +801,7 @@ export default function App() {
           <path d="M5 12l7-7 7 7" />
         </svg>
       </button>
-      {!isMapOpen && <SocialRail />}
+      {!isMapOpen && <SocialRail links={story.socialLinks} />}
       {!isMapOpen && <ChatAssistant story={story} />}
     </div>
   );

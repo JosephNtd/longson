@@ -1,84 +1,65 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
+import { ClipboardCheck } from 'lucide-react';
 import '../styles/social-rail.css';
 
-const SOCIAL_LINKS = [
-  {
-    id: 'zalo',
-    label: 'Zalo',
-    href: 'https://zalo.me/',
-    icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-        <path
-          d="M12 3.5c-4.97 0-9 3.58-9 8 0 2.02.84 3.87 2.23 5.27L4.4 20.5l4.02-1.45A9.9 9.9 0 0 0 12 19.5c4.97 0 9-3.58 9-8s-4.03-8-9-8Z"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M9 9.6h5.4l-5.4 5.2h5.5"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'tiktok',
-    label: 'TikTok',
-    href: 'https://www.tiktok.com/',
-    icon: (
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-        <path
-          d="M14 4v10.2a3.3 3.3 0 1 1-2.5-3.2"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M14 4c.4 2.3 2.1 4.1 4.5 4.4"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: 'facebook',
-    label: 'Facebook',
-    href: 'https://www.facebook.com/',
-    icon: (
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-        <path
-          d="M14.5 8H17V4.5h-2.5C11.9 4.5 10 6.4 10 9v2H7.5v3.5H10V20h3.6v-5.5h2.9l.5-3.5h-3.4V9.2c0-.7.4-1.2 1-1.2Z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-];
+// Nốt nhạc TikTok vẽ 3 lớp: xanh ngọc, hồng lệch nhau phía sau nét trắng.
+const TIKTOK_STROKES = (
+  <>
+    <path d="M14 4v10.2a3.3 3.3 0 1 1-2.5-3.2" />
+    <path d="M14 4c.4 2.3 2.1 4.1 4.5 4.4" />
+  </>
+);
 
-const SocialRail = memo(function SocialRail() {
+// Icon theo `id` trong SOCIAL_LINKS (src/data/longSonStory.js).
+const ICONS = {
+  facebook: (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M14.5 8H17V4.5h-2.5C11.9 4.5 10 6.4 10 9v2H7.5v3.5H10V20h3.6v-5.5h2.9l.5-3.5h-3.4V9.2c0-.7.4-1.2 1-1.2Z"
+      />
+    </svg>
+  ),
+  tiktok: (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <g strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 1.2)">
+        <g stroke="#25F4EE" transform="translate(-0.75 -0.6)">{TIKTOK_STROKES}</g>
+        <g stroke="#FE2C55" transform="translate(0.75 0.6)">{TIKTOK_STROKES}</g>
+        <g stroke="currentColor">{TIKTOK_STROKES}</g>
+      </g>
+    </svg>
+  ),
+  zalo: (
+    <span className="ls-social-rail__wordmark" aria-hidden="true">
+      Zalo
+    </span>
+  ),
+  survey: <ClipboardCheck size={21} strokeWidth={2} aria-hidden="true" />,
+};
+
+const SocialRail = memo(function SocialRail({ links = [] }) {
+  if (!links.length) return null;
+
   return (
-    <aside className="ls-social-rail" aria-label="Mạng xã hội Long Sơn">
-      {SOCIAL_LINKS.map((item) => (
-        <a
-          key={item.id}
-          href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ls-social-rail__btn"
-          aria-label={item.label}
-          data-label={item.label}
-        >
-          {item.icon}
-        </a>
+    <aside className="ls-social-rail" aria-label="Mạng xã hội và khảo sát ý kiến">
+      {links.map((item) => (
+        <Fragment key={item.id}>
+          {item.id === 'survey' && <span className="ls-social-rail__sep" aria-hidden="true" />}
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`ls-social-rail__btn ls-social-rail__btn--${item.id}`}
+            aria-label={`${item.label} (mở thẻ mới)`}
+            data-label={item.label}
+          >
+            {ICONS[item.id] || (
+              <span className="ls-social-rail__wordmark" aria-hidden="true">
+                {item.label.slice(0, 1)}
+              </span>
+            )}
+          </a>
+        </Fragment>
       ))}
     </aside>
   );
