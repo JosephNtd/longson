@@ -44,6 +44,7 @@ function localChatApiPlugin(mode) {
             message: payload?.message,
             history: Array.isArray(payload?.history) ? payload.history : [],
             ip: req.socket?.remoteAddress || 'local',
+            lang: payload?.lang,
           });
           res.statusCode = result.status;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');

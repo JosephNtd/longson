@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CulinaryInkSketches from './culinary/CulinaryInkSketches.jsx';
 import CulinaryLandSpread from './culinary/CulinaryLandSpread.jsx';
+import { useI18n } from '../i18n/I18nContext';
 
 function applyFramesOpacity(frameEls, progress) {
   if (!frameEls) return;
@@ -44,6 +45,7 @@ function RiverBoatSketch({ mirror = false }) {
 }
 
 const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpenDossier }) {
+  const { t } = useI18n();
   const sectionRef = useRef(null);
   const dishFrameRefs = useRef({});
   const dishTiltRefs = useRef({});
@@ -574,7 +576,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
       ref={sectionRef}
       id="chapter-04"
       className="culinary-section"
-      aria-label="Ẩm thực địa phương Long Sơn"
+      aria-label={t('culinary.label')}
     >
       <div className="culinary-par-stage">
         <div className="culinary-par-inner">
@@ -771,7 +773,11 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
           </div>
         </div>
 
-        <div className="culinary-river-bridge" aria-hidden="true">
+        <div
+          className="culinary-river-bridge"
+          aria-hidden="true"
+          data-label={culinaryShowcase.bridgeStopLabel}
+        >
           <div className="culinary-bridge-inner">
             <svg
               className="culinary-bridge-svg"

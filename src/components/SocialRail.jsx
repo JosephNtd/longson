@@ -1,5 +1,6 @@
 import { Fragment, memo } from 'react';
 import { ClipboardCheck } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 import '../styles/social-rail.css';
 
 // Nốt nhạc TikTok vẽ 3 lớp: xanh ngọc, hồng lệch nhau phía sau nét trắng.
@@ -38,10 +39,11 @@ const ICONS = {
 };
 
 const SocialRail = memo(function SocialRail({ links = [] }) {
+  const { t } = useI18n();
   if (!links.length) return null;
 
   return (
-    <aside className="ls-social-rail" aria-label="Mạng xã hội và khảo sát ý kiến">
+    <aside className="ls-social-rail" aria-label={t('social.railLabel')}>
       {links.map((item) => (
         <Fragment key={item.id}>
           {item.id === 'survey' && <span className="ls-social-rail__sep" aria-hidden="true" />}
@@ -50,7 +52,7 @@ const SocialRail = memo(function SocialRail({ links = [] }) {
             target="_blank"
             rel="noopener noreferrer"
             className={`ls-social-rail__btn ls-social-rail__btn--${item.id}`}
-            aria-label={`${item.label} (mở thẻ mới)`}
+            aria-label={t('social.newTab', { label: item.label })}
             data-label={item.label}
           >
             {ICONS[item.id] || (

@@ -1,8 +1,12 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { applyDocumentLang, readInitialLang } from './i18n/lang';
+import { translate } from './i18n/ui';
 import './index.css';
 
 const isMapOnly = import.meta.env.VITE_MAP_ONLY === 'true';
+const initialLang = readInitialLang();
+applyDocumentLang(initialLang);
 
 const RootView = isMapOnly
   ? lazy(() => import('./components/LongSonMapModal.jsx'))
@@ -11,7 +15,7 @@ const RootView = isMapOnly
         import('./styles/culinary.css'),
         import('./styles/culinary-land.css'),
       ]);
-      return import('./App.jsx');
+      return import('./LanguageRoot.jsx');
     });
 
 createRoot(document.getElementById('root')).render(
@@ -22,7 +26,7 @@ createRoot(document.getElementById('root')).render(
           <div className="ls-map-modal-shell ls-map-modal-shell--loading">
             <div className="ls-map-modal-loader">
               <span className="ls-map-modal-loader__ring" aria-hidden="true" />
-              <span>Đang mở bản đồ Long Sơn…</span>
+              <span>{translate(initialLang, 'app.mapLoadingStandalone')}</span>
             </div>
           </div>
         ) : (
@@ -30,7 +34,7 @@ createRoot(document.getElementById('root')).render(
         )
       }
     >
-      {isMapOnly ? <RootView standalone /> : <RootView />}
+      {isMapOnly ? <RootView standalone lang={initialLang} /> : <RootView />}
     </Suspense>
   </StrictMode>
 );

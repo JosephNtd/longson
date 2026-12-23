@@ -34,7 +34,14 @@ export function mapXYToLatLng(x, y) {
   };
 }
 
-export function formatDMS(lat, lng) {
+// Ký hiệu bán cầu: tiếng Việt B/N/Đ/T, tiếng Anh N/S/E/W.
+const HEMI_LETTERS = {
+  vi: { n: 'B', s: 'N', e: 'Đ', w: 'T' },
+  en: { n: 'N', s: 'S', e: 'E', w: 'W' }
+};
+
+export function formatDMS(lat, lng, lang = 'vi') {
+  const L = HEMI_LETTERS[lang] || HEMI_LETTERS.vi;
   const part = (val, pos, neg) => {
     const hemi = val >= 0 ? pos : neg;
     const v = Math.abs(val);
@@ -46,9 +53,10 @@ export function formatDMS(lat, lng) {
     if (m === 60) { m = 0; d += 1; }
     return `${d}°${String(m).padStart(2, '0')}′${String(s).padStart(2, '0')}″${hemi}`;
   };
-  return `${part(lat, 'B', 'N')} · ${part(lng, 'Đ', 'T')}`;
+  return `${part(lat, L.n, L.s)} · ${part(lng, L.e, L.w)}`;
 }
 
+// text là tên tiếng Việt; bản tiếng Anh nằm ở config/mapI18n.js (regions).
 export const REGION_LABELS = [
   { text: 'Vịnh Gành Rái', x: 440, y: 1280, cls: 'serif-water' },
   { text: 'Sông Chà Và', x: 1595, y: 905, cls: 'serif-water' },

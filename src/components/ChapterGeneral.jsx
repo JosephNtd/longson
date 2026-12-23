@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BarefootTrail from './BarefootTrail';
 import SplitNumber from './SplitNumber';
 import FormationHistory from './FormationHistory';
+import { useI18n } from '../i18n/I18nContext';
 import '../styles/formation-lowpoly-3d.css';
 
 const FormationDiorama = lazy(() => import('./FormationDiorama'));
@@ -16,6 +17,7 @@ const ChapterGeneral = memo(function ChapterGeneral({
   folioPillsRef,
   onOpenDossier,
 }) {
+  const { t } = useI18n();
   const [historyMode, setHistoryMode] = useState('editorial'); // 'editorial' | 'ink2d'
   const [isImmersiveOpen, setIsImmersiveOpen] = useState(false);
   const portalStageRef = useRef(null);
@@ -54,7 +56,7 @@ const ChapterGeneral = memo(function ChapterGeneral({
       <section
         id="chapter-01"
         className="opening-essay ch1-section"
-        aria-label="Thông tin chung về xã đảo Long Sơn"
+        aria-label={t('general.label')}
       >
         <div ref={portalStageRef} className="ch1-portal-stage">
           <div className="ch1-portal-sticky">
@@ -100,8 +102,8 @@ const ChapterGeneral = memo(function ChapterGeneral({
         </div>
 
         <div className="ch1-history-shell">
-          <div className="flp-view-switcher-bar" role="region" aria-label="Lịch sử Long Sơn">
-            <span className="flp-view-switcher-label">Lịch sử Long Sơn</span>
+          <div className="flp-view-switcher-bar" role="region" aria-label={t('general.historyLabel')}>
+            <span className="flp-view-switcher-label">{t('general.historyLabel')}</span>
             <div className="flp-view-switcher-pills" role="tablist">
               <button
                 type="button"
@@ -161,7 +163,7 @@ const ChapterGeneral = memo(function ChapterGeneral({
                 <div className="flp-modal-loader__inner">
                   <div className="flp-modal-loader__ring" aria-hidden="true" />
                   <span className="flp-modal-loader__kicker">Long Sơn · 1900 – 1929</span>
-                  <p className="flp-modal-loader__text">Đang mở không gian lịch sử...</p>
+                  <p className="flp-modal-loader__text">{t('general.loaderText')}</p>
                 </div>
               </div>
             }

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { mountLongSonMap } from '../features/long-son-map/mountLongSonMap.js';
+import { translate } from '../i18n/ui';
 import '../features/long-son-map/styles.css';
 
-export default function LongSonMapModal({ onClose, standalone = false }) {
+// lang truyền thẳng qua prop (không dùng context) vì bản build chỉ-bản-đồ (VITE_MAP_ONLY) không có I18nProvider.
+export default function LongSonMapModal({ onClose, standalone = false, lang = 'vi' }) {
+  const t = (key) => translate(lang, key);
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -32,6 +35,7 @@ export default function LongSonMapModal({ onClose, standalone = false }) {
           tilesBase: '/long-son-map/tiles',
           assetsBase: '/long-son-map/assets',
           syncHash: standalone,
+          lang,
           showIntro: true,
           alwaysShowIntro: true,
           fullscreen: true,
@@ -63,14 +67,14 @@ export default function LongSonMapModal({ onClose, standalone = false }) {
       }
       mountNode.remove();
     };
-  }, [standalone]);
+  }, [standalone, lang]);
 
   return (
     <div
       className="ls-map-modal-shell"
       role={standalone ? 'main' : 'dialog'}
       aria-modal={standalone ? undefined : 'true'}
-      aria-label="Bản đồ 3D Long Sơn"
+      aria-label={t('mapModal.label')}
       data-lenis-prevent
     >
       <div ref={containerRef} className="ls-map-modal-host" />
@@ -79,10 +83,10 @@ export default function LongSonMapModal({ onClose, standalone = false }) {
           type="button"
           className="ls-map-modal-close"
           onClick={onClose}
-          aria-label="Quay lại trang chính"
+          aria-label={t('mapModal.backLabel')}
         >
           <span aria-hidden="true">←</span>
-          <span>Quay lại</span>
+          <span>{t('mapModal.back')}</span>
         </button>
       )}
     </div>

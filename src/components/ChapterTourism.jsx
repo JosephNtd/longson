@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitNumber from './SplitNumber';
+import { useI18n } from '../i18n/I18nContext';
 
 const ChapterTourism = memo(function ChapterTourism({
   tourismSection,
@@ -11,6 +12,7 @@ const ChapterTourism = memo(function ChapterTourism({
   onOpenDossier,
   onOpenMap,
 }) {
+  const { t } = useI18n();
   const sectionRef = useRef(null);
   const [activeTriptychIdx, setActiveTriptychIdx] = useState(0);
   const userLockRef = useRef(false);
@@ -134,7 +136,7 @@ const ChapterTourism = memo(function ChapterTourism({
         ref={sectionRef}
         id="chapter-03"
         className="atlas-section"
-        aria-label="Phát triển du lịch Long Sơn và định hướng bền vững"
+        aria-label={t('tourism.label')}
       >
         <div className="atlas-inner">
           <header className="atlas-header atlas-reveal">
@@ -145,7 +147,7 @@ const ChapterTourism = memo(function ChapterTourism({
             </div>
           </header>
 
-          <dl className="tourism-metrics-row" aria-label="Các chỉ số nổi bật du lịch Long Sơn">
+          <dl className="tourism-metrics-row" aria-label={t('tourism.metricsLabel')}>
             {tourismMetrics.map((item) => (
               <div key={item.value} className="tourism-metric-item">
                 <dt className="tourism-metric-val">
@@ -160,7 +162,7 @@ const ChapterTourism = memo(function ChapterTourism({
           <div
             className="tourism-triptych-controls atlas-reveal"
             role="tablist"
-            aria-label="Các trụ cột phát triển du lịch"
+            aria-label={t('tourism.pillarsLabel')}
           >
             {tourismTriptych.map((panel, idx) => (
               <button
@@ -240,28 +242,28 @@ const ChapterTourism = memo(function ChapterTourism({
               </dl>
             </div>
 
-            <aside className="tourism-map-portal" aria-label="Bản đồ Long Sơn">
+            <aside className="tourism-map-portal" aria-label={t('tourism.mapAsideLabel')}>
               {typeof onOpenMap === 'function' ? (
                 <button
                   type="button"
                   className="tourism-map-portal__preview"
                   onClick={onOpenMap}
-                  aria-label="Mở bản đồ đảo Long Sơn"
+                  aria-label={t('tourism.openMap')}
                 >
                   <img
                     src="/long-son-map/tiles/overview.webp"
-                    alt="Bản đồ minh họa xã đảo Long Sơn"
+                    alt={t('tourism.mapAlt')}
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="tourism-map-portal__badge">Xã đảo Long Sơn</span>
+                  <span className="tourism-map-portal__badge">{t('tourism.mapBadge')}</span>
                   <span className="tourism-map-portal__dot" aria-hidden="true" />
                 </button>
               ) : (
                 <div className="tourism-map-portal__preview">
                   <img
                     src="/long-son-map/tiles/overview.webp"
-                    alt="Bản đồ minh họa xã đảo Long Sơn"
+                    alt={t('tourism.mapAlt')}
                     loading="lazy"
                     decoding="async"
                   />
@@ -281,7 +283,7 @@ const ChapterTourism = memo(function ChapterTourism({
                     className="tourism-map-trigger-btn"
                     onClick={onOpenMap}
                   >
-                    <span>Khám phá bản đồ</span>
+                    <span>{t('tourism.exploreMap')}</span>
                     <span className="tourism-map-trigger-btn__arrow" aria-hidden="true">→</span>
                   </button>
                 </div>
@@ -294,7 +296,7 @@ const ChapterTourism = memo(function ChapterTourism({
       <section
         id="act-sunset"
         className="sunset-section"
-        aria-label="Hoàng hôn trên sông Chà Và"
+        aria-label={t('tourism.sunsetLabel')}
       >
         <div className="sunset-frame">
           <img

@@ -13,6 +13,8 @@ import ChatAssistant from './components/ChatAssistant';
 import SocialRail from './components/SocialRail';
 import EstuaryTidePreloaderRing from './components/EstuaryTidePreloaderRing';
 import { fetchLongSonStory, getInitialStoryData } from './services/storyApi';
+import { useI18n } from './i18n/I18nContext';
+import { restoreReadingPosition } from './i18n/readingPosition';
 
 const loadMapModal = () => import('./components/LongSonMapModal');
 const LongSonMapModal = lazy(loadMapModal);
@@ -20,7 +22,10 @@ const LongSonMapModal = lazy(loadMapModal);
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-export default function App() {
+// skipIntro/restorePointRef/onLangReady do LanguageRoot truyền vào khi App được dựng lại
+// vì đổi ngôn ngữ: bỏ qua preloader, đưa người dùng về đoạn đang đọc rồi báo xong để gỡ màn che.
+export default function App({ skipIntro = false, restorePointRef = null, onLangReady = null }) {
+  const { lang, t } = useI18n();
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
   const heroStageRef = useRef(null);
@@ -33,10 +38,10 @@ export default function App() {
   const lastScrolledRef = useRef(false);
   const tourStopRef = useRef(null);
 
-  const [story, setStory] = useState(() => getInitialStoryData());
-  const [isAssetsReady, setIsAssetsReady] = useState(false);
-  const [isSiteReady, setIsSiteReady] = useState(false);
-  const [isPreloaderMounted, setIsPreloaderMounted] = useState(true);
+  const [story, setStory] = useState(() => getInitialStoryData(lang));
+  const [isAssetsReady, setIsAssetsReady] = useState(skipIntro);
+  const [isSiteReady, setIsSiteReady] = useState(skipIntro);
+  const [isPreloaderMounted, setIsPreloaderMounted] = useState(!skipIntro);
   const finishRevealRef = useRef(null);
   const [showNavBrand, setShowNavBrand] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -77,7 +82,7 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchLongSonStory(controller.signal)
+    fetchLongSonStory(controller.signal, lang)
       .then((liveData) => {
         setStory(liveData);
       })
@@ -85,7 +90,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [lang]);
 
   const scrollToSection = useCallback((sectionId, options = {}) => {
     tourStopRef.current?.();
@@ -366,38 +371,44 @@ export default function App() {
         });
       };
 
-      finishRevealRef.current = finishSetupAndReveal;
+      if (skipIntro) {
+        // Dựng lại vì đổi ngôn ngữ: hero vào thẳng trạng thái cuối, không chạy vòng tròn nở.
+        hasStartedBloom = true;
+        stageEl?.classList.add('is-settled');
+      } else {
+        finishRevealRef.current = finishSetupAndReveal;
 
-      const heroImgs = stageEl ? Array.from(stageEl.querySelectorAll('img.hero-photo')) : [];
-      const decodePromises = heroImgs.map((img) => {
-        if (img.complete && img.naturalWidth > 0) {
-          return typeof img.decode === 'function' ? img.decode().catch(() => { }) : Promise.resolve();
-        }
-        return new Promise((resolve) => {
-          const done = () => resolve();
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
+        const heroImgs = stageEl ? Array.from(stageEl.querySelectorAll('img.hero-photo')) : [];
+        const decodePromises = heroImgs.map((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            return typeof img.decode === 'function' ? img.decode().catch(() => { }) : Promise.resolve();
+          }
+          return new Promise((resolve) => {
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
         });
-      });
 
-      const fontsReady =
-        document.fonts && document.fonts.ready
-          ? document.fonts.ready.catch(() => { })
-          : Promise.resolve();
+        const fontsReady =
+          document.fonts && document.fonts.ready
+            ? document.fonts.ready.catch(() => { })
+            : Promise.resolve();
 
-      const minCurtain = new Promise((resolve) => window.setTimeout(resolve, 1100));
-      const maxAssetsTimeout = new Promise((resolve) => window.setTimeout(resolve, 2600));
-      hardSafetyReveal = window.setTimeout(() => {
-        setIsAssetsReady(true);
-        finishSetupAndReveal();
-      }, 4200);
+        const minCurtain = new Promise((resolve) => window.setTimeout(resolve, 1100));
+        const maxAssetsTimeout = new Promise((resolve) => window.setTimeout(resolve, 2600));
+        hardSafetyReveal = window.setTimeout(() => {
+          setIsAssetsReady(true);
+          finishSetupAndReveal();
+        }, 4200);
 
-      Promise.race([
-        Promise.all([...decodePromises, fontsReady, minCurtain]),
-        maxAssetsTimeout,
-      ]).then(() => {
-        setIsAssetsReady(true);
-      });
+        Promise.race([
+          Promise.all([...decodePromises, fontsReady, minCurtain]),
+          maxAssetsTimeout,
+        ]).then(() => {
+          setIsAssetsReady(true);
+        });
+      }
 
       gsap.fromTo(
         '.ch1-reveal',
@@ -586,48 +597,6 @@ export default function App() {
           },
         }
       );
-
-      gsap.fromTo(
-        '.customs-cinema-frame',
-        { clipPath: 'inset(8% 7% 8% 7% round 3px)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round 0px)',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.customs-cinema-section',
-            start: 'top 84%',
-            end: 'top 22%',
-            scrub: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.customs-cinema-photo',
-        { scale: 1.08 },
-        {
-          scale: 1.0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.customs-cinema-section',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      );
-
-      gsap.to('.quote-word', {
-        opacity: 1,
-        stagger: 0.04,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.heritage-quote',
-          start: 'top 82%',
-          end: 'bottom 44%',
-          scrub: true,
-        },
-      });
     }, rootRef);
 
     let layoutSyncTimer = 0;
@@ -644,6 +613,21 @@ export default function App() {
     };
     window.addEventListener('scroll', updateProgressRing, { passive: true });
     updateProgressRing();
+
+    let restoreRaf = 0;
+    if (skipIntro) {
+      // Đợi 2 frame cho layout mới ổn định (pin hero, ảnh có kích thước) rồi mới đo và cuộn.
+      restoreRaf = window.requestAnimationFrame(() => {
+        restoreRaf = window.requestAnimationFrame(() => {
+          restoreRaf = 0;
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+          restoreReadingPosition(restorePointRef?.current, lenisRef.current);
+          updateProgressRing();
+          onLangReady?.();
+        });
+      });
+    }
 
     if (rootRef.current && typeof ResizeObserver !== 'undefined') {
       layoutObserver = new ResizeObserver(() => {
@@ -662,6 +646,7 @@ export default function App() {
 
     return () => {
       heroCancelled = true;
+      if (restoreRaf) window.cancelAnimationFrame(restoreRaf);
       window.removeEventListener('scroll', updateProgressRing);
       if (hardSafetyReveal) window.clearTimeout(hardSafetyReveal);
       if (ambientUnlockTimer) window.clearTimeout(ambientUnlockTimer);
@@ -699,7 +684,7 @@ export default function App() {
               <img
                 className="site-preloader__emblem"
                 src="/images/brand/loading.webp"
-                alt="Biểu trưng xã đảo Long Sơn"
+                alt={t('app.preloaderAlt')}
                 width="320"
                 height="320"
                 loading="eager"
@@ -753,10 +738,10 @@ export default function App() {
         customsSection={story.customsSection}
         heritageQuote={story.heritageQuote}
         customsPillars={story.customsPillars}
+        customsRitual={story.customsRitual}
         siteFooter={story.siteFooter}
         navChapters={story.navChapters}
         onNavigate={scrollToSection}
-        onOpenDossier={handleOpenDossier}
       />
 
       <ChapterDrawer dossier={activeDossier} onClose={() => setActiveDossierId(null)} />
@@ -765,11 +750,11 @@ export default function App() {
         <Suspense
           fallback={
             <div className="ls-map-modal-shell ls-map-modal-shell--booting" aria-hidden="true">
-              <span className="ls-map-modal-boot-label">Đang mở bản đồ…</span>
+              <span className="ls-map-modal-boot-label">{t('app.mapLoading')}</span>
             </div>
           }
         >
-          <LongSonMapModal onClose={handleCloseMap} />
+          <LongSonMapModal onClose={handleCloseMap} lang={lang} />
         </Suspense>
       )}
 
@@ -779,8 +764,8 @@ export default function App() {
         type="button"
         className={`floating-back-to-top ${isScrolled ? 'is-visible' : ''}`}
         onClick={() => scrollToSection('top')}
-        aria-label="Về đầu trang"
-        title="Về đầu trang"
+        aria-label={t('app.backToTop')}
+        title={t('app.backToTop')}
       >
         <svg className="back-to-top-ring" viewBox="0 0 44 44" aria-hidden="true">
           <circle className="back-to-top-track" cx="22" cy="22" r="19" fill="none" strokeWidth="1.5" />

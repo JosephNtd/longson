@@ -161,37 +161,6 @@ function buildJourneySegments(stageEl) {
   return segs;
 }
 
-function buildQuoteSegments(stageEl) {
-  const stageRect = stageEl.getBoundingClientRect();
-  const W = stageRect.width;
-  const H = stageRect.height;
-  if (W < 960 || H < 240) return [];
-
-  const inner = stageEl.querySelector('.heritage-quote-inner');
-  const r = inner ? inner.getBoundingClientRect() : null;
-  const rightX = r
-    ? Math.min(W - 42, Math.max(r.right - stageRect.left + 58, W * 0.87))
-    : W * 0.88;
-  const leftX = r
-    ? Math.max(42, Math.min(r.left - stageRect.left - 58, W * 0.13))
-    : W * 0.12;
-
-  return [
-    [
-      [leftX + 18, 18],
-      [leftX - 10, H * 0.24],
-      [W * 0.32, H * 0.12],
-      [rightX - 12, H * 0.28],
-    ],
-    [
-      [rightX - 12, H * 0.28],
-      [rightX + 16, H * 0.56],
-      [rightX - 18, H * 0.8],
-      [rightX - 4, H - 18],
-    ],
-  ];
-}
-
 export default function BarefootTrail({
   variant = 'journey',
   stageSelector,
@@ -219,10 +188,7 @@ export default function BarefootTrail({
           );
           return;
         }
-        const segs =
-          variant === 'quote'
-            ? buildQuoteSegments(stageEl)
-            : buildJourneySegments(stageEl);
+        const segs = buildJourneySegments(stageEl);
         const sampled = sampleFootstepsByStride(segs, 64, 13.5);
         setLayout({ width: w, height: h, steps: sampled });
       });

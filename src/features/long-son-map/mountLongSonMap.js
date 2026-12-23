@@ -17,6 +17,7 @@ import { createWebglMap } from './engine/webglMap.js';
 import { createAtmosphereEngine } from './engine/atmosphere.js';
 import { createChronicleView } from './ui/chronicleView.js';
 import { createMapMarkup } from './ui/mapTemplate.js';
+import { createMapTranslator, ALL_CATEGORIES } from './config/mapI18n.js';
 
 export async function mountLongSonMap(container, userConfig = {}) {
   if (!container) throw new Error('mountLongSonMap: container element is required');
@@ -24,7 +25,10 @@ export async function mountLongSonMap(container, userConfig = {}) {
   const rootEl = container;
   rootEl.classList.add('ls-map-root');
   if (userConfig.fullscreen) rootEl.classList.add('is-fullscreen');
-  rootEl.innerHTML = createMapMarkup();
+  // Ngôn ngữ giao diện bản đồ. Đặt tên `tr` (không phải `t`) vì file này có nhiều biến cục bộ tên `t`.
+  const { lang: MAP_LANG, t: tr, catLabel, regionLabel } = createMapTranslator(userConfig.lang);
+  rootEl.setAttribute('lang', MAP_LANG);
+  rootEl.innerHTML = createMapMarkup(tr);
 
   const $ = (sel) => rootEl.querySelector(sel);
   const $$ = (sel) => rootEl.querySelectorAll(sel);
@@ -49,8 +53,8 @@ export async function mountLongSonMap(container, userConfig = {}) {
     alwaysShowIntro: false,
     devMode: URL_PARAMS.get('dev') === '1',
     title: null,
-    kickerPrefix: 'Hải Đồ Du Lịch Xã Đảo'
-  }, userConfig);
+    kickerPrefix: tr('floatingKicker')
+  }, userConfig, { lang: MAP_LANG });
 
   const mapFrame = $('#mapFrame');
   const glCanvas = $('#glCanvas');
@@ -113,7 +117,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   let flightAnim = null;
   let pendingArrivalTimer = null;
   let activeId = null;
-  let activeCategory = 'Tất cả';
+  let activeCategory = ALL_CATEGORIES;
   let forceDomUpdate = true;
 
   const markers = new Map();
@@ -168,7 +172,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
 
   function headingLabel(yawDeg) {
     const norm = ((yawDeg % 360) + 360) % 360;
-    const dirs = ['Bắc', 'ĐB', 'Đông', 'ĐN', 'Nam', 'TN', 'Tây', 'TB'];
+    const dirs = tr('dirs');
     return dirs[Math.round(norm / 45) % 8];
   }
 
@@ -551,7 +555,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     if (storySwapTimer) { clearTimeout(storySwapTimer); storySwapTimer = null; }
 
     const applyContent = () => {
-      if (storyMeta) storyMeta.textContent = `${wp.id} · ${wp.category || 'ĐỊA ĐIỂM'}`;
+      if (storyMeta) storyMeta.textContent = `${wp.id} · ${catLabel(wp.category) || tr('places')}`;
       if (storyTitle) storyTitle.textContent = wp.name;
       if (storyDesc) storyDesc.textContent = wp.desc || '';
       if (storyTip) {
@@ -584,7 +588,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     if (!tourActive) return;
     tourActive = false;
     btnTour?.classList.remove('is-running');
-    if (tourBtnLabel) tourBtnLabel.textContent = 'HÀNH TRÌNH';
+    if (tourBtnLabel) tourBtnLabel.textContent = tr('tourLabel');
     mapStoryCard?.classList.remove('is-touring');
     resetTourProgressBar();
   }
@@ -598,7 +602,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
       return;
     }
     const wp = list[index];
-    if (storyTourTag) storyTourTag.textContent = `TỰ ĐỘNG · ${String(index + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`;
+    if (storyTourTag) storyTourTag.textContent = tr('tourTag', { i: String(index + 1).padStart(2, '0'), n: String(list.length).padStart(2, '0') });
     mapStoryCard?.classList.add('is-touring');
     resetTourProgressBar();
 
@@ -631,7 +635,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
     tourActive = true;
     btnTour?.classList.add('is-running');
-    if (tourBtnLabel) tourBtnLabel.textContent = 'TẠM DỪNG';
+    if (tourBtnLabel) tourBtnLabel.textContent = tr('tourPause');
     chronicle.close(false);
     const curIdx = activeId ? list.findIndex(w => w.id === activeId) : -1;
     const startIdx = (curIdx > 0 && curIdx < list.length - 1) ? curIdx : 0;
@@ -686,7 +690,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   }
 
   function getVisibleWaypoints() {
-    return activeCategory === 'Tất cả' ? WAYPOINTS : WAYPOINTS.filter(w => w.category === activeCategory);
+    return activeCategory === ALL_CATEGORIES ? WAYPOINTS : WAYPOINTS.filter(w => w.category === activeCategory);
   }
 
   function computeSmartFlightYaw(wp) {
@@ -713,7 +717,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     markVisited(wp.id);
     syncHash(`#fly=${wp.id}`);
     targetLight = LIGHTING_PRESETS[wp.lighting] || LIGHTING_PRESETS.noon;
-    if (dockToggleLabel) dockToggleLabel.textContent = `ĐỊA ĐIỂM · ${wp.id} ${wp.name}`;
+    if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${wp.id} ${wp.name}`;
     if (IS_MOBILE && timelineDock) timelineDock.classList.remove('is-open');
 
     chronicle.close(false);
@@ -746,7 +750,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     hideStoryCard();
     activeId = null;
     targetLight = LIGHTING_PRESETS.noon;
-    if (dockToggleLabel) dockToggleLabel.textContent = `ĐỊA ĐIỂM · ${WAYPOINTS.length}`;
+    if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${WAYPOINTS.length}`;
     chronicle.close(false);
     syncHash('#overview');
     $$('.landmark-anchor, .waypoint-btn').forEach(el => el.classList.remove('is-active', 'active'));
@@ -767,13 +771,13 @@ export async function mountLongSonMap(container, userConfig = {}) {
     $$('.cat-slot').forEach(s => s.classList.toggle('is-active', s.dataset.cat === cat));
     const helmLabel = categoryBar?.querySelector('.cat-helm-label');
     if (helmLabel) {
-      helmLabel.textContent = cat === 'Tất cả' ? 'LỌC' : cat;
-      categoryBar.classList.toggle('has-filter', cat !== 'Tất cả');
+      helmLabel.textContent = cat === ALL_CATEGORIES ? tr('filter') : catLabel(cat);
+      categoryBar.classList.toggle('has-filter', cat !== ALL_CATEGORIES);
     }
-    markers.forEach((m) => m.anchor.classList.toggle('dimmed', !(cat === 'Tất cả' || m.wp.category === cat)));
+    markers.forEach((m) => m.anchor.classList.toggle('dimmed', !(cat === ALL_CATEGORIES || m.wp.category === cat)));
     $$('.waypoint-btn').forEach((b) => {
       const wp = WAYPOINTS.find(w => w.id === b.dataset.id);
-      b.classList.toggle('dimmed', !(cat === 'Tất cả' || (wp && wp.category === cat)));
+      b.classList.toggle('dimmed', !(cat === ALL_CATEGORIES || (wp && wp.category === cat)));
     });
     forceDomUpdate = true;
     wakeRender();
@@ -785,6 +789,8 @@ export async function mountLongSonMap(container, userConfig = {}) {
     reducedMotion: REDUCED_MOTION,
     isDevMode: HOST_CFG.devMode,
     tilesBase: HOST_CFG.tilesBase,
+    t: tr,
+    catLabel,
     visitedStore,
     getViewSize: () => ({ w: viewW, h: viewH }),
     getWaypoints: () => WAYPOINTS,
@@ -1198,8 +1204,8 @@ export async function mountLongSonMap(container, userConfig = {}) {
     if (onboardingHint) {
       clearTimeout(orbitHintTimer);
       onboardingHint.textContent = touchOrbitMode
-        ? 'Chế độ Xoay 3D: Vuốt 1 ngón để xoay & nghiêng'
-        : 'Chế độ Kéo bản đồ: Vuốt 1 ngón để di chuyển';
+        ? tr('orbitModeOn')
+        : tr('orbitModeOff');
       onboardingHint.classList.add('show');
       orbitHintTimer = setTimeout(() => onboardingHint.classList.remove('show'), 1800);
       cleanupTimers.add(orbitHintTimer);
@@ -1275,24 +1281,25 @@ export async function mountLongSonMap(container, userConfig = {}) {
 
   function buildUI() {
     if (floatingKicker) {
-      floatingKicker.textContent = `${HOST_CFG.kickerPrefix} · ${WAYPOINTS.length} Điểm Dừng`;
+      floatingKicker.textContent = `${HOST_CFG.kickerPrefix} · ${tr('stopsCount', { n: WAYPOINTS.length })}`;
     }
     if (dockToggleLabel && !activeId) {
-      dockToggleLabel.textContent = `ĐỊA ĐIỂM · ${WAYPOINTS.length}`;
+      dockToggleLabel.textContent = `${tr('places')} · ${WAYPOINTS.length}`;
     }
     if (floatingTitle && HOST_CFG.title) {
       floatingTitle.textContent = HOST_CFG.title;
     }
 
-    const cats = ['Tất cả', ...new Set(WAYPOINTS.map(w => w.category).filter(Boolean))];
+    // data-cat giữ khoá tiếng Việt (CSS, icon và bộ lọc dựa vào nó); chữ trên nút mới được dịch.
+    const cats = [ALL_CATEGORIES, ...new Set(WAYPOINTS.map(w => w.category).filter(Boolean))];
     const slotsMarkup = cats.map((cat, idx) =>
       `<div class="cat-slot ${idx === 0 ? 'is-active' : ''}" data-cat="${cat}" style="--slot-i:${idx}">
         <span class="cat-knot" aria-hidden="true"></span>
-        <button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}" type="button">${cat}</button>
+        <button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}" type="button">${catLabel(cat)}</button>
       </div>`
     ).join('');
     const desktopCatsMarkup = `
-      <button class="cat-helm-btn" type="button" aria-expanded="false" title="Mở bộ lọc chủ đề">
+      <button class="cat-helm-btn" type="button" aria-expanded="false" title="${tr('filterTitle')}">
         <span class="cat-helm-wheel" aria-hidden="true">
           <svg viewBox="0 0 44 44" width="32" height="32">
             <defs>
@@ -1328,13 +1335,13 @@ export async function mountLongSonMap(container, userConfig = {}) {
             <circle cx="22" cy="22" r="1.7" fill="#594127"/>
           </svg>
         </span>
-        <span class="cat-helm-label">LỌC</span>
+        <span class="cat-helm-label">${tr('filter')}</span>
       </button>
       <div class="cat-rail-drawer">
         <div class="cat-rail-inner">${slotsMarkup}</div>
       </div>`;
     const mobileCatsMarkup = cats.map((cat, idx) =>
-      `<button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
+      `<button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}">${catLabel(cat)}</button>`
     ).join('');
     if (categoryBar) categoryBar.innerHTML = desktopCatsMarkup;
     if (mobileCategoryBar) mobileCategoryBar.innerHTML = mobileCatsMarkup;
@@ -1342,7 +1349,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     REGION_LABELS.forEach((cfg) => {
       const el = document.createElement('div');
       el.className = `region-label ${cfg.cls}`;
-      el.textContent = cfg.text;
+      el.textContent = regionLabel(cfg.text);
       screenMarkers.appendChild(el);
       regionEls.push({ cfg, el });
     });
@@ -1369,11 +1376,11 @@ export async function mountLongSonMap(container, userConfig = {}) {
           <img class="monument-photo" src="${wp.img || ''}" alt="${wp.name}" decoding="async" />
         </div>
         <div class="monument-label-plate">
-          <div class="monument-sub">${wp.sub || wp.category || ''}</div>
+          <div class="monument-sub">${wp.sub || catLabel(wp.category) || ''}</div>
           <div class="monument-title">${wp.name}</div>
         </div>
         <div class="monument-cta">
-          <span>KHÁM PHÁ</span>
+          <span>${tr('explore')}</span>
           <span class="monument-stem"></span>
         </div>
       </div>
@@ -1398,7 +1405,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
       const btn = document.createElement('button');
       btn.className = 'waypoint-btn' + (visitedStore.has(wp.id) ? ' is-visited' : '');
       btn.dataset.id = wp.id;
-      btn.innerHTML = `<span class="wp-id">${wp.id} · ${wp.category}</span><span class="wp-name">${wp.name}</span>`;
+      btn.innerHTML = `<span class="wp-id">${wp.id} · ${catLabel(wp.category)}</span><span class="wp-name">${wp.name}</span>`;
       if (visitedStore.has(wp.id)) anchor.classList.add('is-visited');
 
       btn.addEventListener('pointerenter', () => {
@@ -1468,13 +1475,13 @@ export async function mountLongSonMap(container, userConfig = {}) {
     bootCurtain.classList.add('is-skip');
   }
 
-  WAYPOINTS = await fetchWaypoints(HOST_CFG.waypointsUrl, HOST_CFG.assetsBase);
+  WAYPOINTS = await fetchWaypoints(HOST_CFG.waypointsUrl, HOST_CFG.assetsBase, HOST_CFG.lang);
   buildUI();
 
   const api = {
     latLngToMapXY,
     mapXYToLatLng,
-    formatDMS,
+    formatDMS: (lat, lng) => formatDMS(lat, lng, HOST_CFG.lang),
     flyTo: (id) => { const wp = WAYPOINTS.find(w => w.id === id); if (wp) flyToWaypoint(wp); },
     openStory: (id) => { const wp = WAYPOINTS.find(w => w.id === id); if (wp) chronicle.open(wp); },
     resetOverview,
@@ -1538,7 +1545,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   }
 
   if (!HOST_CFG.syncHash || !location.hash) {
-    if (IS_MOBILE) onboardingHint.textContent = 'Kéo 1 ngón để bay · 2 ngón chụm/vuốt để xoay & nghiêng';
+    if (IS_MOBILE) onboardingHint.textContent = tr('hintMobile');
     cleanupTimers.add(setTimeout(() => onboardingHint.classList.add('show'), 450));
     cleanupTimers.add(setTimeout(() => onboardingHint.classList.remove('show'), 4600));
   }

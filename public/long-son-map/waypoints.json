@@ -43,7 +43,34 @@
         ],
         "lat": 10.4519086,
         "lng": 107.1185467,
-        "lighting": "sunset"
+        "lighting": "sunset",
+        "en": {
+            "sub": "GATEWAY · CHÀ VÀ RIVER",
+            "name": "Chà Và Bridge",
+            "tip": "Take in the whole river and the floating rafts from the bridge",
+            "time": "16:30 – Sunset",
+            "desc": "The vital bridge linking Gò Găng Island with Long Sơn island commune, opening onto the vast waters of the Chà Và estuary.",
+            "chapters": [
+                {
+                    "era": "19th century",
+                    "title": "A ferry across the swirling current",
+                    "text": "Before the Chà Và Bridge, Long Sơn residents heading to Gò Găng or central Vũng Tàu had to take a ferry across the swirling water. The Chà Và ferry landing was once the only trade route linking the island’s hamlets with the mainland.",
+                    "cap": "Traditional wooden architecture holding memories of the old island"
+                },
+                {
+                    "era": "2011",
+                    "title": "A bridge that woke up the estuary",
+                    "text": "The Chà Và Bridge opened on the Trường Sa road, creating a through route across Gò Găng and Long Sơn islands. From the bridge you can see the whole stretch of river and the oyster rafts lined up one after another.",
+                    "cap": "The Chà Và estuary seen from the western mountainside"
+                },
+                {
+                    "era": "Today",
+                    "title": "Sunset over the rows of floating rafts",
+                    "text": "The Chà Và Bridge has become a well-known gateway to river ecotourism in Vũng Tàu, where visitors stop to watch the sun set over Gành Rái Bay.",
+                    "cap": "Oyster rafts & wooden riverside houses in the afternoon sun"
+                }
+            ]
+        }
     },
     {
         "id": "02",
@@ -89,7 +116,34 @@
         ],
         "lat": 10.44215,
         "lng": 107.11305,
-        "lighting": "noon"
+        "lighting": "noon",
+        "en": {
+            "sub": "CUISINE · FLOATING RAFT VILLAGE",
+            "name": "Oyster Raft Village",
+            "tip": "Ride a wooden boat out to the rafts for grilled oysters with scallion oil",
+            "time": "11:30 – Midday & afternoon",
+            "desc": "Hundreds of wooden raft houses float side by side on the silt-rich river, where Long Sơn has long farmed milk oysters and raised fish in cages.",
+            "chapters": [
+                {
+                    "era": "1990s",
+                    "title": "The first oyster posts at the river mouth",
+                    "text": "Thanks to the regular rise and fall of the tide between the Chà Và River and Gành Rái Bay, fishers began experimenting with driving posts and floating rafts to farm oysters naturally along the estuary.",
+                    "cap": "Where the silty waters of river and bay meet"
+                },
+                {
+                    "era": "2005 – 2015",
+                    "title": "Capital of the wooden cage rafts",
+                    "text": "Raft-cage oyster farming boomed, with more than 200 households living on floating rafts on the Chà Và River, supplying fresh seafood to the whole Southeast region.",
+                    "cap": "Clusters of wooden raft houses stretching across the Chà Và River"
+                },
+                {
+                    "era": "Today",
+                    "title": "A lunch that sways with the tide",
+                    "text": "Sitting on a wooden deck rocking gently with the tide, listening to the sea breeze through the thatched roof and eating rich, sweet milk oysters right on the raft is an experience not to be missed.",
+                    "cap": "The signature river dining scene of Long Sơn"
+                }
+            ]
+        }
     },
     {
         "id": "03",
@@ -135,7 +189,34 @@
         ],
         "lat": 10.4544806,
         "lng": 107.0962364,
-        "lighting": "morning"
+        "lighting": "morning",
+        "en": {
+            "sub": "HERITAGE · ÔNG TRẦN TEMPLE",
+            "name": "Nhà Lớn Long Sơn",
+            "tip": "Visit the old wooden houses & the way of life of the Ông Trần faith",
+            "time": "08:00 – Morning",
+            "desc": "Nhà Lớn (‘Great House’): a complex of old wooden buildings covering more than 2 ha, built from 1910 at the foot of Nứa Mountain and deeply marked by the pioneering era and local culture.",
+            "chapters": [
+                {
+                    "era": "1900",
+                    "title": "Ông Trần clears the land and founds a hamlet",
+                    "text": "Lê Văn Mưu (Ông Trần) led his family and migrants from the Mekong Delta to open up the forested hills of Long Sơn, laying the foundations of an honest, warm-hearted community.",
+                    "cap": "Backed by Nứa Mountain, facing the bay"
+                },
+                {
+                    "era": "1910 – 1929",
+                    "title": "A century-old timber complex",
+                    "text": "The Nhà Lớn complex was built, with a worship hall (Nhà Thờ), the Heaven Pavilion (Lầu Trời), a school, a kitchen and a salt kiln (Lò Muối) shared by the whole village, using hundreds of precious wooden pillars and yin-yang roof tiles.",
+                    "cap": "An old brick courtyard shaded by trees and yin-yang tiled roofs"
+                },
+                {
+                    "era": "1991 – Today",
+                    "title": "National relic & a tradition of hospitality",
+                    "text": "Recognised as a National Historical and Cultural Relic in 1991, Nhà Lớn still keeps the custom of eating vegetarian on full-moon days, wearing black áo bà ba and offering free vegetarian meals to visitors from near and far.",
+                    "cap": "A rare communal way of life, preserved intact"
+                }
+            ]
+        }
     },
     {
         "id": "04",
@@ -173,7 +254,28 @@
         ],
         "lat": 10.459895,
         "lng": 107.102539,
-        "lighting": "dawn"
+        "lighting": "dawn",
+        "en": {
+            "sub": "OLD CRAFT · SALT FIELDS",
+            "name": "Long Sơn Salt Fields",
+            "tip": "Photograph the white salt fields reflecting the early sun",
+            "time": "06:30 – Early sun",
+            "desc": "Mirror-still salt pans lie along the saltwater creeks in the north-east of the island, glittering in the dry-season sun.",
+            "chapters": [
+                {
+                    "era": "Early 20th century",
+                    "title": "Salt-making for self-sufficiency",
+                    "text": "Salt-making is one of the oldest traditional crafts on the island commune, organised as a community cooperative serving the whole island.",
+                    "cap": "Memories of the communal salt kilns from the founding days"
+                },
+                {
+                    "era": "1970s – Today",
+                    "title": "A mirror where sun and wind crystallise",
+                    "text": "From the 11th to the 4th lunar month, salt farmers channel seawater through natural ditches and creeks into drying fields, where it crystallises into mounds of pure white salt.",
+                    "cap": "Pools along the creek reflecting the early-morning sky"
+                }
+            ]
+        }
     },
     {
         "id": "05",
@@ -211,7 +313,28 @@
         ],
         "lat": 10.451708,
         "lng": 107.089799,
-        "lighting": "dawn"
+        "lighting": "dawn",
+        "en": {
+            "sub": "183 M PEAK · VIEW OVER THE BAY",
+            "name": "Nứa Mountain Peak",
+            "tip": "Trek the forest trail for a full view of Gành Rái Bay",
+            "time": "06:00 – Sunrise",
+            "desc": "The highest peak of the mountain range on Long Sơn island, taking in the whole bay, the mangrove forest and the winding rivers at a glance.",
+            "chapters": [
+                {
+                    "era": "Pioneer days",
+                    "title": "A green heart in the middle of the island",
+                    "text": "The forest of Nứa Mountain stands at the centre of the island; in the past it supplied precious timber for the first community buildings and protected the residents’ fresh water.",
+                    "cap": "Old wooden buildings at the foot of the Nứa range"
+                },
+                {
+                    "era": "Today",
+                    "title": "A sunrise viewpoint over Gành Rái Bay",
+                    "text": "A trail through the forest canopy leads up to the rocky summit, 183 m high, looking out over all of Gành Rái Bay and the small oyster rafts in the distance.",
+                    "cap": "Gành Rái Bay and the mangrove channels from above"
+                }
+            ]
+        }
     },
     {
         "id": "06",
@@ -249,7 +372,28 @@
         ],
         "lat": 10.450116,
         "lng": 107.08424,
-        "lighting": "morning"
+        "lighting": "morning",
+        "en": {
+            "sub": "SCENIC SPOT · WESTERN SLOPE",
+            "name": "Hồ Rồng – Dragon Lake (120 m)",
+            "tip": "Discover a natural rock pool hidden on the mountainside",
+            "time": "15:30 – Cool afternoon",
+            "desc": "A cluster of rocky peaks and a natural pool beside the western slope of Nứa Mountain, quiet and secluded beneath the tropical forest.",
+            "chapters": [
+                {
+                    "era": "1920s",
+                    "title": "A freshwater source on the rocky slope",
+                    "text": "Hidden at 120 m on the western slope, naturally tiered granite boulders hold clear rainwater all year round for residents in the dry season.",
+                    "cap": "The western slope of Nứa Mountain, facing the bay"
+                },
+                {
+                    "era": "Today",
+                    "title": "A quiet oasis in the forest",
+                    "text": "A cool resting spot for trekkers on the Nứa range, opening onto westward sunset views over Gành Rái Bay.",
+                    "cap": "Afternoon light stretching across the water around the island"
+                }
+            ]
+        }
     },
     {
         "id": "07",
@@ -287,7 +431,28 @@
         ],
         "lat": 10.442156,
         "lng": 107.08146,
-        "lighting": "sunset"
+        "lighting": "sunset",
+        "en": {
+            "sub": "SOUTHERN TIP · GÀNH RÁI BAY",
+            "name": "Bà Nanh Cape",
+            "tip": "Feel the sea breeze & watch the sunset over the open bay",
+            "time": "17:15 – Sunset",
+            "desc": "A spit of land reaching into Gành Rái Bay below Bà Nanh Mountain, where the mangrove channels flow straight out to the open sea.",
+            "chapters": [
+                {
+                    "era": "1980s",
+                    "title": "Mangroves breaking the waves at the mouth of the bay",
+                    "text": "On the south-western edge of the island commune, rows of mangroves root deep into the silt flats, forming a green wall that shields the island from sea winds.",
+                    "cap": "A web of channels beneath the mangrove canopy"
+                },
+                {
+                    "era": "Today",
+                    "title": "Sunset over the open sea",
+                    "text": "Every evening, fishing boats glide across a bay glowing red in the sunset, creating a rare scene of stillness.",
+                    "cap": "The mouth of the bay, open to the late-afternoon sun"
+                }
+            ]
+        }
     },
     {
         "id": "08",
@@ -325,7 +490,28 @@
         ],
         "lat": 10.465126,
         "lng": 107.089336,
-        "lighting": "morning"
+        "lighting": "morning",
+        "en": {
+            "sub": "NORTHERN CREEK · HAMLET 1",
+            "name": "Mang Cá Fish Rafts",
+            "tip": "Try fishing for barramundi and grouper on the calm creek",
+            "time": "09:30 – All day",
+            "desc": "Sheltered waters in the north of the island, home to the long-established marine fish rafts of the residents of Hamlet 1, Long Sơn.",
+            "chapters": [
+                {
+                    "era": "1980s",
+                    "title": "A calm creek sheltered from storms",
+                    "text": "Unlike the bustle around the Chà Và Bridge, the northern creeks around Mang Cá Lake are as calm as a large lake, ideal for raising brackish-water fish all year round.",
+                    "cap": "Wooden houses and coconut palms beside still water"
+                },
+                {
+                    "era": "Today",
+                    "title": "Weekend fishing",
+                    "text": "Raft cages raising cobia and barramundi, scattered along the mangrove shore, have become a peaceful, relaxing fishing spot for visitors.",
+                    "cap": "Wooden raft cages floating on gentle water"
+                }
+            ]
+        }
     },
     {
         "id": "09",
@@ -363,7 +549,28 @@
         ],
         "lat": 10.468764,
         "lng": 107.077522,
-        "lighting": "dawn"
+        "lighting": "dawn",
+        "en": {
+            "sub": "OLD LANDING · NORTH-WEST OF THE ISLAND",
+            "name": "Bến Đá Landing, Long Sơn",
+            "tip": "Meet the boats bringing in fresh seafood at dawn",
+            "time": "05:45 – Dawn",
+            "desc": "A long-established traditional boat landing in the north-west of the island, busy with small fishing boats coming ashore every morning.",
+            "chapters": [
+                {
+                    "era": "Early 20th century",
+                    "title": "A waterway linking the island with Bà Rịa",
+                    "text": "Bến Đá was once an old ferry landing that brought people from Phú Mỹ and Bà Rịa to the island, before there was a road across the river.",
+                    "cap": "An old-world charm still alive in island life"
+                },
+                {
+                    "era": "Today",
+                    "title": "The dawn fish market",
+                    "text": "At daybreak, the crackle of boat engines and baskets of fresh shrimp and fish just hauled from the nets keep alive the spirit of an unspoilt fishing village.",
+                    "cap": "Wooden stilt houses and small boats moored by the creek in the early morning"
+                }
+            ]
+        }
     },
     {
         "id": "10",
@@ -401,7 +608,28 @@
         ],
         "lat": 10.441246,
         "lng": 107.127325,
-        "lighting": "sunset"
+        "lighting": "sunset",
+        "en": {
+            "sub": "MANGROVE ISLAND · SOUTH-EAST",
+            "name": "Gò Găng Island",
+            "tip": "Ride the road through untouched mangrove forest",
+            "time": "16:00 – Afternoon sun",
+            "desc": "The neighbouring island, separated from Long Sơn by the Chà Và River, known for its mangrove ecosystem and maze of lagoons.",
+            "chapters": [
+                {
+                    "era": "19th century",
+                    "title": "A green screen at the mouth of the Dinh River",
+                    "text": "Wild, silt-rich land bordered on three sides by the Chà Và River, the Dinh River and the open sea, preserving its primary mangrove ecosystem.",
+                    "cap": "A network of rivers, creeks and endless green mangroves"
+                },
+                {
+                    "era": "2011 – Today",
+                    "title": "An open road between the islands",
+                    "text": "A straight asphalt road links the Gò Găng and Chà Và bridges, running through mangrove forests and wide shrimp ponds.",
+                    "cap": "The Chà Và River separating Long Sơn and Gò Găng"
+                }
+            ]
+        }
     },
     {
         "id": "11",
@@ -409,7 +637,7 @@
         "sub": "CHÂN CẦU · SÔNG CHÀ VÀ",
         "name": "Làng bè Chà Và",
         "lat": 10.44925,
-        "lng": 107.12130,
+        "lng": 107.1213,
         "elev": 0.0,
         "zoom": 5.7,
         "tilt": 65,
@@ -428,6 +656,21 @@
                 "tone": "natural"
             }
         ],
-        "lighting": "sunset"
+        "lighting": "sunset",
+        "en": {
+            "sub": "BRIDGE FOOT · CHÀ VÀ RIVER",
+            "name": "Chà Và Raft Village",
+            "tip": "Enjoy seafood & fresh oysters right on a floating raft",
+            "time": "11:00 – Midday & sunset",
+            "desc": "A cluster of floating raft houses right beneath the Chà Và Bridge, a place to stop for fresh seafood in the middle of the river.",
+            "chapters": [
+                {
+                    "era": "Today",
+                    "title": "Fresh seafood in the middle of the Chà Và River",
+                    "text": "Visitors take a wooden boat out to the floating rafts by the foot of the Chà Và Bridge to experience river life and enjoy grilled oysters, grouper and fresh crab just lifted from the cages.",
+                    "cap": "Floating rafts on the Chà Và estuary"
+                }
+            ]
+        }
     }
 ]

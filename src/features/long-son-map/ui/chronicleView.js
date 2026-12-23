@@ -17,7 +17,10 @@ export function createChronicleView(opts) {
     onDiveCamera,
     onRestoreCamera,
     onSyncHash,
-    onMarkVisited
+    onMarkVisited,
+    // Hàm dịch của bản đồ (config/mapI18n.js); thiếu thì giữ nguyên chữ tiếng Việt.
+    t = null,
+    catLabel = (cat) => cat
   } = opts;
 
   const $ = (sel) => rootEl.querySelector(sel);
@@ -303,13 +306,17 @@ export function createChronicleView(opts) {
     cWatermark.textContent = wp.id;
     cChapterBadge.textContent = `${wp.id} / ${String(total).padStart(2, '0')}`;
     const cat = (wp.category || '').trim();
+    const catText = catLabel(cat) || cat;
     const rawSub = (wp.sub || '').trim();
+    // Bỏ phần trong sub trùng với tên danh mục (so cả khoá tiếng Việt lẫn nhãn đã dịch).
+    const catNames = [cat, catText].filter(Boolean).map((s) => s.toLowerCase());
     const subParts = rawSub
       .split('·')
       .map((s) => s.trim())
       .filter(Boolean)
-      .filter((part) => !cat || part.toLowerCase() !== cat.toLowerCase());
-    cEyebrow.textContent = [cat || 'Điểm dừng', ...subParts].join('  ·  ');
+      .filter((part) => !catNames.includes(part.toLowerCase()));
+    const stopFallback = typeof t === 'function' ? t('stopFallback') : 'Điểm dừng';
+    cEyebrow.textContent = [catText || stopFallback, ...subParts].join('  ·  ');
     cTitle.textContent = wp.name;
     cLead.textContent = wp.desc || '';
 
@@ -326,7 +333,7 @@ export function createChronicleView(opts) {
       cGmapsLink.style.display = 'none';
     }
 
-    const { mediaList, blocks } = normalizeWaypointContent(wp);
+    const { mediaList, blocks } = normalizeWaypointContent(wp, t);
     activeMediaList = mediaList;
     activeMediaIdx = 0;
     chroniclePrintFrame?.classList.toggle('has-stack', activeMediaList.length > 1);

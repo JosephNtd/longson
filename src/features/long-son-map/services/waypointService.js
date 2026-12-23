@@ -1,4 +1,5 @@
 import { latLngToMapXY, formatDMS } from '../config/mapConfig.js';
+import { localizeWaypoint } from '../../../shared/waypointLocale.js';
 
 function resolveAssetUrl(url, assetsBase) {
   if (!url || typeof url !== 'string' || !assetsBase) return url;
@@ -46,19 +47,21 @@ function rewriteWaypointAssets(wp, assetsBase) {
   return next;
 }
 
-export async function fetchWaypoints(apiUrl, assetsBase = '') {
+// lang = 'en' thì trộn khối "en" của từng điểm vào bản tiếng Việt (chỉ phần chữ) và đổi
+// ký hiệu toạ độ sang N/S/E/W. Khoá category giữ nguyên tiếng Việt.
+export async function fetchWaypoints(apiUrl, assetsBase = '', lang = 'vi') {
   const res = await fetch(apiUrl);
   if (!res.ok) throw new Error(`Failed to load waypoints from ${apiUrl}: ${res.status}`);
   const raw = await res.json();
   return raw.map((item) => {
-    const w = rewriteWaypointAssets(item, assetsBase);
+    const w = rewriteWaypointAssets(localizeWaypoint(item, lang), assetsBase);
     if (typeof w.lat === 'number' && typeof w.lng === 'number') {
       const pt = latLngToMapXY(w.lat, w.lng);
       return {
         ...w,
         x: pt.x,
         y: pt.y,
-        coord: w.coord || formatDMS(w.lat, w.lng)
+        coord: w.coord || formatDMS(w.lat, w.lng, lang)
       };
     }
     return w;
@@ -80,7 +83,9 @@ export function createVisitedStore(storageKey = 'ls_visited') {
   };
 }
 
-export function normalizeWaypointContent(wp) {
+// t: hàm dịch của bản đồ (config/mapI18n.js), dùng cho tiêu đề các khối.
+export function normalizeWaypointContent(wp, t = null) {
+  const label = (key, vi) => (typeof t === 'function' ? t(key) : vi);
   const mediaList = [];
   const pushMedia = (img, cap, tone = 'natural') => {
     if (!img) return -1;
@@ -118,7 +123,7 @@ export function normalizeWaypointContent(wp) {
     if (chapters.length > 1) {
       blocks.push({
         type: 'timeline',
-        title: 'Dòng câu chuyện',
+        title: label('storyFlow', 'Dòng câu chuyện'),
         entries: chapters.map(ch => ({
           era: ch.era,
           title: ch.title,
@@ -129,22 +134,22 @@ export function normalizeWaypointContent(wp) {
     } else if (chapters.length === 1) {
       const ch = chapters[0];
       pushMedia(ch.img || wp.img, ch.cap || ch.title, ch.tone);
-      blocks.push({ type: 'prose', title: ch.title || 'Giới thiệu', text: ch.text });
+      blocks.push({ type: 'prose', title: ch.title || label('intro', 'Giới thiệu'), text: ch.text });
     } else if (wp.desc) {
-      blocks.push({ type: 'prose', title: 'Tổng quan', text: wp.desc });
+      blocks.push({ type: 'prose', title: label('overview', 'Tổng quan'), text: wp.desc });
     }
 
     const factRows = [];
-    if (wp.time) factRows.push({ label: 'Thời điểm đẹp', value: wp.time });
-    if (wp.tip) factRows.push({ label: 'Gợi ý trải nghiệm', value: wp.tip });
-    if (wp.access) factRows.push({ label: 'Cách di chuyển', value: wp.access });
+    if (wp.time) factRows.push({ label: label('bestTime', 'Thời điểm đẹp'), value: wp.time });
+    if (wp.tip) factRows.push({ label: label('tip', 'Gợi ý trải nghiệm'), value: wp.tip });
+    if (wp.access) factRows.push({ label: label('access', 'Cách di chuyển'), value: wp.access });
     if (factRows.length) {
-      blocks.push({ type: 'facts', title: 'Thông tin thực dụng', rows: factRows });
+      blocks.push({ type: 'facts', title: label('practical', 'Thông tin thực dụng'), rows: factRows });
     }
   }
 
   if (mediaList.length > 1 && !blocks.some(b => b.type === 'gallery')) {
-    blocks.push({ type: 'gallery', title: 'Thư viện hình ảnh' });
+    blocks.push({ type: 'gallery', title: label('gallery', 'Thư viện hình ảnh') });
   }
 
   return { mediaList, blocks };

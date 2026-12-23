@@ -1863,6 +1863,9 @@ html.ls-skip-boot .boot-curtain .boot-speed-lines {
   flex-shrink: 0;
 }
 
+/* Bản tiếng Anh: gốc bản đồ mang lang="en" (mountLongSonMap đặt). */
+.waypoint-btn.is-visited:lang(en) .wp-id::after { content: "VISITED"; }
+
 .waypoint-btn.active .wp-id { color: var(--accent); }
 
 .waypoint-btn .wp-name {

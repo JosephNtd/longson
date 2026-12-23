@@ -10,20 +10,21 @@ import {
 } from 'lucide-react';
 import {
   buildLongSonKnowledge,
-  CHAT_SUGGESTIONS,
   findRelevant,
   formatOfflineReply,
+  getChatSuggestions,
+  getOutOfScopeReply,
   isInLongSonScope,
-  OUT_OF_SCOPE_REPLY,
 } from '../shared/chatbotCore.js';
+import { localizeWaypoints } from '../shared/waypointLocale.js';
+import { useI18n } from '../i18n/I18nContext';
+import { translate } from '../i18n/ui';
 import '../styles/chat-assistant.css';
 
 const CHAT_HISTORY_KEY = 'long_son_island_chat_history_v1';
-const INITIAL_MESSAGE = {
-  role: 'assistant',
-  content:
-    'Chào bạn! Mình là Trợ lý du lịch xã đảo Long Sơn. Bạn có thể hỏi về Nhà Lớn, làng bè hàu, lịch trình 1 ngày, đường đi hoặc các món đặc sản trên đảo.',
-};
+// Lời chào và lời "làm mới" lưu dưới dạng kind (không lưu chữ) để đổi ngôn ngữ thì hiện đúng ngôn ngữ mới.
+const SYSTEM_KINDS = ['greeting', 'reset'];
+const INITIAL_MESSAGE = { role: 'assistant', kind: 'greeting' };
 
 function renderInlineFormatting(line, keyPrefix) {
   const parts = line.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);
@@ -51,16 +52,28 @@ function renderFormattedContent(text = '') {
   });
 }
 
+// Lịch sử lưu từ trước khi có song ngữ chứa nguyên văn lời chào tiếng Việt: đổi về dạng kind.
+function upgradeSavedMessage(msg) {
+  if (!msg || msg.role !== 'assistant' || msg.kind) return msg;
+  const kind = SYSTEM_KINDS.find((k) => msg.content === translate('vi', `chat.${k}`));
+  return kind ? { role: 'assistant', kind } : msg;
+}
+
 function loadHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || '[]');
-    if (Array.isArray(saved) && saved.length) return saved.slice(-30);
+    // Chưa có câu hỏi nào của người dùng thì chỉ cần hiện lời chào (theo ngôn ngữ hiện tại).
+    if (Array.isArray(saved) && saved.some((m) => m?.role === 'user')) {
+      return saved.slice(-30).map(upgradeSavedMessage);
+    }
   } catch {
   }
   return [INITIAL_MESSAGE];
 }
 
 export default function ChatAssistant({ story }) {
+  const { lang, t } = useI18n();
+  const messageText = (msg) => (msg?.kind ? t(`chat.${msg.kind}`) : msg?.content || '');
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,7 +82,7 @@ export default function ChatAssistant({ story }) {
   );
   const [aiConnected, setAiConnected] = useState(false);
   const [messages, setMessages] = useState(loadHistory);
-  const [waypoints, setWaypoints] = useState([]);
+  const [rawWaypoints, setRawWaypoints] = useState([]);
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -106,23 +119,25 @@ export default function ChatAssistant({ story }) {
   }, [online, open]);
 
   useEffect(() => {
-    if (!open || waypoints.length > 0) return;
+    if (!open || rawWaypoints.length > 0) return;
     let cancelled = false;
     fetch('/long-son-map/waypoints.json')
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
-        if (!cancelled && Array.isArray(data)) setWaypoints(data);
+        if (!cancelled && Array.isArray(data)) setRawWaypoints(data);
       })
       .catch(() => {
       });
     return () => {
       cancelled = true;
     };
-  }, [open, waypoints.length]);
+  }, [open, rawWaypoints.length]);
+
+  const waypoints = useMemo(() => localizeWaypoints(rawWaypoints, lang), [rawWaypoints, lang]);
 
   const localKnowledge = useMemo(
-    () => buildLongSonKnowledge(story, waypoints),
-    [story, waypoints]
+    () => buildLongSonKnowledge(story, waypoints, lang),
+    [story, waypoints, lang]
   );
 
   useEffect(() => {
@@ -136,14 +151,14 @@ export default function ChatAssistant({ story }) {
   }, [messages, open]);
 
   function computeLocalFallback(question) {
-    const matches = findRelevant(question, localKnowledge);
+    const matches = findRelevant(question, localKnowledge, 6, lang);
     const matchedItems = matches.map(({ item }) => item);
-    if (!isInLongSonScope(question, matchedItems)) {
-      return { mode: 'guardrail', reply: OUT_OF_SCOPE_REPLY, sources: [] };
+    if (!isInLongSonScope(question, matchedItems, lang)) {
+      return { mode: 'guardrail', reply: getOutOfScopeReply(lang), sources: [] };
     }
     return {
       mode: 'offline',
-      reply: formatOfflineReply(question, matches),
+      reply: formatOfflineReply(question, matches, lang),
       sources: [],
     };
   }
@@ -152,7 +167,7 @@ export default function ChatAssistant({ story }) {
     const question = String(rawValue || '').trim();
     if (!question || busy) return;
 
-    const previous = messages.slice(-6).map(({ role, content }) => ({ role, content }));
+    const previous = messages.slice(-6).map((msg) => ({ role: msg.role, content: messageText(msg) }));
     setMessages((prev) => [...prev, { role: 'user', content: question }]);
     setInput('');
     setBusy(true);
@@ -164,7 +179,7 @@ export default function ChatAssistant({ story }) {
           const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: question, history: previous }),
+            body: JSON.stringify({ message: question, history: previous, lang }),
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
@@ -203,20 +218,15 @@ export default function ChatAssistant({ story }) {
   }
 
   function resetChat() {
-    setMessages([
-      {
-        role: 'assistant',
-        content: 'Mình đã làm mới cuộc trò chuyện. Bạn muốn tìm hiểu điểm nào ở xã đảo Long Sơn?',
-      },
-    ]);
+    setMessages([{ role: 'assistant', kind: 'reset' }]);
   }
 
   const isAiReady = online && aiConnected;
   const statusLabel = !online
-    ? 'Ngoại tuyến · Dữ liệu trang'
+    ? t('chat.statusOffline')
     : isAiReady
-      ? 'AI sẵn sàng'
-      : 'Chưa kết nối AI · Dữ liệu trang';
+      ? t('chat.statusReady')
+      : t('chat.statusNoAi');
 
   return (
     <>
@@ -225,8 +235,8 @@ export default function ChatAssistant({ story }) {
           type="button"
           className="ls-chat-launcher"
           onClick={() => setOpen(true)}
-          aria-label="Mở trợ lý du lịch Long Sơn"
-          title={`Trợ lý Long Sơn (${statusLabel})`}
+          aria-label={t('chat.openLabel')}
+          title={t('chat.launcherTitle', { status: statusLabel })}
         >
           <MessageCircle size={19} strokeWidth={1.9} />
           <span
@@ -237,7 +247,7 @@ export default function ChatAssistant({ story }) {
       )}
 
       {open && (
-        <section className="ls-chat-panel" aria-label="Trợ lý du lịch Long Sơn">
+        <section className="ls-chat-panel" aria-label={t('chat.panelLabel')}>
           <header className="ls-chat-header">
             <div className="ls-chat-avatar" title={statusLabel}>
               <Compass size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -247,13 +257,13 @@ export default function ChatAssistant({ story }) {
               />
             </div>
             <div className="ls-chat-heading">
-              <strong className="ls-chat-title">Trợ lý Long Sơn</strong>
+              <strong className="ls-chat-title">{t('chat.title')}</strong>
             </div>
             <button
               type="button"
               className="ls-chat-icon-btn"
-              title="Cuộc trò chuyện mới"
-              aria-label="Cuộc trò chuyện mới"
+              title={t('chat.newChat')}
+              aria-label={t('chat.newChat')}
               onClick={resetChat}
             >
               <Trash2 size={15} />
@@ -261,8 +271,8 @@ export default function ChatAssistant({ story }) {
             <button
               type="button"
               className="ls-chat-icon-btn"
-              title="Đóng"
-              aria-label="Đóng hộp thoại"
+              title={t('chat.close')}
+              aria-label={t('chat.closeLabel')}
               onClick={() => setOpen(false)}
             >
               <X size={17} />
@@ -276,10 +286,10 @@ export default function ChatAssistant({ story }) {
                 className={`ls-chat-row ${msg.role === 'user' ? 'is-user' : 'is-assistant'}`}
               >
                 <div className="ls-chat-bubble">
-                  <p>{renderFormattedContent(msg.content)}</p>
+                  <p>{renderFormattedContent(messageText(msg))}</p>
                   {msg.sources?.length > 0 && (
                     <div className="ls-chat-sources">
-                      <span>Nguồn tham khảo:</span>
+                      <span>{t('chat.sources')}</span>
                       {msg.sources.slice(0, 3).map((src) => (
                         <a
                           key={src.url}
@@ -302,13 +312,13 @@ export default function ChatAssistant({ story }) {
                 <span />
                 <span />
                 <span />
-                <em>Đang tìm thông tin...</em>
+                <em>{t('chat.searching')}</em>
               </div>
             )}
 
             {messages.length === 1 && (
               <div className="ls-chat-suggestions">
-                {CHAT_SUGGESTIONS.map((item) => (
+                {getChatSuggestions(lang).map((item) => (
                   <button key={item} type="button" onClick={() => sendMessage(item)}>
                     <MapPin size={12} />
                     <span>{item}</span>
@@ -331,13 +341,13 @@ export default function ChatAssistant({ story }) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Hỏi về Nhà Lớn, bè hàu, lịch trình..."
+              placeholder={t('chat.placeholder')}
               disabled={busy}
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              aria-label="Gửi câu hỏi"
+              aria-label={t('chat.send')}
             >
               <Send size={16} />
             </button>
