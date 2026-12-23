@@ -1,0 +1,633 @@
+/* ---------- Footer · Long Sơn lúc này ----------
+   .now-note    ghi chú viết tay: giờ ở đảo, ngày âm lịch, số ngày tới lễ gần nhất
+   .now-ruler   thước 24 giờ: dải ngày (mọc → lặn), mốc "bây giờ", kéo để xem giờ khác
+   .now-window  ô cửa phong cảnh cắt giấy (SVG). Màu mỗi lớp lấy từ biến --now-* do
+                LongSonNow.jsx ghi theo độ cao mặt trời; giá trị dự phòng dưới đây là cảnh ban ngày. */
+
+.now {
+  position: relative;
+}
+
+.now__bar {
+  box-sizing: content-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 3.5vw;
+}
+
+.now__bar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.92fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: end;
+  padding-top: clamp(22px, 3.4vh, 30px);
+  /* chừa chỗ thanh mạng xã hội (right 18px, rộng 42px) như dòng bản quyền */
+  padding-right: max(0px, calc(84px - max(3.5vw, 50vw - 640px)));
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- ghi chú ---------- */
+
+.now-note__kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.now-note__dot {
+  position: relative;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #C34B32;
+}
+
+.now-note__dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(195, 75, 50, 0.55);
+  animation: now-pulse 2.4s ease-out infinite;
+}
+
+.now-note__preview {
+  display: none;
+}
+
+.now.is-preview .now-note__live {
+  display: none;
+}
+
+.now.is-preview .now-note__preview {
+  display: inline;
+}
+
+.now.is-preview .now-note__dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #C34B32;
+}
+
+.now.is-preview .now-note__dot::after {
+  animation: none;
+  opacity: 0;
+}
+
+.now-note__main {
+  margin: 0;
+  font-family: 'Charm', var(--font-serif);
+  font-size: clamp(22px, 2.15vw, 30px);
+  line-height: 1.32;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.now-note__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.now-note__sep {
+  margin: 0 0.06em;
+  color: var(--accent);
+}
+
+.now-note__sub {
+  margin: 8px 0 0;
+  max-width: 56ch;
+  font-size: 13.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.now-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- thước 24 giờ ---------- */
+
+.now-ruler {
+  position: relative;
+}
+
+.now-ruler__track {
+  position: relative;
+  height: 50px;
+}
+
+/* nền đêm */
+.now-ruler__track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(36, 44, 78, 0.24);
+}
+
+.now-ruler__day {
+  position: absolute;
+  top: 22px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #E6A57E, #F0DDB2 14%, #F5E8C8 50%, #F0DDB2 86%, #DF8F66);
+  box-shadow: inset 0 0 0 1px rgba(156, 66, 43, 0.2);
+}
+
+.now-ruler__tick {
+  position: absolute;
+  top: 32px;
+  width: 1px;
+  height: 4px;
+  background: rgba(25, 27, 25, 0.28);
+  transform: translateX(-0.5px);
+}
+
+.now-ruler__tick.is-major {
+  height: 7px;
+  background: rgba(25, 27, 25, 0.5);
+}
+
+.now-ruler__hour {
+  position: absolute;
+  top: 39px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.now-ruler__hour.is-start {
+  transform: none;
+}
+
+.now-ruler__hour.is-end {
+  transform: translateX(-100%);
+}
+
+.now-ruler__sun {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 14px;
+  color: #A44226;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.now-ruler__sun svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* mốc "bây giờ": tam giác nhỏ chỉ xuống dải */
+.now-ruler__now {
+  position: absolute;
+  top: 15px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid #C34B32;
+  transform: translateX(-50%);
+}
+
+.now-ruler__input {
+  position: absolute;
+  top: 12px;
+  left: -9px;
+  width: calc(100% + 18px);
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.now-ruler__input:active {
+  cursor: grabbing;
+}
+
+.now-ruler__input:focus-visible {
+  outline: none;
+}
+
+.now-ruler__input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.now-ruler__input::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.now-ruler__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid #ECE5D6;
+  box-shadow: 0 0 0 1px rgba(25, 27, 25, 0.55), 0 2px 6px rgba(25, 27, 25, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.now-ruler__input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid #ECE5D6;
+  box-shadow: 0 0 0 1px rgba(25, 27, 25, 0.55), 0 2px 6px rgba(25, 27, 25, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.now-ruler__input:hover::-webkit-slider-thumb,
+.now-ruler__input:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.now-ruler__input:hover::-moz-range-thumb,
+.now-ruler__input:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.now-ruler__input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #ECE5D6, 0 0 0 4px var(--accent);
+}
+
+.now-ruler__input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px #ECE5D6, 0 0 0 4px var(--accent);
+}
+
+.now-ruler__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  margin-top: 4px;
+}
+
+.now-ruler__hint {
+  font-family: 'Charm', var(--font-serif);
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.now-ruler__reset {
+  flex: none;
+  padding: 4px 13px;
+  border: 1px solid rgba(164, 66, 38, 0.5);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #A44226;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.now.is-preview .now-ruler__reset {
+  opacity: 1;
+  visibility: visible;
+}
+
+.now-ruler__reset:hover {
+  background: #A44226;
+  color: #FAF7F0;
+}
+
+.now-ruler__reset:focus-visible {
+  border-radius: 999px;
+}
+
+/* ---------- ô cửa phong cảnh ---------- */
+
+.now-window {
+  position: relative;
+  height: clamp(250px, 27vw, 470px);
+  margin-top: clamp(22px, 3.6vh, 38px);
+  overflow: hidden;
+  background: var(--now-sky1, #D2E2E6);
+}
+
+.now-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* vân giấy phủ lên cả tranh */
+.now-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .43 0 0 0 .24 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* mép trang giấy xé: phía trên và phía dưới ô cửa */
+.now-tear {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(16px, 1.9vw, 28px);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(26, 20, 12, 0.3));
+}
+
+.now-tear--top {
+  top: -1px;
+}
+
+.now-tear--bottom {
+  bottom: -1px;
+  transform: scaleY(-1);
+}
+
+.now-tear__paper {
+  fill: #ECE5D6;
+}
+
+.now-tear__fiber {
+  fill: #F8F4EA;
+}
+
+/* màu các lớp */
+.now-st-sky0 { stop-color: var(--now-sky0, #9CC2DE); }
+.now-st-sky1 { stop-color: var(--now-sky1, #D2E2E6); }
+.now-st-sky2 { stop-color: var(--now-sky2, #EEEADB); }
+.now-st-far { stop-color: var(--now-far, #BCC9BF); }
+.now-st-farmist { stop-color: var(--now-farmist, #D5D9CD); }
+.now-st-water0 { stop-color: var(--now-water0, #B9CFCB); }
+.now-st-water1 { stop-color: var(--now-water1, #86AAAA); }
+.now-st-sun { stop-color: var(--now-sun, #FFE7B0); }
+
+.now-l-distant { fill: var(--now-distant, #D6DBCE); }
+.now-l-hill { fill: var(--now-hill, #95AB94); }
+.now-roof { fill: var(--now-roof, #A8553A); }
+.now-wall { fill: var(--now-wall, #DCCBA9); }
+.now-shade { fill: var(--now-roof, #A8553A); opacity: 0.5; }
+.now-win-dark { fill: var(--now-roof, #A8553A); opacity: 0.6; }
+.now-shore { fill: var(--now-shore, #6B826B); }
+.now-near { fill: var(--now-near, #737570); }
+.now-fore { fill: var(--now-fore, #39433A); }
+
+.now-near-line {
+  fill: none;
+  stroke: var(--now-near, #737570);
+}
+
+.now-rail { stroke-width: 1.1; }
+.now-posts { stroke-width: 3.2; stroke-dasharray: 0.9 5.2; }
+.now-lamp-post { stroke-width: 1.4; stroke-linecap: round; }
+.now-oar { stroke-width: 1.3; stroke-linecap: round; }
+.now-far-boat { opacity: 0.85; }
+
+.now-horizon-line {
+  stroke: var(--now-glitter, #FFFFFF);
+  stroke-width: 0.8;
+  opacity: 0.28;
+}
+
+.now-shimmer {
+  stroke: var(--now-glitter, #FFFFFF);
+  stroke-linecap: round;
+  animation: now-shimmer 7s ease-in-out infinite alternate;
+}
+
+.now-glitter rect {
+  fill: var(--now-glitter, #FFFFFF);
+  opacity: var(--now-glint, 1);
+  animation: now-glint 2.6s ease-in-out infinite alternate;
+}
+
+.now-lights { opacity: var(--now-glow, 0); }
+.now-light { fill: #FFD27E; }
+
+/* bóng đèn chỉ sáng khi trời tối; ban ngày chỉ còn cột đèn */
+.now-lamp {
+  fill: #FFE9BA;
+  opacity: var(--now-glow, 0);
+}
+.now-lamp-glow { opacity: var(--now-glow, 0); }
+.now-streaks { opacity: calc(var(--now-glow, 0) * 0.7); }
+
+.now-streak {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: now-streak 2.8s ease-in-out infinite;
+}
+
+.now-stars { opacity: var(--now-stars, 0); }
+
+.now-star {
+  fill: #F7F1DE;
+  animation: now-twinkle 4s ease-in-out infinite;
+}
+
+.now-sun__disc { fill: var(--now-sun, #FFE7B0); }
+.now-moon__lit { fill: var(--now-moon, #F5EEDB); }
+.now-moon__dark { fill: #C9CFDE; }
+.now-hglow { opacity: var(--now-hglow, 0); }
+
+.now-birds-track {
+  opacity: var(--now-birds, 0);
+  animation: now-fly 95s linear infinite;
+  animation-delay: -40s;
+}
+
+.now-bird {
+  fill: none;
+  stroke: var(--now-fore, #39433A);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: now-flap 0.9s ease-in-out infinite alternate;
+}
+
+.now-boat-track {
+  animation: now-drift 170s linear infinite;
+  animation-delay: -64s;
+}
+
+.now-boat-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: now-bob 4.6s ease-in-out infinite;
+}
+
+.now-sail-track {
+  animation: now-sail 280s linear infinite;
+  animation-delay: -150s;
+}
+
+/* chuyển động dừng khi footer ở xa màn hình */
+.now.is-offscreen .now-window *,
+.now.is-offscreen .now-note__dot::after {
+  animation-play-state: paused;
+}
+
+@keyframes now-pulse {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes now-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes now-shimmer {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(8px); }
+}
+
+@keyframes now-glint {
+  from { opacity: var(--now-glint, 1); }
+  to { opacity: calc(var(--now-glint, 1) * 0.3); }
+}
+
+@keyframes now-streak {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.8); }
+}
+
+@keyframes now-drift {
+  from { transform: translateX(1700px); }
+  to { transform: translateX(-140px); }
+}
+
+@keyframes now-sail {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(1680px); }
+}
+
+@keyframes now-fly {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(1720px); }
+}
+
+@keyframes now-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.45); }
+}
+
+@keyframes now-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(1.6px) rotate(-1.2deg); }
+}
+
+@media (max-width: 959px) {
+  .now__bar {
+    padding: 0 20px;
+  }
+
+  .now__bar-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    /* thanh mạng xã hội ở mép phải: right 18px + rộng 42px */
+    padding-right: 48px;
+  }
+
+  .now-window {
+    height: clamp(230px, 64vw, 360px);
+  }
+}
+
+@media (max-width: 540px) {
+  .now__bar-inner {
+    /* thanh mạng xã hội ở mobile: right 12px + rộng 42px */
+    padding-right: 40px;
+  }
+
+  .now-note__sub {
+    font-size: 13px;
+  }
+
+  /* Màn hẹp không đủ chỗ cho cả dòng hướng dẫn lẫn nút "Về lúc này": nút nằm đè lên
+     cùng hàng (không giữ chỗ khi ẩn), lúc đang xem thử thì dòng hướng dẫn mờ đi nhường chỗ. */
+  .now-ruler__foot {
+    position: relative;
+  }
+
+  .now-ruler__hint {
+    transition: opacity 0.25s ease;
+  }
+
+  .now-ruler__reset {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .now.is-preview .now-ruler__hint {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-window *,
+  .now-note__dot::after {
+    animation: none !important;
+  }
+
+  .now-boat-track { transform: translateX(860px); }
+  .now-sail-track { transform: translateX(380px); }
+  .now-birds-track { transform: translateX(560px); }
+
+  .now-ruler__reset,
+  .now-ruler__hint {
+    transition: none;
+  }
+
+  /* Tách riêng: một danh sách selector có pseudo-element trình duyệt không biết
+     (::-moz-* với Chrome, ::-webkit-* với Firefox) thì cả rule bị bỏ. */
+  .now-ruler__input::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .now-ruler__input::-moz-range-thumb {
+    transition: none;
+  }
+}

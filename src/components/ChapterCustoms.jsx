@@ -3,6 +3,7 @@ import CustomsThreshold from './customs/CustomsThreshold.jsx';
 import CustomsCandleHall from './customs/CustomsCandleHall.jsx';
 import CustomsBambooWax from './customs/CustomsBambooWax.jsx';
 import CustomsQuoteWalk from './customs/CustomsQuoteWalk.jsx';
+import LongSonNow from './footer/LongSonNow.jsx';
 import { useI18n } from '../i18n/I18nContext';
 import '../styles/customs-ritual.css';
 
@@ -10,6 +11,7 @@ import '../styles/customs-ritual.css';
 // A ngưỡng cửa (để dép lại) → B chánh điện tối (soi nến bốn nếp sống)
 // → C áo quan tre dùng chung → hừng sáng → câu trích "đọc theo bước chân" (xỏ lại dép ra về,
 // con dấu đóng xuống) → footer. Nút mở hồ sơ chương đã bỏ: hồ sơ lặp lại nội dung ba cảnh.
+// Footer: lời hẹn + mục lục → "Long Sơn lúc này" (ô cửa nhìn về đảo đúng giờ thật) → dòng bản quyền.
 const ChapterCustoms = memo(function ChapterCustoms({
   customsSection,
   heritageQuote,
@@ -87,10 +89,15 @@ const ChapterCustoms = memo(function ChapterCustoms({
               </ul>
             </nav>
           </div>
+        </div>
 
+        <LongSonNow festivals={siteFooter?.festivals} />
+
+        <div className="monograph-footer__inner monograph-footer__base">
           <div className="monograph-colophon">
             <span>
-              {[siteFooter?.colophonLeft, siteFooter?.colophonRight].filter(Boolean).join(' · ')}
+              {/* NBSP trước dấu "·" để dấu không rơi xuống đầu dòng khi xuống hàng */}
+              {[siteFooter?.colophonLeft, siteFooter?.colophonRight].filter(Boolean).join('\u00A0· ')}
             </span>
             {siteFooter?.copyright && (
               <span className="monograph-colophon__copyright">{siteFooter.copyright}</span>

@@ -2161,17 +2161,20 @@ a:focus-visible,
   color: var(--ink-soft);
 }
 
-/* nút lên đầu trang */
+/* footer: lời hẹn + mục lục → "Long Sơn lúc này" (ô cửa tràn hết bề ngang, footer-now.css) → bản quyền.
+   Lề ngang nằm ở từng khối __inner (content-box) chứ không ở footer, để ô cửa tràn được ra hai mép. */
 .monograph-footer {
   background: #ECE5D6;
   color: var(--ink);
   border-top: 1px solid rgba(25, 27, 25, 0.1);
-  padding: clamp(56px, 8vh, 88px) 3.5vw 32px;
+  padding: clamp(56px, 8vh, 88px) 0 32px;
 }
 
 .monograph-footer__inner {
+  box-sizing: content-box;
   max-width: 1280px;
   margin: 0 auto;
+  padding: 0 3.5vw;
 }
 
 .monograph-spread {
@@ -2298,6 +2301,11 @@ a:focus-visible,
   color: var(--ink-soft);
   /* khi xuống dòng ở mobile, chia các dòng dài bằng nhau thay vì để 1 chữ rơi xuống */
   text-wrap: balance;
+}
+
+/* sau ô cửa: mép giấy xé đã làm đường phân cách */
+.monograph-footer__base .monograph-colophon {
+  border-top: 0;
 }
 
 .monograph-colophon__copyright {
@@ -2731,7 +2739,11 @@ a:focus-visible,
   }
 
   .monograph-footer {
-    padding: 48px 20px 32px;
+    padding: 48px 0 32px;
+  }
+
+  .monograph-footer__inner {
+    padding: 0 20px;
   }
 
   .monograph-colophon {

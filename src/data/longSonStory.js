@@ -763,6 +763,12 @@ export const SITE_FOOTER = {
   "colophonLeft": "Long Sơn · TP. Hồ Chí Minh",
   "colophonRight": "Ghi chép từ vùng cửa sông",
   "copyright": "© 2026 Thiết kế bởi Đoàn - Hội Trường Cao đẳng Công nghệ Thủ Đức",
+  // Lễ âm lịch cho dòng "còn N ngày tới…" ở footer "Long Sơn lúc này" (ngày lấy theo các ô số liệu
+  // và hồ sơ chương 04). Đổi tên lễ thì sửa cả bản tiếng Anh; xem CLAUDE.md §10 #18 về "Vía Ông Trần".
+  "festivals": [
+    { "name": "lễ Vía Ông Trần", "lunarDay": 20, "lunarMonth": 2 },
+    { "name": "lễ Trùng Cửu", "lunarDay": 9, "lunarMonth": 9 }
+  ],
   "postcards": [
     {
       "src": "/images/places/hero-river.webp",

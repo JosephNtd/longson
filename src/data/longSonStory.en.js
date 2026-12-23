@@ -555,6 +555,10 @@ export const SITE_FOOTER = {
   "colophonLeft": "Long Sơn · Ho Chi Minh City",
   "colophonRight": "Notes from the estuary",
   "copyright": "© 2026 Designed by the Youth Union & Students’ Association of Thu Duc College of Technology",
+  "festivals": [
+    { "name": "Vía Ông Trần" },
+    { "name": "Trùng Cửu, the Double Ninth festival" }
+  ],
   "postcards": [
     { "caption": "Chà Và River · Morning ebb tide" },
     { "caption": "Nhà Lớn · Foot of Nứa Mountain" }
