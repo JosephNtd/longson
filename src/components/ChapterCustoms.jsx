@@ -1,75 +1,56 @@
 import { memo } from 'react';
-import BarefootTrail from './BarefootTrail';
+import CustomsThreshold from './customs/CustomsThreshold.jsx';
+import CustomsCandleHall from './customs/CustomsCandleHall.jsx';
+import CustomsBambooWax from './customs/CustomsBambooWax.jsx';
+import CustomsQuoteWalk from './customs/CustomsQuoteWalk.jsx';
+import { useI18n } from '../i18n/I18nContext';
+import '../styles/customs-ritual.css';
 
+// Chương 04 (id chapter-05) kể theo một mạch nghi lễ:
+// A ngưỡng cửa (để dép lại) → B chánh điện tối (soi nến bốn nếp sống)
+// → C áo quan tre dùng chung → hừng sáng → câu trích "đọc theo bước chân" (xỏ lại dép ra về,
+// con dấu đóng xuống) → footer. Nút mở hồ sơ chương đã bỏ: hồ sơ lặp lại nội dung ba cảnh.
 const ChapterCustoms = memo(function ChapterCustoms({
   customsSection,
   heritageQuote,
   customsPillars,
+  customsRitual,
   siteFooter,
   navChapters,
   onNavigate,
-  onOpenDossier,
 }) {
-  const quoteWords = String(heritageQuote || '').split(' ');
-  const postcards = siteFooter?.postcards || [];
+  const { t } = useI18n();
 
   return (
     <>
-      <section
-        id="chapter-05"
-        className="customs-cinema-section"
-        aria-label="Phong tục tập quán Nhà Lớn Long Sơn"
-      >
-        <div className="customs-cinema-header">
+      <section id="chapter-05" className="cr-chapter" aria-label={t('customs.label')}>
+        <header className="cr-head">
           <span className="chapter-time">{customsSection?.kicker}</span>
           <h2>{customsSection?.heading}</h2>
-        </div>
+        </header>
 
-        <div className="customs-cinema-frame">
-          <img
-            src={customsSection?.image}
-            alt={customsSection?.imageAlt}
-            className="customs-cinema-photo"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="customs-cinema-caption">
-            <span>{customsSection?.caption}</span>
-          </div>
-        </div>
+        <CustomsThreshold
+          threshold={customsRitual?.threshold}
+          caption={customsSection?.caption}
+          label={t('customs.thresholdLabel')}
+        />
+        <CustomsCandleHall
+          hall={customsRitual?.hall}
+          pillars={customsPillars}
+          label={t('customs.pillarsLabel')}
+        />
+        <CustomsBambooWax casket={customsRitual?.casket} label={t('customs.casketLabel')} />
       </section>
 
-      <section className="heritage-quote-section" aria-label="Giá trị tinh thần xã đảo">
-        <div className="heritage-quote-stage">
-          <BarefootTrail variant="quote" stageSelector=".heritage-quote-stage" />
+      <div className="cr-dawn" aria-hidden="true" />
 
-          <div className="heritage-quote-inner">
-            <p className="heritage-quote">
-              {quoteWords.map((word, idx) => (
-                <span key={idx} className="quote-word">
-                  {word}{' '}
-                </span>
-              ))}
-            </p>
-            <span className="heritage-quote-source">{customsSection?.quoteSource}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="customs-pillars-band" aria-label="Bốn nếp sống đặc trưng tại Long Sơn">
-        <div className="customs-pillars-inner">
-          <div className="customs-pillars-grid">
-            {customsPillars.map((item) => (
-              <article key={item.num} className="customs-pillar-item">
-                <span className="customs-pillar-num">{item.num}</span>
-                <h3>{item.title}</h3>
-                <p>{item.detail}</p>
-              </article>
-            ))}
-          </div>
-
-        </div>
-      </section>
+      <CustomsQuoteWalk
+        quote={heritageQuote}
+        source={customsSection?.quoteSource}
+        farewell={customsRitual?.farewell}
+        seal={siteFooter?.seal}
+        label={t('customs.quoteLabel')}
+      />
 
       <footer className="monograph-footer">
         <div className="monograph-footer__inner">
@@ -87,8 +68,8 @@ const ChapterCustoms = memo(function ChapterCustoms({
               <p className="monograph-closing__prose">{siteFooter?.prose}</p>
             </div>
 
-            <nav className="monograph-toc" aria-label="Các phần trong bài">
-              <span className="monograph-toc__label">Các phần nội dung</span>
+            <nav className="monograph-toc" aria-label={t('customs.tocLabel')}>
+              <span className="monograph-toc__label">{t('customs.tocTitle')}</span>
               <ul className="monograph-toc__list">
                 {navChapters.map((chap) => (
                   <li key={chap.id}>

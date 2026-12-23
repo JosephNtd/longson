@@ -740,7 +740,7 @@
   }
 
   .culinary-river-bridge::after {
-    content: 'Cập bến Chà Và · Lên bờ chân Núi Nứa';
+    content: attr(data-label); /* = culinaryShowcase.bridgeStopLabel, theo ngôn ngữ đang chọn */
     padding-left: 22px;
     font-family: var(--font-serif);
     font-style: italic;

@@ -1,4 +1,5 @@
-export function createMapMarkup() {
+// t: hàm dịch của bản đồ (config/mapI18n.js). Mặc định trả về chính khoá để không vỡ nếu gọi thiếu.
+export function createMapMarkup(t = (key) => key) {
   return `
   <div class="boot-curtain" id="bootCurtain">
     <div class="boot-frame-border" aria-hidden="true"></div>
@@ -55,7 +56,7 @@ export function createMapMarkup() {
     </div>
     <div class="boot-mark">
       <div class="boot-title-wrap">
-        <span>Hải Đồ 3D Địa Hình</span>
+        <span>${t('bootKicker')}</span>
         <h2>LONG SƠN</h2>
       </div>
       <svg class="boot-scene" viewBox="0 0 760 230" aria-hidden="true">
@@ -303,22 +304,22 @@ export function createMapMarkup() {
   <div class="editorial-hairline"></div>
 
   <header class="floating-header" id="floatingHeader">
-    <div class="floating-kicker" id="floatingKicker">Hải Đồ Du Lịch Xã Đảo</div>
-    <h1 class="floating-title">LONG SƠN &amp; VỊNH GÀNH RÁI</h1>
+    <div class="floating-kicker" id="floatingKicker">${t('floatingKicker')}</div>
+    <h1 class="floating-title">${t('floatingTitleHtml')}</h1>
     <div class="category-bar" id="categoryBar"></div>
   </header>
 
   <div class="hud-left-cluster">
-    <button class="explorer-btn is-hidden" id="btnExplorer" title="Bay lên toàn cảnh (Esc)">
+    <button class="explorer-btn is-hidden" id="btnExplorer" title="${t('explorerTitle')}">
       <span class="explorer-ring">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
           <circle cx="8" cy="8" r="1.8" fill="currentColor"/>
         </svg>
       </span>
-      <span class="explorer-label">TOÀN CẢNH</span>
+      <span class="explorer-label">${t('explorerLabel')}</span>
     </button>
-    <button class="tour-btn" id="btnTour" type="button" title="Tự động đi qua từng địa điểm trên đảo">
+    <button class="tour-btn" id="btnTour" type="button" title="${t('tourTitle')}">
       <span class="explorer-ring">
         <svg class="tour-icon-play" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
           <path d="M5.5 3.6 L12.4 8 L5.5 12.4 Z" fill="currentColor"/>
@@ -328,9 +329,9 @@ export function createMapMarkup() {
           <rect x="9.1" y="3.8" width="2.4" height="8.4" fill="currentColor"/>
         </svg>
       </span>
-      <span class="explorer-label" id="tourBtnLabel">HÀNH TRÌNH</span>
+      <span class="explorer-label" id="tourBtnLabel">${t('tourLabel')}</span>
     </button>
-    <button class="audio-btn" id="btnAudio" type="button" title="Bật/tắt âm thanh sóng nước &amp; chim rừng" aria-pressed="false">
+    <button class="audio-btn" id="btnAudio" type="button" title="${t('audioTitleHtml')}" aria-pressed="false">
       <span class="explorer-ring">
         <svg class="audio-ico-off" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
           <path d="M2.5 6.2 H5.2 L8.8 3.2 V12.8 L5.2 9.8 H2.5 Z M11.2 5.6 L14.2 10.4 M14.2 5.6 L11.2 10.4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
@@ -340,9 +341,9 @@ export function createMapMarkup() {
           <path d="M11.2 5.6 Q12.8 8 11.2 10.4 M13.0 4.0 Q15.4 8 13.0 12.0" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
         </svg>
       </span>
-      <span class="explorer-label">ÂM THANH</span>
+      <span class="explorer-label">${t('audioLabel')}</span>
     </button>
-    <div class="zoom-badge" id="zoomBadge">1.00× · 0° · Bắc</div>
+    <div class="zoom-badge" id="zoomBadge">1.00× · 0° · ${t('dirs')[0]}</div>
   </div>
 
   <!-- Left Borderless Mist Annotation (concise editorial note on map) -->
@@ -350,7 +351,7 @@ export function createMapMarkup() {
     <div class="story-eyebrow-row">
       <span class="story-meta" id="storyMeta">01 · Check-in</span>
       <span class="story-tour-tag" id="storyTourTag">01/11</span>
-      <button class="story-close-btn" id="btnStoryClose" type="button" title="Ẩn ghi chú" aria-label="Ẩn ghi chú">
+      <button class="story-close-btn" id="btnStoryClose" type="button" title="${t('storyHide')}" aria-label="${t('storyHide')}">
         <svg viewBox="0 0 14 14" width="11" height="11" aria-hidden="true">
           <path d="M3 3 L11 11 M11 3 L3 11" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
         </svg>
@@ -360,7 +361,7 @@ export function createMapMarkup() {
     <p class="story-desc" id="storyDesc"></p>
     <div class="story-tip" id="storyTip"></div>
     <div class="story-actions">
-      <button class="story-btn-read" id="btnStoryRead" type="button" title="Mở bài viết &amp; ảnh chi tiết">
+      <button class="story-btn-read" id="btnStoryRead" type="button" title="${t('storyReadTitleHtml')}">
         <span class="story-read-orb" aria-hidden="true">
           <svg class="story-read-star" viewBox="0 0 24 24" width="16" height="16">
             <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="0.95" stroke-dasharray="2 2.4" opacity="0.65"/>
@@ -368,9 +369,9 @@ export function createMapMarkup() {
             <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
           </svg>
         </span>
-        <span class="story-read-label">Khám phá</span>
+        <span class="story-read-label">${t('storyRead')}</span>
       </button>
-      <button class="story-next-orb" id="btnStoryNext" type="button" title="Chuyển nhanh sang điểm tiếp theo" aria-label="Điểm tiếp theo">
+      <button class="story-next-orb" id="btnStoryNext" type="button" title="${t('storyNextTitle')}" aria-label="${t('storyNextLabel')}">
         <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
           <path d="M6 3.8 L10.4 8 L6 12.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -382,7 +383,7 @@ export function createMapMarkup() {
   </aside>
 
   <div class="map-controls" id="mapControls">
-    <button class="compass-btn" id="btnCompass" title="Xoay về hướng Bắc (Giữ chuột phải để xoay 360°)">
+    <button class="compass-btn" id="btnCompass" title="${t('compassTitle')}">
       <svg class="compass-dial" id="compassDial" viewBox="0 0 28 28" aria-hidden="true">
         <circle cx="14" cy="14" r="11.5" fill="none" stroke="rgba(53,50,45,0.28)" stroke-width="0.8"/>
         <path d="M14 3 L16.2 14 L14 12.2 L11.8 14 Z" fill="#9e3a26"/>
@@ -392,12 +393,12 @@ export function createMapMarkup() {
         <circle cx="14" cy="14" r="1.3" fill="#f6f1e6" stroke="#35322d" stroke-width="0.8"/>
       </svg>
     </button>
-    <button class="ctrl-btn ctrl-menu-btn" id="btnMapMenu" type="button" title="Công cụ &amp; Lọc chủ đề" aria-expanded="false" aria-label="Mở công cụ bản đồ">
+    <button class="ctrl-btn ctrl-menu-btn" id="btnMapMenu" type="button" title="${t('menuTitleHtml')}" aria-expanded="false" aria-label="${t('menuLabel')}">
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path d="M2.5 4.5 H13.5 M2.5 8 H13.5 M2.5 11.5 H13.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
       </svg>
     </button>
-    <button class="ctrl-btn ctrl-orbit-btn" id="btnTouchOrbit" type="button" title="Chuyển chế độ 1 ngón: Kéo / Xoay 3D" aria-pressed="false" aria-label="Bật tắt chế độ xoay 3D bằng 1 ngón">
+    <button class="ctrl-btn ctrl-orbit-btn" id="btnTouchOrbit" type="button" title="${t('orbitTitle')}" aria-pressed="false" aria-label="${t('orbitLabel')}">
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <ellipse cx="8" cy="8.2" rx="5.8" ry="2.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <path d="M8 2.2 V13.8 M5.9 4.1 L8 2 L10.1 4.1 M11.4 9.7 L13.6 8.3 L11.7 6.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -405,16 +406,16 @@ export function createMapMarkup() {
     </button>
     <div class="ctrl-stack" id="ctrlStack">
       <div class="ctrl-btn-row">
-        <button class="ctrl-btn" id="btnRotateLeft" title="Xoay nhẹ góc trái">
+        <button class="ctrl-btn" id="btnRotateLeft" title="${t('rotateLeft')}">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 5.5 A5 5 0 1 1 3.5 10.5 M4.5 2.8 V5.8 H7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="ctrl-btn" id="btnRotateRight" title="Xoay nhẹ góc phải">
+        <button class="ctrl-btn" id="btnRotateRight" title="${t('rotateRight')}">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M11.5 5.5 A5 5 0 1 0 12.5 10.5 M11.5 2.8 V5.8 H8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="ctrl-btn" id="btnZoomIn" title="Hạ độ cao (+)">
+        <button class="ctrl-btn" id="btnZoomIn" title="${t('zoomIn')}">
           <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3.5 V12.5 M3.5 8 H12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </button>
-        <button class="ctrl-btn" id="btnZoomOut" title="Nâng độ cao (−)">
+        <button class="ctrl-btn" id="btnZoomOut" title="${t('zoomOut')}">
           <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 8 H12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </button>
       </div>
@@ -430,39 +431,39 @@ export function createMapMarkup() {
   </div>
 
   <div class="onboarding-hint" id="onboardingHint">
-    Kéo để bay · Cuộn để hạ độ cao · Chuột phải để xoay 360°
+    ${t('hintDesktop')}
   </div>
 
   <div class="mist-ring" id="mistRing"></div>
 
   <!-- Outro invitation shown softly when guided tour finishes and zooms out to overview -->
   <div class="tour-outro-banner" id="tourOutroBanner" aria-hidden="true">
-    <span class="tour-outro-kicker">CẢM ƠN BẠN ĐÃ ĐỒNG HÀNH</span>
-    <h2 class="tour-outro-title">Hẹn một ngày ghé thăm Long Sơn</h2>
-    <p class="tour-outro-sub">Cảm ơn bạn dành thời gian khám phá! Hy vọng chúng ta sẽ gặp lại nhau giữa khung cảnh sông nước vào một ngày không xa.</p>
+    <span class="tour-outro-kicker">${t('outroKicker')}</span>
+    <h2 class="tour-outro-title">${t('outroTitle')}</h2>
+    <p class="tour-outro-sub">${t('outroSub')}</p>
   </div>
 
   <section class="chronicle-overlay" id="chronicleOverlay" aria-hidden="true">
     <div class="chronicle-media">
       <div class="chronicle-print-frame">
         <div class="photo-stack-underlay" aria-hidden="true"></div>
-        <div class="chronicle-stage" id="chronicleStage" title="Bấm để xem ảnh lớn">
+        <div class="chronicle-stage" id="chronicleStage" title="${t('stageTitle')}">
           <img id="cBackImg" class="stage-back-img" src="" alt="" />
           <img id="cMainImg" class="active" src="" alt="" />
-          <button class="stage-nav stage-prev" id="btnStagePrev" type="button" aria-label="Ảnh trước">‹</button>
-          <button class="stage-nav stage-next" id="btnStageNext" type="button" aria-label="Ảnh sau">›</button>
-          <span class="stage-zoom-pill">Xem lớn</span>
+          <button class="stage-nav stage-prev" id="btnStagePrev" type="button" aria-label="${t('prevPhoto')}">‹</button>
+          <button class="stage-nav stage-next" id="btnStageNext" type="button" aria-label="${t('nextPhoto')}">›</button>
+          <span class="stage-zoom-pill">${t('zoomPill')}</span>
         </div>
       </div>
       <div class="chronicle-caption-row">
-        <div class="chronicle-fig-cap" id="cPhotoCaption">Ảnh địa điểm</div>
+        <div class="chronicle-fig-cap" id="cPhotoCaption">${t('photoCaption')}</div>
         <div class="chronicle-pager" id="cThumbs"></div>
       </div>
       <div class="chronicle-atlas-row">
         <div class="atlas-meta">
           <div class="atlas-coord" id="cAtlasCoord"></div>
           <span class="atlas-sep" aria-hidden="true">·</span>
-          <a class="gmaps-btn" id="cGmapsLink" href="#" target="_blank" rel="noopener noreferrer">Chỉ đường Google Maps ↗</a>
+          <a class="gmaps-btn" id="cGmapsLink" href="#" target="_blank" rel="noopener noreferrer">${t('gmaps')}</a>
         </div>
       </div>
     </div>
@@ -470,7 +471,7 @@ export function createMapMarkup() {
     <div class="chronicle-body">
       <div class="c-read-progress" id="cReadProgress" aria-hidden="true"></div>
       <div class="chronicle-topbar">
-        <button class="chronicle-back" id="btnCloseChronicle">← Bản đồ</button>
+        <button class="chronicle-back" id="btnCloseChronicle">${t('backToMap')}</button>
         <div class="chronicle-topbar-right">
           <span class="c-page-badge" id="cChapterBadge">01 / 11</span>
         </div>
@@ -479,7 +480,7 @@ export function createMapMarkup() {
       <div class="chronicle-scroll" id="chronicleScroll">
         <div class="c-hero-head">
           <span class="c-watermark" id="cWatermark" aria-hidden="true">01</span>
-          <div class="c-eyebrow" id="cEyebrow">ĐỊA ĐIỂM</div>
+          <div class="c-eyebrow" id="cEyebrow">${t('places')}</div>
           <h2 class="c-title" id="cTitle"></h2>
         </div>
         <p class="c-lead" id="cLead"></p>
@@ -489,10 +490,10 @@ export function createMapMarkup() {
       <div class="chronicle-footer">
         <button class="c-footer-link is-prev" id="btnChroniclePrev" type="button">
           <span class="c-footer-arrow" aria-hidden="true">‹</span>
-          <span class="c-footer-name" id="cPrevName">Trước</span>
+          <span class="c-footer-name" id="cPrevName">${t('prev')}</span>
         </button>
         <button class="c-footer-link is-next" id="btnChronicleNext" type="button">
-          <span class="c-footer-name" id="cNextName">Tiếp</span>
+          <span class="c-footer-name" id="cNextName">${t('next')}</span>
           <span class="c-footer-arrow" aria-hidden="true">›</span>
         </button>
       </div>
@@ -504,27 +505,27 @@ export function createMapMarkup() {
   </div>
 
   <div class="c-lightbox" id="cLightbox" aria-hidden="true">
-    <button class="c-lb-close" id="btnLbClose" type="button" aria-label="Đóng">✕</button>
-    <button class="c-lb-nav c-lb-prev" id="btnLbPrev" type="button" aria-label="Ảnh trước">‹</button>
+    <button class="c-lb-close" id="btnLbClose" type="button" aria-label="${t('close')}">✕</button>
+    <button class="c-lb-nav c-lb-prev" id="btnLbPrev" type="button" aria-label="${t('prevPhoto')}">‹</button>
     <figure class="c-lb-figure">
       <img id="cLbImg" src="" alt="" />
       <figcaption id="cLbCap"></figcaption>
     </figure>
-    <button class="c-lb-nav c-lb-next" id="btnLbNext" type="button" aria-label="Ảnh sau">›</button>
+    <button class="c-lb-nav c-lb-next" id="btnLbNext" type="button" aria-label="${t('nextPhoto')}">›</button>
   </div>
 
   <nav class="timeline-dock" id="timelineDock">
-    <button class="dock-toggle" id="dockToggle" type="button" title="Mở danh sách địa điểm">
+    <button class="dock-toggle" id="dockToggle" type="button" title="${t('dockTitle')}">
       <svg class="dock-chevron" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
         <path d="M2.5 7.5 L6 4 L9.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="dock-toggle-label" id="dockToggleLabel">ĐỊA ĐIỂM</span>
+      <span class="dock-toggle-label" id="dockToggleLabel">${t('places')}</span>
     </button>
-    <button class="dock-arrow" id="btnPrevWp" title="Điểm trước (←)">
+    <button class="dock-arrow" id="btnPrevWp" title="${t('prevWp')}">
       <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M8.8 3 L4.8 7 L8.8 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="waypoint-ribbon" id="waypointBar"></div>
-    <button class="dock-arrow" id="btnNextWp" title="Điểm tiếp theo (→)">
+    <button class="dock-arrow" id="btnNextWp" title="${t('nextWp')}">
       <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M5.2 3 L9.2 7 L5.2 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="dock-keys">← → · ESC</div>

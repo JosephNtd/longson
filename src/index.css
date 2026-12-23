@@ -1640,50 +1640,6 @@ a:focus-visible,
   color: var(--ink-soft);
 }
 
-.heritage-quote-section {
-  padding: clamp(28px, 5vh, 56px) 24px;
-}
-
-.heritage-quote-stage {
-  position: relative;
-  max-width: 1400px;
-  margin: 0 auto;
-  aspect-ratio: 1400 / 640;
-  display: flex;
-  align-items: center;
-}
-
-.heritage-quote-inner {
-  position: relative;
-  z-index: 2;
-  margin-left: 19%;
-  max-width: 58%;
-}
-
-.heritage-quote {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(24px, 3.4vw, 50px);
-  font-weight: 300;
-  line-height: 1.32;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-}
-
-.quote-word {
-  display: inline;
-  will-change: opacity;
-}
-
-.heritage-quote-source {
-  display: inline-block;
-  margin-top: 34px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
 .sunset-section {
   padding: 4vh 0 10vh;
 }
@@ -2674,8 +2630,7 @@ a:focus-visible,
     padding: 56px 20px 44px;
   }
 
-  .opening-essay-stage,
-  .heritage-quote-stage {
+  .opening-essay-stage {
     aspect-ratio: auto;
   }
 
@@ -2684,14 +2639,9 @@ a:focus-visible,
     display: none;
   }
 
-  .essay-inner,
-  .heritage-quote-inner {
+  .essay-inner {
     margin: 0;
     max-width: 100%;
-  }
-
-  .heritage-quote-section {
-    padding: 72px 20px;
   }
 
   .story-split {
@@ -2913,10 +2863,6 @@ a:focus-visible,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .customs-pillars-grid {
-    grid-template-columns: 1fr;
-  }
-
   .tourism-metrics-row {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -2943,19 +2889,6 @@ a:focus-visible,
     max-height: none;
     opacity: 1;
     transform: none;
-  }
-
-  .customs-cinema-section {
-    padding: 48px 20px 24px;
-  }
-
-  .customs-cinema-frame {
-    height: 46vh;
-    min-height: 280px;
-  }
-
-  .customs-pillars-band {
-    padding: 20px 20px 64px;
   }
 
   .dossier-drawer-panel {
@@ -3853,103 +3786,6 @@ a:focus-visible,
   gap: 24px;
 }
 
-.customs-cinema-section {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(72px, 10vh, 116px) 3.5vw 24px;
-}
-
-.customs-cinema-header {
-  margin-bottom: 24px;
-}
-
-.customs-cinema-header h2 {
-  margin: 10px 0 0;
-  font-family: var(--font-serif);
-  font-size: clamp(30px, 3.6vw, 48px);
-  font-weight: 300;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.customs-cinema-frame {
-  position: relative;
-  width: 100%;
-  height: 68vh;
-  min-height: 400px;
-  max-height: 660px;
-  overflow: hidden;
-  will-change: clip-path;
-}
-
-.customs-cinema-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  will-change: transform;
-}
-
-.customs-cinema-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 44px 24px 18px;
-  background: linear-gradient(to top, rgba(16, 20, 18, 0.78), transparent);
-  color: rgba(247, 243, 234, 0.92);
-  font-size: 13px;
-  font-weight: 300;
-}
-
-.customs-pillars-band {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 20px 3.5vw clamp(72px, 10vh, 112px);
-}
-
-.customs-pillars-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 48px;
-  padding-top: 32px;
-  border-top: 1px solid var(--rule);
-}
-
-.customs-pillar-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.customs-pillar-num {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-}
-
-.customs-pillar-item h3 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--ink);
-}
-
-.customs-pillar-item p {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 300;
-  line-height: 1.65;
-  color: var(--ink-soft);
-}
-
-.customs-action-center {
-  margin-top: 34px;
-}
-
 .dossier-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -4443,24 +4279,6 @@ a:focus-visible,
 
   .tourism-map-portal {
     height: auto;
-  }
-
-  .customs-cinema-section {
-    padding: 48px 20px 24px;
-  }
-
-  .customs-cinema-frame {
-    height: 44vh;
-    min-height: 250px;
-  }
-
-  .customs-pillars-band {
-    padding: 20px 20px 64px;
-  }
-
-  .customs-pillars-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
   }
 
   .dossier-drawer-panel {

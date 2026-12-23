@@ -2,17 +2,30 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../i18n/I18nContext';
 import '../styles/formation-history.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const REST_ANGLES = [-2.2, 3.4, -3.1, 2.8, -2.5, 2.2];
 const REST_X_OFFSETS = [0, 18, -16, 15, -14, 12];
+// Chú thích viết tay bên lề từng trang sổ (song ngữ, thứ tự trang = thứ tự beats).
 const JOURNAL_PAGES = [
   {
     notes: [
-      { pos: 'tl', text: 'Rạch đước ven ba nhánh sông', arrow: 'down-right' },
-      { pos: 'br', text: 'Rừng đước, bần, sú, vẹt — nơi cò trắng và tôm cua trú ngụ', arrow: 'up-left' },
+      {
+        pos: 'tl',
+        text: { vi: 'Rạch đước ven ba nhánh sông', en: 'Mangrove creeks along three river branches' },
+        arrow: 'down-right',
+      },
+      {
+        pos: 'br',
+        text: {
+          vi: 'Rừng đước, bần, sú, vẹt — nơi cò trắng và tôm cua trú ngụ',
+          en: 'Đước, bần, sú and vẹt mangroves — home to white egrets, shrimp and crabs',
+        },
+        arrow: 'up-left',
+      },
     ],
     doodle: 'birds',
     sketches: {
@@ -23,9 +36,27 @@ const JOURNAL_PAGES = [
   },
   {
     notes: [
-      { pos: 'tl', text: 'Ghe buồm cập bến chân núi Nứa', arrow: 'down-right' },
-      { pos: 'bl', text: '* Ông Trần đi chân đất, mặc áo bà ba đen', compact: true },
-      { pos: 'br', text: 'Ghe Sấm: thuyền buồm lớn vượt biển, nay còn lưu tại Nhà Thuyền', arrow: 'up-left' },
+      {
+        pos: 'tl',
+        text: { vi: 'Ghe buồm cập bến chân núi Nứa', en: 'Sailboats landing at the foot of Nứa Mountain' },
+        arrow: 'down-right',
+      },
+      {
+        pos: 'bl',
+        text: {
+          vi: '* Ông Trần đi chân đất, mặc áo bà ba đen',
+          en: '* Ông Trần went barefoot and wore a black áo bà ba',
+        },
+        compact: true,
+      },
+      {
+        pos: 'br',
+        text: {
+          vi: 'Ghe Sấm: thuyền buồm lớn vượt biển, nay còn lưu tại Nhà Thuyền',
+          en: 'Ghe Sấm: a large seagoing sailboat, still kept today in the Nhà Thuyền (Boat House)',
+        },
+        arrow: 'up-left',
+      },
     ],
     doodle: 'sail',
     sketches: {
@@ -36,8 +67,19 @@ const JOURNAL_PAGES = [
   },
   {
     notes: [
-      { pos: 'tr', text: 'Ruộng muối phơi nắng gió', arrow: 'down-left' },
-      { pos: 'bl', text: 'Khai hoang chân núi Nứa, dựng nhà sàn gỗ lập nên ấp Bà Trao xưa', arrow: 'up-right' },
+      {
+        pos: 'tr',
+        text: { vi: 'Ruộng muối phơi nắng gió', en: 'Salt fields drying in sun and wind' },
+        arrow: 'down-left',
+      },
+      {
+        pos: 'bl',
+        text: {
+          vi: 'Khai hoang chân núi Nứa, dựng nhà sàn gỗ lập nên ấp Bà Trao xưa',
+          en: 'Clearing the foot of Nứa Mountain and building wooden stilt houses: the old Bà Trao hamlet',
+        },
+        arrow: 'up-right',
+      },
     ],
     doodle: 'salt',
     sketches: {
@@ -48,9 +90,24 @@ const JOURNAL_PAGES = [
   },
   {
     notes: [
-      { pos: 'tl', text: 'Mái ngói âm dương Nhà Lớn 1910', arrow: 'down-right' },
-      { pos: 'tr', text: '~ 2 ha · kiến trúc gỗ quý', compact: true },
-      { pos: 'br', text: 'Gồm Nhà Thánh, trường học, chợ — Di tích Quốc gia năm 1991', arrow: 'up-left' },
+      {
+        pos: 'tl',
+        text: { vi: 'Mái ngói âm dương Nhà Lớn 1910', en: 'Yin-yang tiled roofs of Nhà Lớn, 1910' },
+        arrow: 'down-right',
+      },
+      {
+        pos: 'tr',
+        text: { vi: '~ 2 ha · kiến trúc gỗ quý', en: '~ 2 ha · precious-timber architecture' },
+        compact: true,
+      },
+      {
+        pos: 'br',
+        text: {
+          vi: 'Gồm Nhà Thánh, trường học, chợ — Di tích Quốc gia năm 1991',
+          en: 'With the Nhà Thánh, a school and a market — a National Relic since 1991',
+        },
+        arrow: 'up-left',
+      },
     ],
     doodle: 'star',
     sketches: {
@@ -264,15 +321,26 @@ const ZoomIcon = () => (
   </svg>
 );
 
-const DATELINE_PLACES = ['Long Sơn,', 'Chân núi Nứa,', 'Ấp Bà Trao,', 'Long Sơn,'];
+const DATELINE_PLACES = {
+  vi: ['Long Sơn,', 'Chân núi Nứa,', 'Ấp Bà Trao,', 'Long Sơn,'],
+  en: ['Long Sơn,', 'Foot of Nứa Mountain,', 'Bà Trao hamlet,', 'Long Sơn,'],
+};
 
 const formatEra = (era) => String(era || '').replace(/\s*-\s*/g, ' – ');
-const formatDatelineYear = (era) => {
+// Dòng ngày tháng kiểu nhật ký: "Long Sơn, trước năm 1900" / "Long Sơn, before 1900".
+const formatDatelineYear = (era, lang) => {
   const clean = formatEra(era);
+  if (lang === 'en') {
+    if (/^Before\s+/i.test(clean)) return clean.replace(/^Before\s+/i, 'before ');
+    return clean;
+  }
   if (/^Trước\s+/i.test(clean)) return clean.replace(/^Trước\s+/i, 'trước năm ');
   if (/^Năm\s+/i.test(clean)) return clean.replace(/^Năm\s+/i, 'năm ');
   return clean;
 };
+
+const noteText = (note, lang) =>
+  typeof note.text === 'string' ? note.text : note.text?.[lang] || note.text?.vi || '';
 
 const renderHandwrittenWords = (text, baseDelay = 0, step = 0.045) =>
   String(text || '')
@@ -298,6 +366,8 @@ const FormationHistory = memo(function FormationHistory({
   const triggerRef = useRef(null);
   const cardRefs = useRef([]);
   const progressRailRef = useRef(null);
+  const { lang, t } = useI18n();
+  const datelinePlaces = DATELINE_PLACES[lang] || DATELINE_PLACES.vi;
   const [active, setActive] = useState(0);
   const [lightboxBeat, setLightboxBeat] = useState(null);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -423,7 +493,7 @@ const FormationHistory = memo(function FormationHistory({
               pathLength="100"
             />
           </svg>
-          <span className="fhx-alt-label">Khám phá ở góc nhìn khác</span>
+          <span className="fhx-alt-label">{t('history.altView')}</span>
           <svg className="fhx-alt-arrow" viewBox="0 0 28 16" fill="none" aria-hidden="true">
             <path
               d="M2 9.5 C 9 8.5, 17 7.5, 25 8"
@@ -446,7 +516,7 @@ const FormationHistory = memo(function FormationHistory({
 
   if (!isDesktop) {
     return (
-      <section className="fhx-stack" aria-label="Lịch sử Long Sơn">
+      <section className="fhx-stack" aria-label={t('general.historyLabel')}>
         {beats.map((b) => (
           <article key={b.id} className="fhx-stack-item">
             <figure className="fhx-stack-fig">
@@ -472,7 +542,7 @@ const FormationHistory = memo(function FormationHistory({
       ref={sectionRef}
       className="fhx"
       style={{ '--fhx-count': count }}
-      aria-label="Lịch sử Long Sơn"
+      aria-label={t('general.historyLabel')}
     >
       <div className="fhx-stage">
         <div className="fhx-inner">
@@ -484,8 +554,8 @@ const FormationHistory = memo(function FormationHistory({
                   className={`fhx-era-big ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
                   aria-hidden={i !== active}
                 >
-                  <span className="fhx-dateline-place">{DATELINE_PLACES[i] || 'Long Sơn,'}</span>
-                  <span className="fhx-dateline-year">{formatDatelineYear(b.era)}</span>
+                  <span className="fhx-dateline-place">{datelinePlaces[i] || 'Long Sơn,'}</span>
+                  <span className="fhx-dateline-year">{formatDatelineYear(b.era, lang)}</span>
                 </div>
               ))}
             </div>
@@ -494,7 +564,7 @@ const FormationHistory = memo(function FormationHistory({
               <div className="fhx-timeline-rail" aria-hidden="true">
                 <div ref={progressRailRef} className="fhx-timeline-fill" />
               </div>
-              <ol className="fhx-index" aria-label="Các mốc lịch sử">
+              <ol className="fhx-index" aria-label={t('history.indexLabel')}>
                 {beats.map((b, i) => (
                   <li key={b.id}>
                     <button
@@ -534,7 +604,7 @@ const FormationHistory = memo(function FormationHistory({
                     aria-hidden="true"
                   >
                     {note.pos === 'tr' && note.arrow && <NoteArrow dir={note.arrow} />}
-                    <span className="fhx-margin-note__text">{note.text}</span>
+                    <span className="fhx-margin-note__text">{noteText(note, lang)}</span>
                     {note.pos === 'tl' && note.arrow && <NoteArrow dir={note.arrow} />}
                   </div>
                 ))
@@ -553,7 +623,7 @@ const FormationHistory = memo(function FormationHistory({
                     onClick={isCurrent ? () => setLightboxBeat(b) : undefined}
                     role={isCurrent ? 'button' : undefined}
                     tabIndex={isCurrent ? 0 : -1}
-                    aria-label={isCurrent ? `Phóng to ảnh: ${b.title}` : undefined}
+                    aria-label={isCurrent ? t('history.zoomPhoto', { title: b.title }) : undefined}
                     onKeyDown={
                       isCurrent
                         ? (e) => {
@@ -596,7 +666,7 @@ const FormationHistory = memo(function FormationHistory({
                   >
                     {note.pos === 'br' && note.arrow && <NoteArrow dir={note.arrow} />}
                     <span className="fhx-margin-note__text fhx-margin-note__text--bottom">
-                      {note.text}
+                      {noteText(note, lang)}
                     </span>
                     {note.pos === 'bl' && note.arrow && <NoteArrow dir={note.arrow} />}
                   </div>
@@ -686,7 +756,7 @@ const FormationHistory = memo(function FormationHistory({
               type="button"
               className="fhx-lightbox-close"
               onClick={() => setLightboxBeat(null)}
-              aria-label="Đóng ảnh"
+              aria-label={t('history.closePhoto')}
             >
               ×
             </button>

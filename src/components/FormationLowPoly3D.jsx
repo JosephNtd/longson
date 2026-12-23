@@ -10,6 +10,7 @@ import { buildBaTraoVillage } from './diorama/village';
 import { createDioramaSoundscape } from './diorama/soundscape';
 import { createTiltController } from './diorama/tiltController';
 import FormationMobileStory from './FormationMobileStory';
+import { useI18n } from '../i18n/I18nContext';
 import '../styles/formation-lowpoly-3d.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,6 +21,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
   isModal = false,
   onClose,
 }) {
+  const { t } = useI18n();
   const modalScrollRef = useRef(null);
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
@@ -957,7 +959,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
 
   if (isMobile && !isModal) {
     return (
-      <section className="flp-mobile-wrap" aria-label="Hành trình hình thành xã đảo Long Sơn">
+      <section className="flp-mobile-wrap" aria-label={t('flp.mobileLabel')}>
         <FormationMobileStory diorama={mobileDiorama} />
       </section>
     );
@@ -967,7 +969,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
     <section
       ref={sectionRef}
       className={`flp-section ${isModal ? 'flp-section--modal' : ''}`}
-      aria-label="Lịch sử xã đảo Long Sơn"
+      aria-label={t('flp.modalLabel')}
     >
       <div ref={stageRef} className="flp-stage">
         <div ref={canvasWrapRef} className="flp-canvas-wrap" />
@@ -977,10 +979,10 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
             type="button"
             className="flp-modal-back-btn"
             onClick={onClose}
-            aria-label="Quay lại bài viết"
+            aria-label={t('flp.backLabel')}
           >
             <span aria-hidden="true">←</span>
-            <span>Quay lại</span>
+            <span>{t('flp.back')}</span>
           </button>
         )}
 
@@ -1017,7 +1019,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                         }}
                         onClick={() => setOpenHotspotId((prev) => (prev === hs.id ? null : hs.id))}
                         aria-expanded={isOpen}
-                        aria-label={`Khám phá ${hs.label}`}
+                        aria-label={t('flp.exploreHotspot', { label: hs.label })}
                       >
                         <span className="flp-hotspot-tag">{hs.label}</span>
                       </button>
@@ -1030,7 +1032,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                               type="button"
                               className="flp-hotspot-close"
                               onClick={() => setOpenHotspotId(null)}
-                              aria-label="Đóng chú thích"
+                              aria-label={t('flp.closeNote')}
                             >
                               ×
                             </button>
@@ -1070,13 +1072,13 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
               </div>
             </div>
 
-            <nav className="flp-dot-rail flp-dot-rail--right" aria-label="Mốc thời gian lịch sử Long Sơn">
+            <nav className="flp-dot-rail flp-dot-rail--right" aria-label={t('flp.timelineLabel')}>
               <button
                 type="button"
                 className={`flp-autoplay-btn ${isAutoPlaying ? 'is-playing' : ''}`}
                 onClick={handleToggleAutoPlay}
-                aria-label={isAutoPlaying ? 'Tạm dừng tự động lướt' : 'Tự động lướt qua hành trình'}
-                title={isAutoPlaying ? 'Tạm dừng' : 'Tự động lướt'}
+                aria-label={isAutoPlaying ? t('flp.autoPauseLabel') : t('flp.autoPlayLabel')}
+                title={isAutoPlaying ? t('flp.autoPauseTitle') : t('flp.autoPlayTitle')}
               >
                 {isAutoPlaying ? (
                   <svg viewBox="0 0 14 14" width="11" height="11" aria-hidden="true">
@@ -1093,8 +1095,8 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                 type="button"
                 className={`flp-autoplay-btn ${isSoundOn ? 'is-playing' : ''}`}
                 onClick={handleToggleSound}
-                aria-label={isSoundOn ? 'Tắt âm thanh môi trường' : 'Bật âm thanh môi trường'}
-                title={isSoundOn ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                aria-label={isSoundOn ? t('flp.soundOffLabel') : t('flp.soundOnLabel')}
+                title={isSoundOn ? t('flp.soundOffTitle') : t('flp.soundOnTitle')}
               >
                 {isSoundOn ? (
                   <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -1114,14 +1116,10 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                   className={`flp-autoplay-btn ${tiltStatus === 'active' ? 'is-playing' : ''}`}
                   onClick={handleToggleTilt}
                   aria-label={
-                    tiltStatus === 'active'
-                      ? 'Tắt cảm biến nghiêng máy'
-                      : 'Bật nghiêng máy nhìn quanh 3D'
+                    tiltStatus === 'active' ? t('flp.tiltOffLabel') : t('flp.tiltOnLabel')
                   }
                   title={
-                    tiltStatus === 'active'
-                      ? 'Đang bật nghiêng máy (chạm để tắt)'
-                      : 'Bật nghiêng máy nhìn quanh 3D'
+                    tiltStatus === 'active' ? t('flp.tiltActiveTitle') : t('flp.tiltOnLabel')
                   }
                 >
                   <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
@@ -1136,8 +1134,8 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                 className="flp-step-btn"
                 onClick={() => handleStepBeat(-1)}
                 disabled={activeBeatIdx <= 0}
-                aria-label="Mốc lịch sử trước"
-                title="Mốc trước"
+                aria-label={t('flp.prevLabel')}
+                title={t('flp.prevTitle')}
               >
                 <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
                   <path
@@ -1172,8 +1170,8 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                 className="flp-step-btn"
                 onClick={() => handleStepBeat(1)}
                 disabled={activeBeatIdx >= beats.length - 1}
-                aria-label="Mốc lịch sử tiếp theo"
-                title="Mốc tiếp theo"
+                aria-label={t('flp.nextLabel')}
+                title={t('flp.nextTitle')}
               >
                 <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
                   <path
@@ -1192,7 +1190,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
             </nav>
 
             {isMobile && (
-              <div className="flp-mobile-glide-pad" aria-label="Giữ để tiến tới hoặc lùi lại">
+              <div className="flp-mobile-glide-pad" aria-label={t('flp.glidePadLabel')}>
                 <button
                   type="button"
                   className={`flp-glide-btn ${holdDir > 0 ? 'is-holding' : ''}`}
@@ -1204,8 +1202,8 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                   onPointerCancel={stopHoldScroll}
                   onPointerLeave={stopHoldScroll}
                   onContextMenu={(e) => e.preventDefault()}
-                  aria-label="Giữ để đi tới"
-                  title="Giữ để đi tới"
+                  aria-label={t('flp.holdForward')}
+                  title={t('flp.holdForward')}
                 >
                   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                     <path
@@ -1230,8 +1228,8 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
                   onPointerCancel={stopHoldScroll}
                   onPointerLeave={stopHoldScroll}
                   onContextMenu={(e) => e.preventDefault()}
-                  aria-label="Giữ để lùi lại"
-                  title="Giữ để lùi"
+                  aria-label={t('flp.holdBackLabel')}
+                  title={t('flp.holdBackTitle')}
                 >
                   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                     <path
@@ -1264,7 +1262,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
         data-lenis-prevent-touch
         role="dialog"
         aria-modal="true"
-        aria-label="Khám phá lịch sử Long Sơn"
+        aria-label={t('flp.exploreLabel')}
       >
         <div
           className={`flp-modal-loader ${isSceneReady ? 'is-ready' : ''}`}
@@ -1273,7 +1271,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
           <div className="flp-modal-loader__inner">
             <div className="flp-modal-loader__ring" aria-hidden="true" />
             <span className="flp-modal-loader__kicker">Long Sơn · 1900 – 1929</span>
-            <p className="flp-modal-loader__text">Đang mở không gian lịch sử...</p>
+            <p className="flp-modal-loader__text">{t('general.loaderText')}</p>
           </div>
         </div>
         {stageContent}

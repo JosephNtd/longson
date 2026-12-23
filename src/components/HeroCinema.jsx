@@ -1,4 +1,5 @@
 import { memo, useEffect } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 import '../styles/hero-journal.css';
 
 // Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của HERO_DATA.highlights.
@@ -40,6 +41,8 @@ const BAND_BADGES = {
 };
 
 const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onNavigate }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     const el = heroStageRef?.current;
     if (!el) return undefined;
@@ -98,7 +101,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
     <section
       ref={heroStageRef}
       className="hero-stage hero-journal"
-      aria-label="Xã đảo Long Sơn"
+      aria-label={t('hero.label')}
     >
       <div className="hero-cinema-layer">
         <div className="hero-cinema-enter">
@@ -135,7 +138,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
             <div className="hero-title-par hj-copy-col">
               <div className="hj-kicker">
                 <span className="hj-kicker-line" aria-hidden="true" />
-                <span>KHÁM PHÁ · TRẢI NGHIỆM · CẢM NHẬN</span>
+                <span>{t('hero.kicker')}</span>
                 <span className="hj-kicker-line" aria-hidden="true" />
               </div>
 
@@ -157,14 +160,12 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                 </span>
               </h1>
 
-              <p className="hj-script-sub">Hành trình giữa miền sông nước</p>
-              <p className="hj-desc">
-                Nơi thiên nhiên, lịch sử và văn hóa hòa quyện, tạo nên một Long Sơn bình dị mà đầy sức sống.
-              </p>
+              <p className="hj-script-sub">{t('hero.scriptSub')}</p>
+              <p className="hj-desc">{t('hero.desc')}</p>
 
               <div className="hj-cta-row">
                 <button type="button" className="hj-btn-primary" onClick={onExplore}>
-                  <span>Bắt đầu hành trình</span>
+                  <span>{t('hero.ctaStart')}</span>
                   <span aria-hidden="true">→</span>
                 </button>
 
@@ -181,9 +182,9 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                     </svg>
                   </span>
                   <span className="hj-btn-sec-text">
-                    Gợi ý lịch trình
+                    {t('hero.ctaItineraryLine1')}
                     <br />
-                    1 ngày trên đảo
+                    {t('hero.ctaItineraryLine2')}
                   </span>
                 </button>
               </div>
@@ -233,11 +234,11 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
               <div className="hj-polaroids">
                 <figure className="hj-polaroid hj-polaroid--top">
                   <img src="/images/places/nha-lon-gate.webp" alt="" decoding="async" />
-                  <figcaption className="hj-polaroid-cap">Nhà Lớn Long Sơn</figcaption>
+                  <figcaption className="hj-polaroid-cap">{t('hero.polaroidTop')}</figcaption>
                 </figure>
                 <figure className="hj-polaroid hj-polaroid--bottom">
                   <img src="/images/history/history-02-ghesam.webp" alt="" decoding="async" />
-                  <figcaption className="hj-polaroid-cap">Ghe buồm cửa biển</figcaption>
+                  <figcaption className="hj-polaroid-cap">{t('hero.polaroidBottom')}</figcaption>
                 </figure>
 
                 <svg viewBox="0 0 140 140" className="hj-postmark">
@@ -255,7 +256,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                   </text>
                   <text fontSize="8.5" letterSpacing="1.8" fill="currentColor">
                     <textPath href="#hjSealBot" startOffset="50%" textAnchor="middle">
-                      MIỀN SÔNG NƯỚC
+                      {t('hero.sealBottom')}
                     </textPath>
                   </text>
                   <path
@@ -300,10 +301,10 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
             <span className="hj-mouse-icon" aria-hidden="true">
               <span className="hj-mouse-wheel" />
             </span>
-            <span className="hj-scroll-label--desktop">Cuộn xuống để khám phá</span>
+            <span className="hj-scroll-label--desktop">{t('hero.scrollDesktop')}</span>
             <span className="hj-scroll-arrow--desktop" aria-hidden="true">↓</span>
             <span className="hj-scroll-arrow--mobile" aria-hidden="true">↑</span>
-            <span className="hj-scroll-label--mobile">Vuốt lên để khám phá</span>
+            <span className="hj-scroll-label--mobile">{t('hero.scrollMobile')}</span>
           </button>
         </div>
 
@@ -339,7 +340,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                   </span>
                   <span className="hj-band-body">
                     <span className="hj-band-kicker">
-                      {item.num} · {item.kicker || 'CHUYÊN MỤC'}
+                      {item.num} · {item.kicker || t('hero.bandKickerFallback')}
                     </span>
                     <strong className="hj-band-title">{item.title}</strong>
                     <span className="hj-band-sub">{item.sub}</span>

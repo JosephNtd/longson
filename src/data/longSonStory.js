@@ -702,6 +702,53 @@ export const CUSTOMS_PILLARS = [
   }
 ];
 
+// Mạch nghi lễ của chương 04 (id chapter-05): A ngưỡng cửa → B chánh điện tối → C áo quan tre,
+// rồi câu trích cuối chương (farewell: xỏ lại đôi dép bỏ ở ngưỡng cửa, ra về).
+// Tư liệu áo quan: VTC News (01/12/2011), Tiền Phong (27/06/2011), VnExpress International (13/11/2018).
+export const CUSTOMS_RITUAL = {
+  "threshold": {
+    "image": "/images/places/nha-lon-gate.webp",
+    "imageAlt": "Cổng Nhà Lớn Long Sơn với mái ngói, hai cột câu đối đỏ và cánh cửa mở vào bên trong",
+    "kicker": "Trước ngưỡng cửa Nhà Lớn",
+    "script": "Đầu đội trời, chân đạp đất.",
+    "note": "Người theo Đạo Ông Trần để đầu trần, búi tóc, đi chân không. Như họ, ta để đôi dép lại phía sau rồi mới bước vào.",
+    "sandalsNote": "đôi dép ở lại"
+  },
+  "hall": {
+    "kicker": "Bên trong Nhà Lớn",
+    "title": "Bốn nếp sống, soi bằng một ngọn nến",
+    "silence": "Không chuông mõ, không kinh kệ. Người ta chỉ lặng lẽ dâng cơm chay."
+  },
+  "casket": {
+    "kicker": "Chiếc áo quan dùng chung",
+    "title": "Một chiếc áo quan cho cả làng",
+    "steps": [
+      {
+        "tag": "Tre lồ ô",
+        "text": "Nắp đan bằng tre lồ ô, viền tre, đáy là một phiến gỗ. Hơn trăm năm nay, người theo Đạo Ông Trần ở Long Sơn dùng chung chiếc áo quan này."
+      },
+      {
+        "tag": "Sáp đèn cầy",
+        "text": "Màu đỏ thẫm của nó không phải nước sơn. Người ta kể màu đỏ ấy đến từ sáp đèn cầy tan chảy."
+      },
+      {
+        "tag": "Đi và về",
+        "text": "Nhà có tang đến Nhà Lớn thỉnh áo quan về khâm liệm. Ra tới huyệt, thi hài được hạ xuống bằng dây vải trắng, còn áo quan được đưa trở về Nhà Lớn."
+      },
+      {
+        "tag": "Ngang hàng",
+        "text": "Giàu hay nghèo, thường dân hay chức sắc, lúc về với đất đều ngang hàng. Nhà có tang đỡ tốn kém, tang lễ bớt rườm rà, rừng cũng không phải đốn thêm cây."
+      }
+    ],
+    "loopOut": "thỉnh về khâm liệm",
+    "loopBack": "trả về Nhà Lớn",
+    "stat": "Hơn 100 năm · cả ngàn lần đưa tiễn"
+  },
+  "farewell": {
+    "note": "xỏ lại đôi dép, ra về"
+  }
+};
+
 export const SITE_FOOTER = {
   "kicker": "Xã đảo Long Sơn · Cửa sông Chà Và",
   "headlineLines": [

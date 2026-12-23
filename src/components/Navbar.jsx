@@ -1,4 +1,6 @@
 import { memo, useEffect, useState } from 'react';
+import LanguageSwitch from './LanguageSwitch';
+import { useI18n } from '../i18n/I18nContext';
 
 const Navbar = memo(function Navbar({
   navBrandRef,
@@ -11,6 +13,7 @@ const Navbar = memo(function Navbar({
   onNavigate,
   onOpenMap,
 }) {
+  const { t } = useI18n();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -109,7 +112,7 @@ const Navbar = memo(function Navbar({
           </button>
         </div>
 
-        <nav className="editorial-nav__links" aria-label="Điều hướng các chuyên mục chính">
+        <nav className="editorial-nav__links" aria-label={t('nav.mainLabel')}>
           {navChapters.map((item) => (
             <button
               key={item.id}
@@ -125,8 +128,9 @@ const Navbar = memo(function Navbar({
             className="nav-link-btn nav-link-btn--test"
             onClick={onOpenMap}
           >
-            Bản đồ
+            {t('nav.map')}
           </button>
+          <LanguageSwitch variant="nav" />
         </nav>
 
         <div className="editorial-nav__mobile-actions">
@@ -135,14 +139,14 @@ const Navbar = memo(function Navbar({
             className="editorial-nav__mobile-map"
             onClick={handleMobileMap}
           >
-            Bản đồ
+            {t('nav.map')}
           </button>
           <button
             type="button"
             className={`editorial-nav__menu-btn ${isMobileMenuOpen ? 'is-open' : ''}`}
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-expanded={isMobileMenuOpen}
-            aria-label={isMobileMenuOpen ? 'Đóng mục lục' : 'Mở mục lục'}
+            aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
           >
             <span className="editorial-nav__menu-line" aria-hidden="true" />
             <span className="editorial-nav__menu-line" aria-hidden="true" />
@@ -160,7 +164,7 @@ const Navbar = memo(function Navbar({
 
       <nav
         className={`editorial-nav__mobile-sheet ${isMobileMenuOpen ? 'is-open' : ''}`}
-        aria-label="Mục lục xã đảo Long Sơn"
+        aria-label={t('nav.sheetLabel')}
         aria-hidden={!isMobileMenuOpen}
       >
         <div className="editorial-nav__mobile-list">
@@ -177,6 +181,12 @@ const Navbar = memo(function Navbar({
               <span className="editorial-nav__mobile-dot" aria-hidden="true" />
             </button>
           ))}
+        </div>
+        <div className="ls-lang-row">
+          <span className="ls-lang-row__label" aria-hidden="true">
+            {t('lang.group')}
+          </span>
+          <LanguageSwitch variant="sheet" tabIndex={isMobileMenuOpen ? 0 : -1} />
         </div>
       </nav>
     </>

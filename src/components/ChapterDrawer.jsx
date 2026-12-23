@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function ChapterDrawer({ dossier, onClose }) {
+  const { t } = useI18n();
   const closeBtnRef = useRef(null);
 
   useEffect(() => {
@@ -36,9 +38,9 @@ export default function ChapterDrawer({ dossier, onClose }) {
             type="button"
             className="dossier-drawer-close"
             onClick={onClose}
-            aria-label="Đóng hồ sơ chi tiết"
+            aria-label={t('drawer.closeLabel')}
           >
-            Đóng ×
+            {t('drawer.close')}
           </button>
         </header>
 

@@ -1,6 +1,8 @@
 import { memo } from 'react';
+import { useI18n } from '../i18n/I18nContext';
 
 const SYMBOL_REEL_POOL = ['+', '−', '×', '÷', '~', '–'];
+// Ô đơn vị cũng "quay" như số: chạy qua vài đơn vị khác rồi dừng ở đơn vị thật (phần tử cuối).
 const UNIT_REEL_MAP = {
   'km²': ['m²', 'ha', 'km', 'm', 'km²'],
   ha: ['m²', 'km²', 'm', 'km', 'ha'],
@@ -8,13 +10,21 @@ const UNIT_REEL_MAP = {
   m: ['cm', 'km', 'ha', 'km²', 'm'],
   'giờ': ['giây', 'phút', 'ngày', 'km', 'giờ'],
   'dòng sông': ['kênh', 'rạch', 'vịnh', 'cửa biển', 'dòng sông'],
+  // Bản tiếng Anh
+  hrs: ['sec', 'min', 'days', 'km', 'hrs'],
+  rivers: ['canals', 'creeks', 'bays', 'inlets', 'rivers'],
+};
+// "km" dùng chung cho cả hai ngôn ngữ nhưng cuộn của nó có chữ "giờ": bản tiếng Anh thay bằng "hrs".
+const UNIT_REEL_OVERRIDES = {
+  en: { km: ['m', 'ha', 'hrs', 'km²', 'km'] },
 };
 
 const SplitNumber = memo(function SplitNumber({ text }) {
+  const { lang } = useI18n();
   let reelCounter = 0;
   const tokens =
     String(text || '').match(
-      /dòng sông|km²|ha|km|giờ|\bm\b|[0-9]|[~+\-–*\/÷×·]|[^\s0-9~+\-–*\/÷×·]+|\s+/g
+      /dòng sông|rivers|hrs|km²|ha|km|giờ|\bm\b|[0-9]|[~+\-–*\/÷×·,]|[^\s0-9~+\-–*\/÷×·,]+|\s+/g
     ) || [String(text || '')];
 
   return (
@@ -47,7 +57,7 @@ const SplitNumber = memo(function SplitNumber({ text }) {
             target,
           ];
         } else if (isUnit) {
-          steps = UNIT_REEL_MAP[tok];
+          steps = UNIT_REEL_OVERRIDES[lang]?.[tok] || UNIT_REEL_MAP[tok];
         } else {
           const others = SYMBOL_REEL_POOL.filter((s) => s !== tok);
           const offset = orderIndex % others.length;
