@@ -5,8 +5,8 @@ node_modules/
 dist/
 dist-ssr/
 
-# Biến môi trường: chứa GEMINI_API_KEY, không bao giờ commit.
-# Không dùng mẫu .env* vì sẽ chặn luôn file mẫu .env.example (file đó vẫn cần commit).
+# Biến môi trường (có thể chứa khoá bí mật): không bao giờ commit.
+# Không dùng mẫu .env* để còn commit được file mẫu .env.example nếu sau này cần.
 .env
 .env.local
 .env.*.local

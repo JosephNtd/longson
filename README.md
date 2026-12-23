@@ -1,6 +1,6 @@
 # Long Sơn
 
-Mã nguồn web giới thiệu xã đảo Long Sơn (React + Vite + Three.js, API chat nằm ở `api/chat.js`).
+Mã nguồn web giới thiệu xã đảo Long Sơn (React + Vite + Three.js).
 
 ## Yêu cầu
 
@@ -16,18 +16,7 @@ npm install
 npm run dev
 ```
 
-Mở trình duyệt theo đường dẫn Vite in ra (thường là `http://localhost:5173`).
-
-## Cấu hình trợ lý chat (không bắt buộc)
-
-Nếu muốn dùng phần chat AI, copy file `.env.example` thành `.env.local` rồi điền key:
-
-```env
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Không điền key thì web vẫn chạy bình thường. Khi deploy lên Vercel, thêm các biến trên trong mục `Settings -> Environment Variables`.
+Mở trình duyệt theo đường dẫn Vite in ra (`http://localhost:5174`).
 
 ## Build bản chạy thật
 
@@ -51,5 +40,4 @@ Hoặc đặt biến `VITE_MAP_ONLY=true` trên Vercel rồi redeploy.
 ## Cấu trúc thư mục
 
 - `src/` — giao diện, dữ liệu bài viết, mô hình 3D và bản đồ
-- `api/chat.js` — hàm serverless cho phần chat
 - `public/` — ảnh WebP, âm thanh, dữ liệu bản đồ và file `.glb`

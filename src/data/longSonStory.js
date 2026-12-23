@@ -45,12 +45,13 @@ export const SITE_BRAND = {
 };
 
 // Thanh liên kết nổi bên phải màn hình (SocialRail.jsx). Thứ tự ở đây = thứ tự từ trên xuống.
-// TODO: thay các link mẫu bên dưới bằng trang Facebook, TikTok, Zalo và form khảo sát thật.
+// Form khảo sát là link thật (Google Forms, nhận 23/12/2026).
+// TODO: thay link mẫu của Facebook, TikTok, Zalo bằng trang thật.
 export const SOCIAL_LINKS = [
   { "id": "facebook", "label": "Facebook", "href": "https://www.facebook.com/" },
   { "id": "tiktok", "label": "TikTok", "href": "https://www.tiktok.com/" },
   { "id": "zalo", "label": "Zalo", "href": "https://zalo.me/" },
-  { "id": "survey", "label": "Khảo sát ý kiến", "href": "https://docs.google.com/forms/" }
+  { "id": "survey", "label": "Khảo sát ý kiến", "href": "https://docs.google.com/forms/d/e/1FAIpQLScrLeYGJdE8LJu41WWlQWxfnmMxenNr0tzMUe31LoayCviaZw/viewform" }
 ];
 
 export const HERO_DATA = {
