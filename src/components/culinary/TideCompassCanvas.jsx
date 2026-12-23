@@ -4,9 +4,9 @@ const TideCompassCanvas = memo(function TideCompassCanvas({ angleRef, progressRe
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    const isDesktop = window.matchMedia('(min-width: 960px)').matches;
+    // Chạy cả trên mobile (tâm mâm xoay); trước đây chỉ desktop.
     const canvas = canvasRef.current;
-    if (!isDesktop || !canvas) return undefined;
+    if (!canvas) return undefined;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ctx = canvas.getContext('2d', { alpha: true });

@@ -46,6 +46,38 @@ const ChapterGeneral = memo(function ChapterGeneral({
         .fromTo('.ch1-portal-copy', { y: 20, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 0.36 }, 0.38);
     }, portalEl);
 
+    // Mobile: cùng ý "ảnh co lại nhường chỗ cho chữ", nhưng theo chiều dọc. Ảnh dính trên màn hình
+    // (class is-scrub bật bố cục sticky), co từ dưới lên đúng bằng chiều cao khối chữ.
+    mm.add('(max-width: 959px)', () => {
+      const stickyEl = portalEl.querySelector('.ch1-portal-sticky');
+      const editorialEl = portalEl.querySelector('.ch1-portal-editorial');
+      portalEl.classList.add('is-scrub');
+
+      const yieldPct = () => {
+        const boxH = stickyEl?.offsetHeight || 1;
+        const need = (editorialEl?.offsetHeight || 0) + 22;
+        return Math.min(64, Math.max(28, (need / boxH) * 100));
+      };
+
+      const ch1PortalTlMobile = gsap.timeline({
+        scrollTrigger: {
+          trigger: portalEl,
+          start: 'top 30%',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      ch1PortalTlMobile
+        .fromTo('.ch1-portal-photo', { clipPath: 'inset(0% 0% 0% 0% round 4px)' }, { clipPath: () => `inset(0% 0% ${yieldPct().toFixed(2)}% 0% round 4px)`, ease: 'power2.inOut', duration: 0.72 }, 0)
+        .fromTo('.ch1-portal-img', { scale: 1.12, yPercent: 0 }, { scale: 1.0, yPercent: () => -yieldPct() / 2, ease: 'power2.inOut', duration: 0.72 }, 0)
+        .fromTo('.ch1-line-inner', { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.1, ease: 'power3.out', duration: 0.42 }, 0.24)
+        .fromTo('.ch1-portal-copy', { y: 20, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 0.36 }, 0.38);
+
+      return () => portalEl.classList.remove('is-scrub');
+    }, portalEl);
+
     return () => mm.revert();
   }, []);
 

@@ -13,6 +13,37 @@ function splitGraphemes(text) {
   return Array.from(text);
 }
 
+// Mỗi ký tự là một span inline-block riêng (GSAP cho hiện từng chữ), mà trình duyệt được ngắt
+// dòng trước và sau mọi inline-block, nên chữ có thể gãy giữa từ. Gom ký tự thành từng từ
+// (.hw-word, inline-block, không ngắt bên trong) để trên mobile dòng chỉ xuống ở chỗ cách giữa
+// hai từ; desktop vẫn một dòng (.platter-callout có white-space: nowrap).
+// Dấu cách giữ dạng span chứa nbsp: desktop .hw-title là flex nên dấu cách trơn sẽ bị bỏ mất.
+function renderHandChars(text, charClass) {
+  const out = [];
+  String(text || '')
+    .split(' ')
+    .forEach((word, wIdx) => {
+      if (wIdx > 0) {
+        out.push(
+          <span key={`s${wIdx}`} className={`${charClass} is-space`}>
+            {'\u00A0'}
+          </span>
+        );
+      }
+      if (!word) return;
+      out.push(
+        <span key={`w${wIdx}`} className="hw-word">
+          {splitGraphemes(word).map((ch, idx) => (
+            <span key={idx} className={charClass}>
+              {ch}
+            </span>
+          ))}
+        </span>
+      );
+    });
+  return out;
+}
+
 const TRAIL_GEOMETRY = {
   'left-top': {
     dots: [
@@ -211,8 +242,6 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
       <div className="platter-callouts" aria-hidden="true">
         {callouts.map((item) => {
           const geom = TRAIL_GEOMETRY[item.side];
-          const titleChars = splitGraphemes(item.label);
-          const subChars = splitGraphemes(item.sub);
 
           return (
             <div key={item.label} className={`platter-callout platter-callout--${item.side}`}>
@@ -241,16 +270,7 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
               </svg>
 
               <div className="platter-callout-text">
-                <strong className="hw-title">
-                  {titleChars.map((ch, idx) => (
-                    <span
-                      key={idx}
-                      className={`hw-char ${ch === ' ' ? 'is-space' : ''}`}
-                    >
-                      {ch === ' ' ? '\u00A0' : ch}
-                    </span>
-                  ))}
-                </strong>
+                <strong className="hw-title">{renderHandChars(item.label, 'hw-char')}</strong>
 
                 <svg className="hw-underline" viewBox="0 0 120 8" preserveAspectRatio="none" fill="none">
                   <path
@@ -260,16 +280,7 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
                   />
                 </svg>
 
-                <span className="hw-sub">
-                  {subChars.map((ch, idx) => (
-                    <span
-                      key={idx}
-                      className={`hw-sub-char ${ch === ' ' ? 'is-space' : ''}`}
-                    >
-                      {ch === ' ' ? '\u00A0' : ch}
-                    </span>
-                  ))}
-                </span>
+                <span className="hw-sub">{renderHandChars(item.sub, 'hw-sub-char')}</span>
               </div>
             </div>
           );

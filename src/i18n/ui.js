@@ -57,6 +57,7 @@ export const UI_STRINGS = {
     'tourism.sunsetLabel': 'Hoàng hôn trên sông Chà Và',
 
     'culinary.label': 'Ẩm thực địa phương Long Sơn',
+    'culinary.touchHint': 'Kéo ngang đĩa để món chín dần',
 
     'customs.label': 'Phong tục tập quán Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'Giá trị tinh thần xã đảo',
@@ -205,6 +206,7 @@ export const UI_STRINGS = {
     'tourism.sunsetLabel': 'Sunset over the Chà Và River',
 
     'culinary.label': 'Local cuisine of Long Sơn',
+    'culinary.touchHint': 'Drag across the plate to cook it',
 
     'customs.label': 'Customs and traditions of Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'The spiritual values of the island',

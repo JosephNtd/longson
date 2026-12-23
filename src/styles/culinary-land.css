@@ -82,6 +82,8 @@
 
 .wheel-viewport {
   --wheel-r: clamp(320px, 33.5vw, 485px);
+  /* khoảng từ mép trên khung tới tâm đĩa đang xem (đỉnh vòng) */
+  --wheel-top: clamp(168px, 19vh, 212px);
   position: relative;
   flex: 1;
   width: 100%;
@@ -117,7 +119,7 @@
 .wheel-track {
   position: absolute;
   left: 50%;
-  top: calc(var(--wheel-r) + clamp(168px, 19vh, 212px));
+  top: calc(var(--wheel-r) + var(--wheel-top));
   width: 0;
   height: 0;
   z-index: 2;
@@ -127,7 +129,7 @@
 .wheel-hub {
   position: absolute;
   left: 50%;
-  top: calc(var(--wheel-r) + clamp(168px, 19vh, 212px));
+  top: calc(var(--wheel-r) + var(--wheel-top));
   width: clamp(236px, 23vw, 316px);
   height: clamp(236px, 23vw, 316px);
   transform: translate(-50%, -50%);
@@ -319,6 +321,12 @@
   will-change: transform, opacity;
 }
 
+/* Một từ của chú thích (DishOrbitDecor): không ngắt dòng bên trong từ. */
+.hw-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .hw-underline {
   display: block;
   width: 100%;
@@ -424,18 +432,167 @@
   display: none;
 }
 
-/* giảm chuyển động */
-@media (max-width: 959px) {
-  .wheel-scene {
-    height: auto;
+/* Mobile: mâm xoay trọn vòng theo cuộn như desktop (desktop chỉ thấy cung trên của một vòng
+   rất lớn). Món đang xem ở đỉnh vòng, chú thích viết tay xếp thành cột ngay trên đĩa,
+   la bàn thuỷ triều ở tâm mâm. Giảm chuyển động: danh sách .wheel-mobile (khối cuối file). */
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .wheel-stage {
+    min-height: 0;
+    padding: 66px 16px 0;
   }
 
-  .wheel-stage {
+  .wheel-readout {
+    margin-top: 4px;
+  }
+
+  .wheel-readout-title {
+    margin-bottom: 4px;
+    font-size: clamp(21px, 5.8vw, 26px);
+  }
+
+  .wheel-readout-desc {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .wheel-viewport {
+    --wheel-r: clamp(136px, 40vw, 176px);
+    --wheel-platter: clamp(100px, 29vw, 128px);
+    --wheel-top: 252px;
+  }
+
+  .wheel-bg-type-wrap {
+    top: 42%;
+  }
+
+  .wheel-bg-type {
+    font-size: 64px;
+  }
+
+  .wheel-platter {
+    width: var(--wheel-platter);
+    height: var(--wheel-platter);
+    margin-left: calc(var(--wheel-platter) / -2);
+    margin-top: calc(var(--wheel-platter) / -2);
+  }
+
+  .wheel-hub {
+    width: calc(var(--wheel-r) * 1.08);
+    height: calc(var(--wheel-r) * 1.08);
+  }
+
+  /* Chú thích: một cột căn giữa ngay trên đĩa (hai bên đĩa không đủ chỗ như desktop). */
+  .platter-callouts {
+    inset: auto;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    width: min(78vw, 320px);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .platter-callout,
+  .platter-callout--left-top,
+  .platter-callout--left-mid,
+  .platter-callout--left-bottom,
+  .platter-callout--right-top,
+  .platter-callout--right-mid,
+  .platter-callout--right-bottom {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    white-space: normal;
+  }
+
+  .platter-callout-svg {
     display: none;
   }
 
+  .platter-callout-text,
+  .platter-callout--left-top .platter-callout-text,
+  .platter-callout--left-mid .platter-callout-text,
+  .platter-callout--left-bottom .platter-callout-text {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hw-title {
+    display: block;
+    font-size: 15px;
+  }
+
+  .hw-underline {
+    width: 64%;
+    margin: 1px auto 0;
+  }
+
+  .hw-sub {
+    display: block;
+    margin-top: 0;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+/* Màn thấp (360×640): bỏ dòng phụ của chú thích, chữ chú thích nhỏ lại, vòng nhỏ lại.
+   --wheel-top đủ chỗ cho cột chú thích dài nhất (bản tiếng Anh, tiêu đề xuống dòng). */
+@media (max-width: 959px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .wheel-viewport {
+    --wheel-r: clamp(124px, 36vw, 150px);
+    --wheel-top: 192px;
+  }
+
+  .platter-callouts {
+    gap: 5px;
+  }
+
+  .hw-title {
+    font-size: 14px;
+  }
+
+  .hw-sub {
+    display: none;
+  }
+
+  .wheel-readout-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Điện thoại xoay ngang (cao ≤ 500px): không đủ chỗ cho cột chú thích, bỏ hẳn để còn thấy đĩa. */
+@media (max-width: 959px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
+  .wheel-viewport {
+    --wheel-top: 110px;
+  }
+
+  .platter-callouts {
+    display: none;
+  }
+}
+
+/* Tablet dọc (820×1180...): vòng và đĩa lớn hơn cho đỡ trống, đĩa đang xem hạ thấp
+   để cột chú thích có đủ chỗ phía trên. */
+@media (min-width: 600px) and (max-width: 959px) and (min-height: 701px) and (prefers-reduced-motion: no-preference) {
+  .wheel-viewport {
+    --wheel-r: clamp(176px, 30vw, 250px);
+    --wheel-platter: clamp(128px, 19vw, 160px);
+    --wheel-top: 300px;
+  }
+}
+
+/* Danh sách thay cho mâm (giảm chuyển động; hiện bằng khối cuối file). */
+@media (max-width: 959px) {
   .wheel-mobile {
-    display: grid;
     gap: 22px;
     padding: 36px 20px 44px;
   }

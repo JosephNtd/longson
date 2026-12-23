@@ -374,6 +374,11 @@ const FormationHistory = memo(function FormationHistory({
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 960px)').matches : true
   );
   const count = beats.length;
+  // Mobile cũng dùng chồng ảnh sticky như desktop (bố cục dọc trong CSS).
+  // Chỉ mobile bật giảm chuyển động mới về danh sách đọc thẳng.
+  const reducedMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const useDeck = isDesktop || !reducedMotion;
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 960px)');
@@ -397,9 +402,13 @@ const FormationHistory = memo(function FormationHistory({
   }, [lightboxBeat]);
 
   useEffect(() => {
-    if (!isDesktop || count === 0 || !sectionRef.current) return undefined;
+    if (!useDeck || count === 0 || !sectionRef.current) return undefined;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Mobile: thước thời gian nằm ngang, chồng ảnh xoè hẹp hơn cho vừa bề ngang màn.
+    const railAxis = isDesktop ? 'scaleY' : 'scaleX';
+    const spread = isDesktop ? 1 : 0.5;
+    const depthStep = isDesktop ? 12 : 9;
 
     const updateStack = (progress) => {
       const exactStep = progress * Math.max(1, count - 1);
@@ -407,7 +416,7 @@ const FormationHistory = memo(function FormationHistory({
       setActive((prev) => (prev === nextActive ? prev : nextActive));
 
       if (progressRailRef.current) {
-        progressRailRef.current.style.transform = `scaleY(${Math.max(0.02, Math.min(1, progress)).toFixed(4)})`;
+        progressRailRef.current.style.transform = `${railAxis}(${Math.max(0.02, Math.min(1, progress)).toFixed(4)})`;
       }
 
       cardRefs.current.forEach((el, i) => {
@@ -425,8 +434,8 @@ const FormationHistory = memo(function FormationHistory({
         if (delta <= 0) {
           const depth = Math.min(3, -delta);
           const scale = 1 - depth * 0.032;
-          const yOff = depth * 12;
-          const xOff = depth * (REST_X_OFFSETS[i % REST_X_OFFSETS.length] * 0.72);
+          const yOff = depth * depthStep;
+          const xOff = depth * (REST_X_OFFSETS[i % REST_X_OFFSETS.length] * 0.72 * spread);
           el.style.opacity = '1';
           el.style.transform = `translate3d(${xOff.toFixed(1)}px, ${yOff.toFixed(1)}px, 0) rotate(${baseRot}deg) scale(${scale.toFixed(3)})`;
           el.style.zIndex = String(count - i);
@@ -434,7 +443,7 @@ const FormationHistory = memo(function FormationHistory({
           const t = Math.min(1, delta);
           const ease = 1 - Math.pow(1 - t, 2.2);
           const liftY = -ease * 165;
-          const driftX = (i % 2 === 0 ? -1 : 1) * ease * 42;
+          const driftX = (i % 2 === 0 ? -1 : 1) * ease * 42 * spread;
           const rot = baseRot + (i % 2 === 0 ? -1 : 1) * ease * 7;
           el.style.opacity = t >= 0.995 ? '0' : '1';
           el.style.transform = `translate3d(${driftX.toFixed(1)}px, ${liftY.toFixed(1)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${(1 - ease * 0.04).toFixed(3)})`;
@@ -459,7 +468,7 @@ const FormationHistory = memo(function FormationHistory({
       st.kill();
       triggerRef.current = null;
     };
-  }, [isDesktop, count]);
+  }, [isDesktop, useDeck, count]);
 
   const goTo = useCallback(
     (idx) => {
@@ -514,7 +523,7 @@ const FormationHistory = memo(function FormationHistory({
     </div>
   );
 
-  if (!isDesktop) {
+  if (!useDeck) {
     return (
       <section className="fhx-stack" aria-label={t('general.historyLabel')}>
         {beats.map((b) => (

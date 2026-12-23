@@ -1,5 +1,6 @@
 import { memo, useEffect } from 'react';
 import { useI18n } from '../i18n/I18nContext';
+import { createTiltController } from './diorama/tiltController';
 import '../styles/hero-journal.css';
 
 // Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của HERO_DATA.highlights.
@@ -92,6 +93,80 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
       if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [heroStageRef]);
+
+  // Máy cảm ứng (không có chuột): parallax theo độ nghiêng máy. iPhone chưa cấp quyền cảm biến,
+  // hoặc máy không có cảm biến, thì các lớp tự trôi chậm để cảnh vẫn có chiều sâu.
+  useEffect(() => {
+    const el = heroStageRef?.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (window.matchMedia('(pointer: fine)').matches) return undefined;
+
+    const tilt = createTiltController();
+    tilt.init();
+
+    const startedAt = performance.now();
+    let rafId = 0;
+    let lastTs = 0;
+    let inView = true;
+    let pageVisible = !document.hidden;
+    let cx = 0;
+    let cy = 0;
+
+    const tick = (now) => {
+      rafId = 0;
+      if (!inView || !pageVisible) return;
+      const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 1 / 60;
+      lastTs = now;
+
+      const sample = tilt.update(dt);
+      let tx;
+      let ty;
+      if (sample.active) {
+        tx = sample.x;
+        ty = sample.y;
+      } else {
+        const t = (now - startedAt) / 1000;
+        tx = Math.sin(t * 0.34) * 0.46;
+        ty = Math.sin(t * 0.23 + 1.2) * 0.32;
+      }
+
+      const k = Math.min(1, dt * 4.2);
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      el.style.setProperty('--hj-px', cx.toFixed(4));
+      el.style.setProperty('--hj-py', cy.toFixed(4));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (rafId || !inView || !pageVisible) return;
+      lastTs = 0;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      start();
+    });
+    io.observe(el);
+
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    start();
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      tilt.dispose();
+      el.style.removeProperty('--hj-px');
+      el.style.removeProperty('--hj-py');
     };
   }, [heroStageRef]);
 

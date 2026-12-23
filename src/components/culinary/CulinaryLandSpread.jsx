@@ -193,8 +193,10 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
     );
     io.observe(sceneEl);
 
+    // Mobile cũng có mâm xoay theo cuộn như desktop (bố cục mâm tròn trọn vòng trong CSS).
+    // Giảm chuyển động: CSS hiện danh sách .wheel-mobile thay cho mâm.
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       targetAngleRef.current = 0;
       currentAngleRef.current = 0;
       renderWheelAtAngle(0);
@@ -228,8 +230,7 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
   }, [count, stepDeg, renderWheelAtAngle]);
 
   useEffect(() => {
-    const isDesktop = window.matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches;
-    if (!isDesktop) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     calloutTlRef.current?.kill();
 

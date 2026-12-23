@@ -7,6 +7,19 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SHOW_DEV_TAGS = false;
 
+// Desktop dựng cảnh cho màn ngang với góc nhìn dọc 42°. Màn dọc (điện thoại) mà giữ 42° thì
+// góc ngang chỉ còn ~20°, nên nới góc dọc cho góc ngang đạt ~38° (tối đa 72°) và lùi camera
+// ra xa điểm nhìn theo tỷ lệ màn (tối đa 45% quãng camera → điểm nhìn).
+const BASE_FOV = 42;
+const PORTRAIT_H_FOV = 38;
+const fovForAspect = (aspect) => {
+  if (!(aspect > 0) || aspect >= 1) return BASE_FOV;
+  const halfH = THREE.MathUtils.degToRad(PORTRAIT_H_FOV / 2);
+  const v = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfH) / aspect));
+  return Math.min(72, Math.max(BASE_FOV, v));
+};
+const dollyForAspect = (aspect) => (!(aspect > 0) || aspect >= 1 ? 0 : Math.min(0.45, (1 - aspect) * 0.6));
+
 function createDevTag(label, yOffset) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -373,9 +386,11 @@ const FormationDiorama3D = memo(function FormationDiorama3D({
     const wrapEl = canvasWrapRef.current;
     if (!stageEl || !wrapEl) return undefined;
 
+    // Mobile cũng dựng cảnh 3D (trước đây chỉ desktop >960px). Giảm chuyển động thì
+    // FormationDiorama hiện danh sách FormationMobileStory thay cho cảnh (CSS).
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return undefined;
     const isDesktop = window.matchMedia('(min-width: 961px)').matches;
-    if (prefersReducedMotion || !isDesktop) return undefined;
 
     const width = wrapEl.clientWidth || window.innerWidth;
     const height = wrapEl.clientHeight || window.innerHeight;
@@ -385,14 +400,24 @@ const FormationDiorama3D = memo(function FormationDiorama3D({
     scene.background = paperColor;
     scene.fog = new THREE.FogExp2(0xf5f1e8, 0.025);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 180);
+    const camera = new THREE.PerspectiveCamera(fovForAspect(width / height), width / height, 0.2, 180);
+    let dolly = dollyForAspect(width / height);
+    const dollyVec = new THREE.Vector3();
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = window.devicePixelRatio || 1;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: isDesktop || dpr < 2,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      // Máy không có WebGL: hiện bản đọc thẳng (FormationMobileStory) thay cho cảnh.
+      stageEl.closest('.fd-section')?.classList.add('is-no-webgl');
+      return undefined;
+    }
+    renderer.setPixelRatio(Math.min(dpr, isDesktop ? 2 : 1.75));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     wrapEl.innerHTML = '';
@@ -833,6 +858,11 @@ const FormationDiorama3D = memo(function FormationDiorama3D({
       camPosCurve.getPointAt(p, camera.position);
       camLookCurve.getPointAt(p, lookTarget);
       lookTarget.x = camera.position.x;
+      if (dolly > 0) {
+        // Màn dọc: lùi camera ra xa điểm nhìn để khung hẹp vẫn thấy đủ cảnh.
+        dollyVec.subVectors(camera.position, lookTarget).multiplyScalar(dolly);
+        camera.position.add(dollyVec);
+      }
       camera.lookAt(lookTarget);
 
       const modernity = smoothstep(0.08, 0.78, p);
@@ -1007,6 +1037,8 @@ const FormationDiorama3D = memo(function FormationDiorama3D({
       const w = wrapEl.clientWidth || window.innerWidth;
       const h = wrapEl.clientHeight || window.innerHeight;
       camera.aspect = w / h;
+      camera.fov = fovForAspect(w / h);
+      dolly = dollyForAspect(w / h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };

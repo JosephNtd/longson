@@ -800,6 +800,165 @@
   }
 }
 
+/* Mobile có chuyển động: cùng các lớp hiệu ứng với desktop, sắp lại cho một cột.
+   - Sông mực vẽ dần dọc lề trái (path do ChapterCulinary dựng theo vị trí từng món), thuyền đi
+     theo đầu nét, hai trạm dừng ở khe giữa các món sáng lên khi nét mực chạm tới.
+   - Chữ nền chạy ngang sau đĩa, nét phác hoạ trôi quanh đĩa (nằm dưới đĩa cho khỏi đè ảnh).
+   - Cầu nối cong từ cuối dòng sông về giữa màn, nơi mâm xoay bắt đầu.
+   Giảm chuyển động: giữ đường kẻ tĩnh và chấm tròn ở khối max-width: 960px phía trên. */
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .culinary-par-rows {
+    padding-left: 40px;
+    border-left: 0;
+  }
+
+  .culinary-par-row::before {
+    display: none;
+  }
+
+  .culinary-river-thread {
+    display: block;
+  }
+
+  .culinary-tide-wave,
+  .culinary-river-marker {
+    display: none;
+  }
+
+  .culinary-river-stop-text {
+    font-size: 13px;
+  }
+
+  .culinary-river-boat {
+    display: block;
+    width: 40px;
+    height: 18px;
+  }
+
+  .culinary-row-bg-wrap {
+    display: block;
+    top: 24%;
+  }
+
+  .culinary-row-bg-type {
+    font-size: 58px;
+    opacity: 0.06;
+  }
+
+  .culinary-ink-layer {
+    display: block;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .culinary-ink-item {
+    opacity: 0.4;
+  }
+
+  .culinary-ink-item--a {
+    top: 0;
+    right: -6px;
+    width: 72px;
+  }
+
+  .culinary-ink-item--b {
+    top: 236px;
+    bottom: auto;
+    right: -2px;
+    width: 66px;
+  }
+
+  .culinary-ink-item--c {
+    top: 18px;
+    left: 34px;
+    width: 64px;
+  }
+
+  .culinary-ink-item--d {
+    top: 250px;
+    bottom: auto;
+    left: 38px;
+    width: 62px;
+  }
+
+  .culinary-par-plate-tilt {
+    touch-action: pan-y;
+  }
+
+  .culinary-river-bridge {
+    display: block;
+    height: 104px;
+    margin: 0 -20px;
+    padding: 0;
+  }
+
+  .culinary-river-bridge::before,
+  .culinary-river-bridge::after {
+    content: none;
+  }
+
+  .culinary-bridge-inner {
+    display: block;
+  }
+
+  .culinary-bridge-stop {
+    left: 27%;
+    top: 50%;
+    white-space: normal;
+  }
+
+  /* Nhãn dài (nhất là bản tiếng Anh) xuống dòng, chừa chỗ cho social rail ở mép phải. */
+  .culinary-bridge-stop-text {
+    max-width: min(300px, calc(100vw - 200px));
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
+/* Cảm ứng: gợi ý chạm-kéo luôn hiện dưới đĩa (rê chuột không có trên màn cảm ứng).
+   Đĩa trôi lên xuống theo cuộn: JS ghi độ lệch của đĩa vào --plate-y để dòng gợi ý
+   bám ngay dưới đĩa (đặt ngoài khối đĩa vì khối đó còn xoay). */
+.culinary-plate-touch-hint {
+  display: none;
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .culinary-plate-hover-hint {
+    display: none;
+  }
+
+  .culinary-plate-touch-hint {
+    display: block;
+    position: absolute;
+    top: calc(100% - 8px); /* khung đĩa có padding 20px: chữ cách mép dưới đĩa 12px */
+    left: 50%;
+    width: max-content;
+    /* 100vw - 172px: chữ kết thúc trước social rail (cố định ở mép phải) trên màn hẹp. */
+    max-width: min(100%, calc(100vw - 172px));
+    transform: translate(-50%, var(--plate-y, 0px));
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--ink-soft);
+    opacity: 0.72;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+
+  .culinary-par-plate-wrap.is-inspecting .culinary-plate-touch-hint {
+    opacity: 0.28;
+  }
+}
+
+/* Mobile cảm ứng: dòng gợi ý nằm giữa đĩa và tên món, nới khe cho đủ chỗ. */
+@media (hover: none) and (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .culinary-par-row {
+    gap: 34px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .culinary-par-plate-tilt,
   .culinary-par-plate,
