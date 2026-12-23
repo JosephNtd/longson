@@ -2578,10 +2578,6 @@ a:focus-visible,
     gap: 10px;
   }
 
-  .hero-expanded-stage {
-    display: none;
-  }
-
   .journey-walk-stage {
     padding-bottom: 0;
   }
@@ -2594,7 +2590,6 @@ a:focus-visible,
     aspect-ratio: auto;
   }
 
-  .barefoot-trail,
   .ambient-time-wash {
     display: none;
   }
@@ -2770,7 +2765,7 @@ a:focus-visible,
     inset: auto;
     height: 44vh;
     min-height: 260px;
-    clip-path: none !important;
+    clip-path: none;
   }
 
   .ch1-portal-editorial {
@@ -4126,7 +4121,7 @@ a:focus-visible,
     height: 40vh;
     min-height: 240px;
     border-radius: 4px;
-    clip-path: none !important;
+    clip-path: none;
   }
 
   .ch1-portal-cap {
@@ -4147,6 +4142,43 @@ a:focus-visible,
   .ch1-portal-headline {
     margin: 10px 0 14px;
     font-size: clamp(28px, 7.6vw, 38px);
+  }
+
+  /* Bố cục sticky khi có hiệu ứng (ChapterGeneral bật class is-scrub; reduced motion giữ bố cục tĩnh ở trên). */
+  .ch1-portal-stage.is-scrub {
+    min-height: 175svh;
+  }
+
+  .ch1-portal-stage.is-scrub .ch1-portal-sticky {
+    position: sticky;
+    top: 64px;
+    height: calc(100svh - 80px);
+    min-height: 460px;
+    display: block;
+  }
+
+  .ch1-portal-stage.is-scrub .ch1-portal-photo {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    z-index: 2;
+  }
+
+  .ch1-portal-stage.is-scrub .ch1-portal-cap {
+    top: 0;
+    bottom: auto;
+    padding: 14px 16px 30px;
+    background: linear-gradient(to bottom, rgba(16, 20, 18, 0.66) 0%, rgba(16, 20, 18, 0.2) 70%, transparent 100%);
+  }
+
+  .ch1-portal-stage.is-scrub .ch1-portal-editorial {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
   }
 
   .ch1-ledger-band {
@@ -4252,6 +4284,98 @@ a:focus-visible,
 
   .dossier-drawer-facts {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile: bộ ba ảnh chương Du lịch thành accordion dọc, cùng cách chơi với accordion ngang của
+   desktop. Khung cao cố định, tấm đang mở chiếm phần lớn, hai tấm kia thu lại còn số + tiêu đề;
+   cuộn tới thì tự mở tấm 02 (ScrollTrigger trong ChapterTourism), chạm để đổi tấm. Khung cố định
+   nên đổi tấm không làm nội dung bên dưới nhảy. Giảm chuyển động: giữ bố cục xếp chồng mở hết ở trên. */
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .tourism-triptych-controls {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 18px;
+    margin-top: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, #000 86%, transparent);
+  }
+
+  .tourism-triptych-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tourism-triptych-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .tourism-triptych {
+    gap: 10px;
+    height: clamp(600px, calc(788px - 24.5vw), 720px);
+  }
+
+  .tourism-triptych-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    transition: flex 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tourism-triptych-panel.is-expanded {
+    flex: 3.1 1 0%;
+    min-height: 0;
+  }
+
+  .tourism-triptych-photo {
+    transform: scale(1.07);
+    filter: brightness(0.7) saturate(0.92);
+  }
+
+  .tourism-triptych-panel.is-expanded .tourism-triptych-photo {
+    transform: scale(1);
+    filter: brightness(0.86) saturate(1.02);
+  }
+
+  .tourism-triptych-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 16px 18px 18px;
+  }
+
+  .tourism-triptych-kicker {
+    white-space: nowrap;
+  }
+
+  .tourism-triptych-inner h3 {
+    font-size: 19.5px;
+  }
+
+  .tourism-triptych-detail {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(14px);
+  }
+
+  .tourism-triptych-panel.is-expanded .tourism-triptych-detail {
+    max-height: 420px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tourism-triptych-summary {
+    margin: 10px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .tourism-triptych-highlight {
+    font-size: 14.5px;
   }
 }
 

@@ -800,10 +800,14 @@
     0.35px 0.5px 1px rgba(54, 46, 38, 0.12);
 }
 
+/* Đệm dọc 0.26em (bù bằng lề âm, bố cục không đổi) để mặt nạ phủ cả dấu của chữ hoa:
+   mask cắt theo khung phần tử, thiếu đệm thì "Ông" ở tiêu đề (line-height 1.18) mất dấu mũ. */
 .fhx-ink-word {
   display: inline-block;
   margin-right: 0.32em;
-  padding: 0 0.08em;
+  padding: 0.26em 0.08em;
+  margin-top: -0.26em;
+  margin-bottom: -0.26em;
   margin-left: -0.08em;
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
@@ -1053,5 +1057,247 @@
   .fhx-era-big,
   .fhx-copy {
     transition: none;
+  }
+}
+
+/* Mobile: cùng chồng ảnh sticky như desktop, xếp dọc.
+   Trên: dòng ngày tháng + thước thời gian nằm ngang. Giữa: chồng ảnh 5:4, to nhất vừa chỗ trống
+   (đo bằng container query). Dưới: chữ viết tay + nút xem phim 3D.
+   Mobile bật giảm chuyển động thì FormationHistory trả về danh sách .fhx-stack như cũ. */
+@media (max-width: 959px) {
+  .fhx {
+    margin-top: 24px;
+  }
+
+  .fhx-stage {
+    min-height: 0;
+    padding: 66px 16px 14px;
+    align-items: stretch;
+  }
+
+  /* align-items: stretch là bắt buộc: .fhx-deck-col có container-type: size nên không tự
+     có bề ngang, căn giữa (như grid desktop) sẽ làm nó co về 0. */
+  .fhx-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    max-width: 560px;
+    gap: 10px;
+  }
+
+  .fhx-left {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .fhx-era-display {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .fhx-era-big {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .fhx-dateline-place {
+    font-size: 14px;
+  }
+
+  .fhx-dateline-year {
+    font-size: clamp(22px, 6.6vw, 28px);
+  }
+
+  /* Thước thời gian nằm ngang: các chấm chia đều, vạch đỏ chạy từ chấm đầu tới chấm cuối
+     (JS ghi scaleX thay cho scaleY). */
+  .fhx-timeline-wrap {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .fhx-timeline-rail {
+    left: calc(50% / var(--fhx-count, 4));
+    right: calc(50% / var(--fhx-count, 4));
+    top: 12px;
+    bottom: auto;
+    width: auto;
+    height: 1.5px;
+  }
+
+  .fhx-timeline-fill {
+    transform-origin: left center;
+    transform: scaleX(0.02);
+  }
+
+  .fhx-index {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .fhx-index li {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .fhx-index-btn {
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 2px 2px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .fhx-index-btn.is-active .fhx-index-era {
+    transform: none;
+  }
+
+  .fhx-deck-col {
+    flex: 1 1 0;
+    min-height: 120px;
+    padding: 28px 0 12px;
+    container-type: size;
+  }
+
+  .fhx-deck {
+    width: 100%;
+    width: min(100cqw, 125cqh);
+    max-width: 100%;
+    aspect-ratio: 5 / 4;
+  }
+
+  .fhx-card {
+    padding: 8px;
+  }
+
+  .fhx-washi-tape {
+    top: -9px;
+    width: 64px;
+    height: 18px;
+  }
+
+  .fhx-paperclip {
+    top: -13px;
+    left: 18px;
+    width: 17px;
+  }
+
+  .fhx-right {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fhx .fhx-title {
+    margin-bottom: 6px;
+    font-size: clamp(20px, 5.6vw, 26px);
+  }
+
+  .fhx-title-underline {
+    width: min(140px, 46%);
+    height: 8px;
+    margin-top: 2px;
+  }
+
+  /* Dòng kẻ giấy đi theo line-height (--fhx-cap-lh), màn thấp chỉ cần đổi biến. */
+  .fhx .fhx-caption {
+    --fhx-cap-lh: 2.05;
+    padding: 0 0 2px;
+    font-size: 12.5px;
+    line-height: var(--fhx-cap-lh);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--fhx-cap-lh) * 1em - 1px),
+      rgba(66, 55, 42, 0.12) calc(var(--fhx-cap-lh) * 1em - 1px),
+      rgba(66, 55, 42, 0.12) calc(var(--fhx-cap-lh) * 1em)
+    );
+    background-position: 0 calc(var(--fhx-cap-lh) * 0.166em);
+  }
+
+  .fhx-actions {
+    padding-top: 0;
+  }
+
+  .fhx-alt {
+    padding: 7px 14px 8px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* Ghi chú bên lề (chỉ dòng phía trên, mũi tên chỉ xuống ảnh): cần màn đủ cao và đủ rộng.
+   Đặt sát mép trên của tấm ảnh đang căn giữa trong .fhx-deck-col. */
+@media (max-width: 959px) and (min-width: 375px) and (min-height: 701px) {
+  .fhx-margin-note--tl:not(.is-compact),
+  .fhx-margin-note--tr:not(.is-compact) {
+    display: flex;
+    top: calc(2px + max(0px, 50cqh - 40cqw));
+  }
+
+  .fhx-margin-note--tl {
+    left: 4px;
+  }
+
+  .fhx-margin-note--tr {
+    right: 4px;
+  }
+
+  .fhx-margin-note__text {
+    font-size: 10.5px;
+    line-height: 1.6;
+  }
+
+  .fhx-note-arrow {
+    width: 28px;
+    height: 19px;
+    margin-top: 5px;
+  }
+}
+
+/* Social rail cố định ở mép phải: phần chữ chừa lề cho khỏi bị che. */
+@media (max-width: 640px) {
+  .fhx-right {
+    padding-right: 50px;
+  }
+}
+
+/* Màn thấp (360×640, 375×667): chữ nhỏ lại để chồng ảnh còn đủ chỗ. */
+@media (max-width: 959px) and (max-height: 700px) {
+  .fhx-stage {
+    padding-top: 62px;
+  }
+
+  .fhx-inner {
+    gap: 6px;
+  }
+
+  .fhx-dateline-year {
+    font-size: 22px;
+  }
+
+  .fhx-deck-col {
+    padding: 14px 0 10px;
+  }
+
+  .fhx .fhx-title {
+    font-size: 19px;
+  }
+
+  .fhx .fhx-caption {
+    --fhx-cap-lh: 1.95;
+    font-size: 11.8px;
+  }
+}
+
+/* Cảm ứng không có hover: luôn hiện biểu tượng phóng to trên ảnh đang xem. */
+@media (hover: none) {
+  .fhx-card.is-active .fhx-card-zoom {
+    opacity: 0.9;
+    transform: none;
   }
 }

@@ -162,12 +162,64 @@
   white-space: nowrap;
 }
 
-/* di động */
+/* di động: vẫn là cảnh 3D sticky như desktop (từ 23/12/2026), HUD gọn lại */
+@media (max-width: 960px) {
+  .fd-stage {
+    min-height: 0;
+    padding: 66px 16px 14px;
+  }
+
+  .fd-title {
+    font-size: 22px;
+  }
+
+  .fd-hud-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .fd-caption-box {
+    max-width: none;
+    min-height: 0;
+    padding: 10px 14px;
+  }
+
+  .fd-caption-item {
+    inset: 10px 14px;
+  }
+
+  .fd-caption-title {
+    margin-bottom: 4px;
+    font-size: 17px;
+  }
+
+  .fd-caption-text {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .fd-scroll-hint {
+    align-self: flex-start;
+    font-size: 12px;
+  }
+}
+
+/* Social rail cố định ở mép phải: khung chú thích chừa lề. */
+@media (max-width: 640px) {
+  .fd-hud-bottom {
+    padding-right: 52px;
+  }
+}
+
+/* Bản đọc thẳng (FormationMobileStory): khi bật giảm chuyển động (cảnh 3D không dựng,
+   trước đây desktop để lại một sân khấu trống cao 560svh), hoặc máy không có WebGL
+   (FormationDiorama3D gắn class is-no-webgl). */
 .fd-mobile-list {
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (prefers-reduced-motion: reduce) {
   .fd-section {
     height: auto;
   }
@@ -182,45 +234,61 @@
     max-width: 680px;
     margin: 0 auto;
   }
+}
 
-  .fd-mobile-head {
-    margin-bottom: 28px;
-  }
+.fd-section.is-no-webgl {
+  height: auto;
+}
 
-  .fd-mobile-items {
-    display: flex;
-    flex-direction: column;
-    gap: 36px;
-  }
+.fd-section.is-no-webgl .fd-stage {
+  display: none;
+}
 
-  .fd-mobile-card {
-    border-left: 2px solid rgba(156, 66, 43, 0.35);
-    padding-left: 16px;
-  }
+.fd-section.is-no-webgl .fd-mobile-list {
+  display: block;
+  padding: 56px 5vw;
+  max-width: 680px;
+  margin: 0 auto;
+}
 
-  .fd-mobile-card img {
-    width: 100%;
-    border-radius: 2px;
-    margin: 10px 0 8px;
-  }
+/* Kiểu của bản đọc thẳng, dùng ở mọi bề ngang (chỉ hiện trong hai trường hợp trên). */
+.fd-mobile-head {
+  margin-bottom: 28px;
+}
 
-  .fd-mobile-mini-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 12px;
-  }
+.fd-mobile-items {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
 
-  .fd-mobile-mini-item img {
-    margin: 0;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
+.fd-mobile-card {
+  border-left: 2px solid rgba(156, 66, 43, 0.35);
+  padding-left: 16px;
+}
 
-  .fd-mobile-mini-item span {
-    display: block;
-    font-size: 11px;
-    color: var(--ink-soft);
-    margin-top: 4px;
-  }
+.fd-mobile-card img {
+  width: 100%;
+  border-radius: 2px;
+  margin: 10px 0 8px;
+}
+
+.fd-mobile-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fd-mobile-mini-item img {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.fd-mobile-mini-item span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 4px;
 }

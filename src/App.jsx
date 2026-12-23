@@ -476,6 +476,34 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
             setBrandVisible(s > 130);
           },
         });
+
+        // Mobile cũng pin hero như desktop: chữ nhích lên, collage lui đi, dải mục lục trượt lên.
+        // Không tween transform của .hj-collage-col, .hj-bg-motion-wrap, .hero-title-par:
+        // các lớp này đang dịch theo độ nghiêng máy bằng CSS var.
+        const heroTlMobile = gsap.timeline({
+          scrollTrigger: {
+            trigger: '.hero-stage',
+            start: 'top top',
+            end: '+=80%',
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              heroProgressRef.current = self.progress;
+            },
+          },
+        });
+
+        heroTlMobile
+          .fromTo('.hero-title-depth', { y: 0 }, { y: -12, ease: 'power2.out', duration: 0.45, immediateRender: false }, 0.08)
+          .fromTo('.hj-collage-col', { opacity: 1 }, { opacity: 0, ease: 'power1.in', duration: 0.3, immediateRender: false }, 0.14)
+          .fromTo('.hj-polaroids', { y: 0 }, { y: -36, ease: 'power1.in', duration: 0.3, immediateRender: false }, 0.14)
+          .fromTo('.hj-torn-corner', { opacity: 1, y: 0 }, { opacity: 0, y: 18, ease: 'power1.in', duration: 0.22, immediateRender: false }, 0.08)
+          .fromTo('.hero-intro-footer', { y: 0, opacity: 1 }, { y: -20, opacity: 0, ease: 'power1.in', duration: 0.2, immediateRender: false }, 0.06)
+          .fromTo('.hero-expanded-stage', { autoAlpha: 1, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, ease: 'power2.out', duration: 0.44 }, 0.12)
+          .fromTo('.hj-band-col', { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: 0.05, ease: 'power2.out', duration: 0.28 }, 0.22)
+          .fromTo('.hero-paper-rise', { yPercent: 100, opacity: 0.85 }, { yPercent: 0, opacity: 1, ease: 'power2.in', duration: 0.22 }, 0.78);
       });
 
       mm.add('(min-width: 960px)', () => {

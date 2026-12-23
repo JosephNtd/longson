@@ -826,7 +826,7 @@
   transition: transform 0.2s ease;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 959px) {
   .hero-journal .hero-title-depth.hj-layout {
     grid-template-columns: 1fr;
     padding: 84px 20px 0;
@@ -836,9 +836,71 @@
     padding-left: 0;
   }
 
-  .hj-collage-col,
+  /* Parallax theo độ nghiêng máy (HeroCinema ghi --hj-px/--hj-py); desktop dùng chuột qua GSAP. */
+  .hero-journal .hero-title-par {
+    transform: translate3d(calc(var(--hj-px) * -7px), calc(var(--hj-py) * -5px), 0);
+  }
+
+  .hj-bg-motion-wrap {
+    transform: translate3d(calc(var(--hj-px) * -12px), calc(var(--hj-py) * -8px), 0);
+  }
+
+  /* Collage (tuyến đường, hai polaroid, con dấu): góc phải, ngay trên cụm nút. */
+  .hj-collage-col {
+    position: absolute;
+    right: 14px;
+    bottom: 150px;
+    width: min(46vw, 230px);
+    padding-top: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--hj-px) * 14px), calc(var(--hj-py) * 9px), 0);
+  }
+
+  .hj-route-pin {
+    width: 118px;
+    height: 30px;
+    margin: 0 4px 0 0;
+  }
+
+  .hj-pin-badge {
+    top: 2px;
+    left: 74px;
+    font-size: 13px;
+  }
+
+  .hj-polaroids {
+    width: 100%;
+    height: min(48vw, 236px);
+    margin: 4px 0 0;
+  }
+
+  .hj-polaroid {
+    padding: 6px 6px 20px;
+  }
+
+  .hj-polaroid-cap {
+    left: 7px;
+    right: 7px;
+    bottom: 4px;
+    font-size: 10px;
+  }
+
+  .hj-polaroid--top::before {
+    top: -7px;
+    width: 40px;
+    height: 12px;
+  }
+
+  .hj-postmark {
+    width: 56px;
+    height: 56px;
+  }
+
   .hj-boat-etching {
-    display: none;
+    top: 92px;
+    left: auto;
+    right: 12px;
+    width: min(26vw, 150px);
   }
 
   .hj-torn-corner--left {
@@ -848,6 +910,97 @@
 
   .hj-torn-corner--right {
     width: 36vw;
+  }
+
+  /* Dải mục lục trượt lên khi cuộn (pin trong App.jsx): ba dòng xếp dọc.
+     Lề phải chừa chỗ cho social rail. */
+  .hero-journal .hero-expanded-stage.hj-torn-index-stage {
+    display: flex;
+    min-height: 0;
+    padding: 62px 76px 14px 16px;
+  }
+
+  .hj-band-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hj-band-col {
+    gap: 12px;
+    padding: 9px 4px;
+  }
+
+  .hj-band-col:not(:first-child)::before {
+    left: 4px;
+    right: 4px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .hj-band-badge-wrap {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .hj-band-badge {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hj-band-kicker {
+    font-size: 9.5px;
+    margin-bottom: 2px;
+  }
+
+  .hj-band-title {
+    font-size: 17px;
+    margin-bottom: 1px;
+  }
+
+  .hj-band-sub {
+    margin-bottom: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+    max-width: none;
+  }
+
+  .hj-band-boat {
+    top: 20px;
+    bottom: auto;
+    width: 92px;
+  }
+}
+
+/* Mobile có pin thì hero phủ kín màn như desktop (82svh sẽ để lộ một dải giấy trống
+   bên dưới suốt lúc pin). Reduced motion không pin nên giữ chiều cao cũ. */
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .hero-stage.hero-journal {
+    height: 100svh;
+    min-height: 520px;
+  }
+}
+
+/* Màn thấp (iPhone SE, 360×640): bớt collage cho khỏi đè chữ. */
+@media (max-width: 959px) and (max-height: 720px) {
+  .hj-route-pin,
+  .hj-polaroid--bottom,
+  .hj-band-sub {
+    display: none;
+  }
+
+  .hj-collage-col {
+    width: min(34vw, 170px);
+    bottom: 140px;
+  }
+
+  .hj-polaroids {
+    height: min(34vw, 160px);
+  }
+
+  .hj-polaroid--top {
+    width: 78%;
   }
 }
 
@@ -948,7 +1101,9 @@
   }
 
   .hj-sampan-etching {
-    display: none;
+    left: 2px;
+    bottom: 2px;
+    width: 30vw;
   }
 
   .hero-journal .hero-intro-footer.hj-scroll-footer {

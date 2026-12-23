@@ -62,6 +62,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return undefined;
 
+    let riverMM = null;
     const dishState = {};
     dishes.forEach((d) => {
       dishState[d.id] = {
@@ -126,15 +127,24 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         );
       }
 
+      const riverSvg = sectionEl.querySelector('.culinary-river-thread');
+      const riverGhostPath = sectionEl.querySelector('.culinary-river-ghost-path');
       const riverInkPath = sectionEl.querySelector('.culinary-river-ink-path');
       const riverEchoPath = sectionEl.querySelector('.culinary-river-echo-path');
       const riverMarker = sectionEl.querySelector('.culinary-river-marker');
       const rowsContainer = sectionEl.querySelector('.culinary-par-rows');
       const riverStops = gsap.utils.toArray('.culinary-river-stop', sectionEl);
       const riverBoats = gsap.utils.toArray('.culinary-river-boat', sectionEl);
+      const bridgeInner = sectionEl.querySelector('.culinary-bridge-inner');
+      const bridgePaths = gsap.utils.toArray(
+        '.culinary-bridge-ghost-path, .culinary-bridge-echo-path, .culinary-bridge-ink-path',
+        sectionEl
+      );
 
-      if (riverInkPath && rowsContainer) {
-        const totalLen = riverInkPath.getTotalLength();
+      // Sợi sông mực: desktop uốn qua lại giữa các món (path viết sẵn trong JSX).
+      // Mobile các món xếp một cột nên sông chảy dọc lề trái (dựng path theo vị trí từng món),
+      // con thuyền đi theo đầu nét mực, hai trạm dừng nằm ở khe giữa các món.
+      const createRiverTweens = (getTotalLen, onTip) => {
         if (riverEchoPath) {
           gsap.fromTo(
             riverEchoPath,
@@ -165,15 +175,19 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
               scrub: true,
               onUpdate: (self) => {
                 const p = self.progress;
-                if (riverMarker && totalLen > 0) {
+                const totalLen = getTotalLen();
+                if (totalLen > 0) {
                   const pt = riverInkPath.getPointAtLength(p * totalLen);
-                  const ptAhead = riverInkPath.getPointAtLength(Math.min(totalLen, p * totalLen + 4));
-                  const angle = (Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * 180) / Math.PI;
-                  riverMarker.setAttribute(
-                    'transform',
-                    `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
-                  );
-                  riverMarker.style.opacity = p > 0.015 && p < 0.985 ? '1' : '0';
+                  if (riverMarker) {
+                    const ptAhead = riverInkPath.getPointAtLength(Math.min(totalLen, p * totalLen + 4));
+                    const angle = (Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * 180) / Math.PI;
+                    riverMarker.setAttribute(
+                      'transform',
+                      `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`
+                    );
+                    riverMarker.style.opacity = p > 0.015 && p < 0.985 ? '1' : '0';
+                  }
+                  if (onTip) onTip(pt);
                 }
 
                 riverStops.forEach((stopEl) => {
@@ -190,6 +204,160 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
             },
           }
         );
+      };
+
+      if (riverInkPath && rowsContainer && riverSvg) {
+        riverMM = gsap.matchMedia();
+
+        riverMM.add('(min-width: 960px)', () => {
+          const totalLen = riverInkPath.getTotalLength();
+          createRiverTweens(() => totalLen);
+        });
+
+        riverMM.add('(max-width: 959px)', () => {
+          const RAIL_X = 15; // px, tính từ mép trái khung các món (nằm trong lề 40px)
+          const riverPaths = [riverGhostPath, riverEchoPath, riverInkPath].filter(Boolean);
+          const saved = {
+            viewBox: riverSvg.getAttribute('viewBox'),
+            paths: riverPaths.map((el) => el.getAttribute('d')),
+            bridge: bridgePaths.map((el) => el.getAttribute('d')),
+            stops: riverStops.map((el) => {
+              const text = el.querySelector('text');
+              return {
+                transform: el.getAttribute('transform'),
+                at: el.getAttribute('data-at'),
+                x: text?.getAttribute('x'),
+                anchor: text?.getAttribute('text-anchor'),
+              };
+            }),
+          };
+          let totalLen = 0;
+
+          // Đường cong mượt (Catmull-Rom → Bézier bậc ba) qua các điểm cho trước.
+          const smoothPath = (pts) => {
+            let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+            for (let i = 0; i < pts.length - 1; i += 1) {
+              const p0 = pts[Math.max(0, i - 1)];
+              const p1 = pts[i];
+              const p2 = pts[i + 1];
+              const p3 = pts[Math.min(pts.length - 1, i + 2)];
+              const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+              const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+              const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+              const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+              d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+            }
+            return d;
+          };
+
+          // Độ dài path tại độ cao y (path đi xuống đơn điệu nên tìm nhị phân được).
+          const lengthAtY = (y) => {
+            let lo = 0;
+            let hi = totalLen;
+            for (let k = 0; k < 22; k += 1) {
+              const mid = (lo + hi) / 2;
+              if (riverInkPath.getPointAtLength(mid).y < y) lo = mid;
+              else hi = mid;
+            }
+            return (lo + hi) / 2;
+          };
+
+          const build = () => {
+            const W = rowsContainer.clientWidth;
+            const H = rowsContainer.clientHeight;
+            const rows = Array.from(rowsContainer.querySelectorAll('.culinary-par-row'));
+            if (W < 40 || H < 40 || rows.length === 0) return;
+
+            riverSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+            // Lượn nhẹ ±4px quanh trục, mỗi nhịp ~170px, từ trên món đầu tới đáy khung.
+            const top = Math.max(0, rows[0].offsetTop - 14);
+            const steps = Math.max(2, Math.round((H - top) / 170));
+            const pts = [];
+            for (let i = 0; i <= steps; i += 1) {
+              const y = top + ((H - top) * i) / steps;
+              const x = RAIL_X + (i === 0 || i === steps ? 0 : i % 2 === 0 ? -4 : 4);
+              pts.push([x, y]);
+            }
+            const d = smoothPath(pts);
+            if (riverGhostPath) riverGhostPath.setAttribute('d', d);
+            riverInkPath.setAttribute('d', d);
+            if (riverEchoPath) riverEchoPath.setAttribute('d', smoothPath(pts.map(([x, y]) => [x + 3, y])));
+            totalLen = riverInkPath.getTotalLength();
+
+            // Trạm dừng: giữa khe hai món liền nhau, chữ nằm bên phải chấm.
+            riverStops.forEach((stopEl, k) => {
+              const a = rows[k];
+              const b = rows[k + 1];
+              if (!a || !b) return;
+              const gapY = (a.offsetTop + a.offsetHeight + b.offsetTop) / 2;
+              const len = lengthAtY(gapY);
+              const pt = riverInkPath.getPointAtLength(len);
+              stopEl.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${gapY.toFixed(1)})`);
+              stopEl.setAttribute('data-at', (len / Math.max(1, totalLen)).toFixed(3));
+              const text = stopEl.querySelector('text');
+              if (text) {
+                text.setAttribute('x', '13');
+                text.setAttribute('text-anchor', 'start');
+              }
+            });
+
+            // Cầu nối xuống mâm xoay: bắt đầu đúng chỗ sông kết thúc, cong về giữa màn.
+            if (bridgeInner && bridgePaths.length) {
+              const innerRect = bridgeInner.getBoundingClientRect();
+              const rowsRect = rowsContainer.getBoundingClientRect();
+              if (innerRect.width > 0) {
+                const sx = Math.max(0, ((rowsRect.left + RAIL_X - innerRect.left) / innerRect.width) * 1000);
+                const bd = `M ${sx.toFixed(1)} 0 C ${sx.toFixed(1)} 88, 500 72, 500 148`;
+                bridgePaths.forEach((el) => el.setAttribute('d', bd));
+              }
+            }
+          };
+
+          build();
+          createRiverTweens(
+            () => totalLen,
+            (pt) => {
+              riverBoats.forEach((boatEl) => {
+                boatEl.style.left = `${pt.x.toFixed(1)}px`;
+                boatEl.style.top = `${pt.y.toFixed(1)}px`;
+              });
+            }
+          );
+
+          let roRaf = 0;
+          const ro = new ResizeObserver(() => {
+            if (roRaf) return;
+            roRaf = window.requestAnimationFrame(() => {
+              roRaf = 0;
+              build();
+            });
+          });
+          ro.observe(rowsContainer);
+
+          return () => {
+            ro.disconnect();
+            if (roRaf) window.cancelAnimationFrame(roRaf);
+            if (saved.viewBox) riverSvg.setAttribute('viewBox', saved.viewBox);
+            riverPaths.forEach((el, i) => el.setAttribute('d', saved.paths[i]));
+            bridgePaths.forEach((el, i) => el.setAttribute('d', saved.bridge[i]));
+            riverStops.forEach((el, i) => {
+              const s = saved.stops[i];
+              el.setAttribute('transform', s.transform);
+              el.setAttribute('data-at', s.at);
+              const text = el.querySelector('text');
+              if (text && s.x != null) text.setAttribute('x', s.x);
+              if (text) {
+                if (s.anchor) text.setAttribute('text-anchor', s.anchor);
+                else text.removeAttribute('text-anchor');
+              }
+            });
+            riverBoats.forEach((boatEl) => {
+              boatEl.style.left = '';
+              boatEl.style.top = '';
+            });
+          };
+        });
       }
 
       gsap.utils.toArray('.culinary-par-row', sectionEl).forEach((rowEl, rIdx) => {
@@ -208,6 +376,15 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         const isEven = rIdx % 2 === 0;
         const plateYStart = isEven ? 70 : 90;
         const plateYEnd = isEven ? -70 : -84;
+        // Mobile xếp đĩa trên chữ nên đĩa trôi nửa biên độ, khỏi đè lên tiêu đề món bên dưới.
+        // Hàm (không phải số) để mỗi lần refresh tính lại theo bề ngang hiện tại.
+        const drift = () => (window.matchMedia('(max-width: 959px)').matches ? 0.5 : 1);
+        const touchHintEl = rowEl.querySelector('.culinary-plate-touch-hint');
+        const syncTouchHint = () => {
+          if (touchHintEl) {
+            touchHintEl.style.setProperty('--plate-y', `${gsap.getProperty(plateScrollEl, 'y')}px`);
+          }
+        };
         const rotStart = isEven ? -18 : 20;
         const rotEnd = isEven ? 22 : -20;
 
@@ -290,9 +467,9 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         if (plateScrollEl) {
           gsap.fromTo(
             plateScrollEl,
-            { y: plateYStart, rotate: rotStart },
+            { y: () => plateYStart * drift(), rotate: rotStart },
             {
-              y: plateYEnd,
+              y: () => plateYEnd * drift(),
               rotate: rotEnd,
               ease: 'none',
               scrollTrigger: {
@@ -300,7 +477,10 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                 start: 'top 95%',
                 end: 'bottom 5%',
                 scrub: true,
+                invalidateOnRefresh: true,
+                onRefresh: syncTouchHint,
                 onUpdate: (self) => {
+                  syncTouchHint();
                   const st = dishState[dishId];
                   if (!st) return;
                   st.scrollP = self.progress;
@@ -316,9 +496,9 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         if (orbitEl) {
           gsap.fromTo(
             orbitEl,
-            { y: plateYStart * 0.65, rotate: isEven ? 14 : -14 },
+            { y: () => plateYStart * 0.65 * drift(), rotate: isEven ? 14 : -14 },
             {
-              y: plateYEnd * 0.65,
+              y: () => plateYEnd * 0.65 * drift(),
               rotate: isEven ? -16 : 16,
               ease: 'none',
               scrollTrigger: {
@@ -326,6 +506,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                 start: 'top 95%',
                 end: 'bottom 5%',
                 scrub: true,
+                invalidateOnRefresh: true,
               },
             }
           );
@@ -422,24 +603,30 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
     }, sectionRef);
 
     const canHover = window.matchMedia('(min-width: 960px) and (hover: hover)').matches;
+    // Màn cảm ứng: chạm rồi kéo ngang trên đĩa để tua món chín dần, nghiêng và xoay đĩa
+    // (thay cho rê chuột). CSS đặt touch-action: pan-y nên vuốt dọc vẫn cuộn trang;
+    // trình duyệt nhận đó là cuộn thì gửi pointercancel và đĩa trở về theo cuộn.
+    const canTouch = !canHover && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    const interactive = canHover || canTouch;
     let isVisible = false;
     let rafId = 0;
 
     const cleanups = [];
 
     const ensureTick = () => {
-      if (canHover && isVisible && !rafId) {
+      if (interactive && isVisible && !rafId) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    if (canHover) {
+    if (interactive) {
       dishes.forEach((d) => {
         const tiltEl = dishTiltRefs.current[d.id];
         const plateWrap = tiltEl?.closest('.culinary-par-plate-wrap');
         if (!tiltEl || !plateWrap) return;
 
         let cachedRect = null;
+        let touchId = null;
 
         const updateFromPointer = (e) => {
           const rect = cachedRect || tiltEl.getBoundingClientRect();
@@ -477,20 +664,49 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
           ensureTick();
         };
 
-        tiltEl.addEventListener('pointerenter', onEnter, { passive: true });
-        tiltEl.addEventListener('pointermove', onMove, { passive: true });
-        tiltEl.addEventListener('pointerleave', onLeave, { passive: true });
+        if (canHover) {
+          tiltEl.addEventListener('pointerenter', onEnter, { passive: true });
+          tiltEl.addEventListener('pointermove', onMove, { passive: true });
+          tiltEl.addEventListener('pointerleave', onLeave, { passive: true });
+
+          cleanups.push(() => {
+            tiltEl.removeEventListener('pointerenter', onEnter);
+            tiltEl.removeEventListener('pointermove', onMove);
+            tiltEl.removeEventListener('pointerleave', onLeave);
+          });
+          return;
+        }
+
+        const onTouchDown = (e) => {
+          if (e.pointerType === 'mouse' || touchId !== null) return;
+          touchId = e.pointerId;
+          onEnter(e);
+        };
+        const onTouchMove = (e) => {
+          if (e.pointerId === touchId) updateFromPointer(e);
+        };
+        const onTouchEnd = (e) => {
+          if (e.pointerId !== touchId) return;
+          touchId = null;
+          onLeave();
+        };
+
+        tiltEl.addEventListener('pointerdown', onTouchDown, { passive: true });
+        tiltEl.addEventListener('pointermove', onTouchMove, { passive: true });
+        tiltEl.addEventListener('pointerup', onTouchEnd, { passive: true });
+        tiltEl.addEventListener('pointercancel', onTouchEnd, { passive: true });
 
         cleanups.push(() => {
-          tiltEl.removeEventListener('pointerenter', onEnter);
-          tiltEl.removeEventListener('pointermove', onMove);
-          tiltEl.removeEventListener('pointerleave', onLeave);
+          tiltEl.removeEventListener('pointerdown', onTouchDown);
+          tiltEl.removeEventListener('pointermove', onTouchMove);
+          tiltEl.removeEventListener('pointerup', onTouchEnd);
+          tiltEl.removeEventListener('pointercancel', onTouchEnd);
         });
       });
     }
 
     function tick() {
-      if (!isVisible || !canHover) {
+      if (!isVisible || !interactive) {
         rafId = 0;
         return;
       }
@@ -560,13 +776,14 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
       },
       { rootMargin: '80px 0px' }
     );
-    if (canHover) io.observe(sectionEl);
+    if (interactive) io.observe(sectionEl);
 
     return () => {
       isVisible = false;
       if (rafId) window.cancelAnimationFrame(rafId);
       io.disconnect();
       cleanups.forEach((fn) => fn());
+      riverMM?.revert();
       ctx.revert();
     };
   }, [dishes]);
@@ -747,6 +964,9 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
 
                     <span className="culinary-plate-hover-hint" aria-hidden="true">
                       {culinaryShowcase.hoverHint}
+                    </span>
+                    <span className="culinary-plate-touch-hint" aria-hidden="true">
+                      {t('culinary.touchHint')}
                     </span>
                   </div>
 

@@ -94,11 +94,42 @@ function sampleFootstepsByStride(segments, stridePx = 64, hipOffset = 13.5) {
   return steps;
 }
 
+// Mobile (<960px): lề chỉ rộng 20px nên dấu chân đi sát lề, chỉ băng ngang ở những khe trống:
+// xuống lề trái dọc cổng ảnh → băng qua khe trước dải số liệu → xuống lề phải → băng về trái
+// ở hành lang trước phần lịch sử (cùng tinh thần đường men lề của desktop).
+function buildJourneySegmentsMobile(W, H, relRect) {
+  const portal = relRect('.ch1-portal-stage');
+  const ledger = relRect('.ch1-ledger-band') || relRect('.essay-inner');
+  const statsRow = relRect('.general-stats-row');
+  const historyShell = relRect('.ch1-history-shell');
+  if (!ledger) return [];
+
+  const gl = 10;
+  const gr = W - 10;
+  const yStart = portal ? portal.top + 24 : 24;
+  const yGap = portal ? (portal.bottom + ledger.top) / 2 : Math.max(yStart + 80, ledger.top - 18);
+  const yStatsBottom = statsRow ? statsRow.bottom : ledger.bottom - 20;
+  const yCorridor = historyShell
+    ? Math.min(historyShell.top - 14, yStatsBottom + Math.max(18, (historyShell.top - yStatsBottom) * 0.5))
+    : Math.min(H - 20, yStatsBottom + 28);
+  const yRightEnd = Math.max(yGap + 90, yCorridor - 26);
+
+  const aLen = Math.max(60, yGap - yStart);
+  const cLen = yRightEnd - (yGap + 14);
+
+  return [
+    [[gl, yStart], [gl + 5, yStart + aLen * 0.35], [gl - 3, yStart + aLen * 0.7], [gl, yGap]],
+    [[gl, yGap], [gl + 46, yGap + 10], [gr - 46, yGap], [gr, yGap + 14]],
+    [[gr, yGap + 14], [gr - 4, yGap + 14 + cLen * 0.35], [gr + 3, yGap + 14 + cLen * 0.7], [gr, yRightEnd]],
+    [[gr, yRightEnd], [W * 0.72, yCorridor + 8], [W * 0.34, yCorridor - 8], [Math.max(28, W * 0.1), yCorridor + 2]],
+  ];
+}
+
 function buildJourneySegments(stageEl) {
   const stageRect = stageEl.getBoundingClientRect();
   const W = stageRect.width;
   const H = stageRect.height;
-  if (W < 960 || H < 300) return [];
+  if (H < 300) return [];
 
   const relRect = (selector) => {
     const el = stageEl.querySelector(selector);
@@ -111,6 +142,8 @@ function buildJourneySegments(stageEl) {
       right: r.right - stageRect.left,
     };
   };
+
+  if (W < 960) return buildJourneySegmentsMobile(W, H, relRect);
 
   const portal = relRect('.ch1-portal-stage');
   const ledger = relRect('.ch1-ledger-band') || relRect('.essay-inner');
@@ -167,7 +200,7 @@ export default function BarefootTrail({
 }) {
   const svgRef = useRef(null);
   const stepRefs = useRef([]);
-  const [layout, setLayout] = useState({ width: 1400, height: 1000, steps: [] });
+  const [layout, setLayout] = useState({ width: 1400, height: 1000, steps: [], size: 1 });
 
   useEffect(() => {
     const stageEl = stageSelector
@@ -182,15 +215,19 @@ export default function BarefootTrail({
         const rect = stageEl.getBoundingClientRect();
         const w = Math.round(rect.width);
         const h = Math.round(rect.height);
-        if (w < 960 || h < 200) {
+        if (h < 200) {
           setLayout((prev) =>
-            prev.steps.length === 0 ? prev : { width: w, height: h, steps: [] }
+            prev.steps.length === 0 ? prev : { width: w, height: h, steps: [], size: 1 }
           );
           return;
         }
+        // Mobile: bàn chân nhỏ lại cho vừa lề 20px, sải chân và độ lệch hông thu theo.
+        const isNarrow = w < 960;
         const segs = buildJourneySegments(stageEl);
-        const sampled = sampleFootstepsByStride(segs, 64, 13.5);
-        setLayout({ width: w, height: h, steps: sampled });
+        const sampled = isNarrow
+          ? sampleFootstepsByStride(segs, 44, 6.5)
+          : sampleFootstepsByStride(segs, 64, 13.5);
+        setLayout({ width: w, height: h, steps: sampled, size: isNarrow ? 0.62 : 1 });
       });
     };
 
@@ -209,6 +246,7 @@ export default function BarefootTrail({
 
   useEffect(() => {
     const { steps } = layout;
+    const size = layout.size || 1;
     if (!steps.length) return undefined;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -313,7 +351,7 @@ export default function BarefootTrail({
 
         el.setAttribute(
           'transform',
-          `translate(${step.x.toFixed(1)}, ${step.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${mirrorX.toFixed(3)}, ${scale.toFixed(3)})`
+          `translate(${step.x.toFixed(1)}, ${step.y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${(mirrorX * size).toFixed(3)}, ${(scale * size).toFixed(3)})`
         );
       }
     };
@@ -444,7 +482,7 @@ export default function BarefootTrail({
             ref={(el) => {
               stepRefs.current[idx] = el;
             }}
-            transform={`translate(${step.x.toFixed(1)}, ${step.y.toFixed(1)}) rotate(${step.downAngle.toFixed(1)}) scale(${step.isLeft ? 1 : -1}, 1)`}
+            transform={`translate(${step.x.toFixed(1)}, ${step.y.toFixed(1)}) rotate(${step.downAngle.toFixed(1)}) scale(${step.isLeft ? layout.size : -layout.size}, ${layout.size})`}
             style={{ opacity: 0 }}
           >
             <use href={`#${symbolId}`} />
