@@ -2,9 +2,10 @@
 
 .ls-social-rail {
   position: fixed;
-  /* tâm thanh thẳng hàng với nút về đầu trang và nút chat (cách mép phải 46px) */
+  /* tâm thanh thẳng hàng với nút về đầu trang (cách mép phải 46px);
+     đứng ngay trên nút đó: 24px + cao 44px + cách 12px */
   right: 18px;
-  bottom: 136px;
+  bottom: 80px;
   z-index: 42;
   width: 56px;
   box-sizing: border-box;
@@ -118,9 +119,9 @@
 
 @media (max-width: 540px) {
   .ls-social-rail {
-    /* nút về đầu trang ở mobile: right 16px, bottom 70px, cao 42px */
+    /* nút về đầu trang ở mobile: right 16px, bottom 18px, cao 42px → thanh đứng ở 18 + 42 + 10 */
     right: 12px;
-    bottom: 122px;
+    bottom: 70px;
     width: 50px;
     gap: 6px;
     padding: 6px 0;

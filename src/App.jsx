@@ -9,7 +9,6 @@ import ChapterTourism from './components/ChapterTourism';
 import ChapterCulinary from './components/ChapterCulinary';
 import ChapterCustoms from './components/ChapterCustoms';
 import ChapterDrawer from './components/ChapterDrawer';
-import ChatAssistant from './components/ChatAssistant';
 import SocialRail from './components/SocialRail';
 import EstuaryTidePreloaderRing from './components/EstuaryTidePreloaderRing';
 import { fetchLongSonStory, getInitialStoryData } from './services/storyApi';
@@ -787,7 +786,6 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
         </svg>
       </button>
       {!isMapOpen && <SocialRail links={story.socialLinks} />}
-      {!isMapOpen && <ChatAssistant story={story} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
-// Gom nội dung trang theo ngôn ngữ. Dùng chung cho trình duyệt (storyApi.js)
-// và server chat (api/chat.js), nên file này không được dùng import.meta.env hay API trình duyệt.
+// Gom nội dung trang theo ngôn ngữ: trộn bản tiếng Anh (chỉ phần chữ) lên bản Việt.
+// storyApi.js gọi getLocalizedStory() để dựng object story cho App.
 import * as VI from './longSonStory.js';
 import * as EN from './longSonStory.en.js';
 import { overlay } from '../shared/overlay.js';

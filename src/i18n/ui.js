@@ -106,24 +106,6 @@ export const UI_STRINGS = {
     'flp.holdBackLabel': 'Giữ để lùi lại',
     'flp.holdBackTitle': 'Giữ để lùi',
     'flp.exploreLabel': 'Khám phá lịch sử Long Sơn',
-
-    'chat.greeting':
-      'Chào bạn! Mình là Trợ lý du lịch xã đảo Long Sơn. Bạn có thể hỏi về Nhà Lớn, làng bè hàu, lịch trình 1 ngày, đường đi hoặc các món đặc sản trên đảo.',
-    'chat.reset': 'Mình đã làm mới cuộc trò chuyện. Bạn muốn tìm hiểu điểm nào ở xã đảo Long Sơn?',
-    'chat.statusOffline': 'Ngoại tuyến · Dữ liệu trang',
-    'chat.statusReady': 'AI sẵn sàng',
-    'chat.statusNoAi': 'Chưa kết nối AI · Dữ liệu trang',
-    'chat.openLabel': 'Mở trợ lý du lịch Long Sơn',
-    'chat.launcherTitle': 'Trợ lý Long Sơn ({status})',
-    'chat.panelLabel': 'Trợ lý du lịch Long Sơn',
-    'chat.title': 'Trợ lý Long Sơn',
-    'chat.newChat': 'Cuộc trò chuyện mới',
-    'chat.close': 'Đóng',
-    'chat.closeLabel': 'Đóng hộp thoại',
-    'chat.sources': 'Nguồn tham khảo:',
-    'chat.searching': 'Đang tìm thông tin...',
-    'chat.placeholder': 'Hỏi về Nhà Lớn, bè hàu, lịch trình...',
-    'chat.send': 'Gửi câu hỏi',
   },
 
   en: {
@@ -225,24 +207,6 @@ export const UI_STRINGS = {
     'flp.holdBackLabel': 'Hold to move back',
     'flp.holdBackTitle': 'Hold to go back',
     'flp.exploreLabel': 'Explore the history of Long Sơn',
-
-    'chat.greeting':
-      'Hello! I am the Long Sơn island travel assistant. You can ask me about Nhà Lớn, the oyster raft villages, a one-day itinerary, how to get here or the island’s local specialities.',
-    'chat.reset': 'I have started a fresh conversation. Which part of Long Sơn would you like to know about?',
-    'chat.statusOffline': 'Offline · Page data',
-    'chat.statusReady': 'AI ready',
-    'chat.statusNoAi': 'AI not connected · Page data',
-    'chat.openLabel': 'Open the Long Sơn travel assistant',
-    'chat.launcherTitle': 'Long Sơn assistant ({status})',
-    'chat.panelLabel': 'Long Sơn travel assistant',
-    'chat.title': 'Long Sơn Assistant',
-    'chat.newChat': 'New conversation',
-    'chat.close': 'Close',
-    'chat.closeLabel': 'Close dialog',
-    'chat.sources': 'Sources:',
-    'chat.searching': 'Looking that up…',
-    'chat.placeholder': 'Ask about Nhà Lớn, oyster rafts, itineraries…',
-    'chat.send': 'Send question',
   },
 };
 

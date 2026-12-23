@@ -1,7 +1,7 @@
 // Từ điển giao diện của bản đồ (JS thuần, không phụ thuộc React để bản build chỉ-bản-đồ vẫn chạy).
 // Chuỗi có "&amp;" được chèn vào template HTML; chuỗi gán bằng textContent thì viết "&" thường.
 // Danh mục điểm (Di tích, Ẩm thực, Thiên nhiên, Check-in) vẫn là khoá tiếng Việt trong dữ liệu
-// và CSS (data-cat); nhãn hiển thị lấy từ shared/waypointLocale.js để bản đồ và chat dịch giống nhau.
+// và CSS (data-cat); nhãn hiển thị lấy từ shared/waypointLocale.js.
 import { WAYPOINT_CATEGORY_LABELS } from '../../../shared/waypointLocale.js';
 
 const MAP_STRINGS = {

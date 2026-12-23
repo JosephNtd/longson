@@ -311,7 +311,6 @@ a:focus-visible,
 .editorial-nav__brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   font-family: var(--font-serif);
   font-style: normal;
   font-size: 23px;
@@ -325,40 +324,6 @@ a:focus-visible,
   transition: opacity 0.4s ease;
 }
 
-.brand-mark {
-  width: 44px;
-  height: 32.5px;
-  flex-shrink: 0;
-  display: block;
-}
-
-.brand-mark__roof {
-  fill: #C34B32;
-  transition: fill 0.35s ease;
-}
-
-.brand-mark__stalks {
-  fill: #174F40;
-  transition: fill 0.35s ease;
-}
-
-.brand-mark__wave {
-  fill: #43858A;
-  transition: fill 0.35s ease;
-}
-
-.editorial-nav.is-light .brand-mark__roof {
-  fill: #E26A4D;
-}
-
-.editorial-nav.is-light .brand-mark__stalks {
-  fill: #73B39C;
-}
-
-.editorial-nav.is-light .brand-mark__wave {
-  fill: #6CB2B8;
-}
-
 .editorial-nav__brand.is-visible {
   opacity: 1;
   pointer-events: auto;
@@ -368,7 +333,7 @@ a:focus-visible,
   opacity: 0.72;
 }
 
-/* logo Đoàn - Hội + logo Long Sơn kèm slogan */
+/* logo Đoàn - Hội + chữ Long Sơn kèm slogan (biểu tượng mái Nhà Lớn đã bỏ 23/12/2026) */
 .editorial-nav__identity {
   display: inline-flex;
   align-items: center;
@@ -448,13 +413,6 @@ a:focus-visible,
 
   .editorial-nav__org-logo {
     height: 30px;
-  }
-}
-
-/* màn rất hẹp (≤340px): bỏ biểu tượng mái đình để chừa chỗ cho nút Bản đồ và menu */
-@media (max-width: 340px) {
-  .editorial-nav__brand .brand-mark {
-    display: none;
   }
 }
 
@@ -2328,7 +2286,7 @@ a:focus-visible,
 
 .monograph-colophon {
   padding-top: 18px;
-  /* chừa chỗ cho nút chat nổi (right 24px, rộng 44px): mép phải chữ luôn cách mép màn hình ≥ 84px */
+  /* chừa chỗ cho nút về đầu trang (right 24px, rộng 44px): mép phải chữ luôn cách mép màn hình ≥ 84px */
   padding-right: max(0px, calc(84px - max(3.5vw, 50vw - 640px)));
   border-top: 1px solid var(--rule);
   display: flex;
@@ -2349,11 +2307,11 @@ a:focus-visible,
   color: var(--ink);
 }
 
-/* nút lên đầu trang */
+/* nút lên đầu trang (nằm sát đáy, chỗ nút chat cũ; chat đã bỏ 23/12/2026) */
 .floating-back-to-top {
   position: fixed;
   right: 24px;
-  bottom: 80px;
+  bottom: 24px;
   z-index: 45;
   width: 44px;
   height: 44px;
@@ -2553,12 +2511,6 @@ a:focus-visible,
 
   .editorial-nav__brand {
     font-size: 19px;
-    gap: 8px;
-  }
-
-  .brand-mark {
-    width: 34px;
-    height: 25px;
   }
 
   .editorial-nav__links {
@@ -2783,7 +2735,7 @@ a:focus-visible,
   }
 
   .monograph-colophon {
-    /* footer đệm 20px; nút chat right 24px + rộng 44px → chừa thêm 60px */
+    /* footer đệm 20px; nút về đầu trang right 24px + rộng 44px → chừa thêm 60px */
     padding-right: 60px;
   }
 
@@ -4294,13 +4246,13 @@ a:focus-visible,
 @media (max-width: 540px) {
   .floating-back-to-top {
     right: 16px;
-    bottom: 70px;
+    bottom: 18px;
     width: 42px;
     height: 42px;
   }
 
   .monograph-colophon {
-    /* nút chat ở mobile: right 16px + rộng 42px */
+    /* nút về đầu trang ở mobile: right 16px + rộng 42px */
     padding-right: 50px;
   }
 }
