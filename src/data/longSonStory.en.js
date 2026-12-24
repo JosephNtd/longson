@@ -15,10 +15,10 @@
 // - Không thêm hay bớt sự kiện so với bản tiếng Việt.
 
 export const NAV_CHAPTERS = [
-  { "label": "Overview", "fullTitle": "General information" },
-  { "label": "Tourism", "fullTitle": "Tourism development" },
-  { "label": "Cuisine", "fullTitle": "Local cuisine" },
-  { "label": "Customs", "fullTitle": "Customs and traditions" }
+  { "label": "Overview" },
+  { "label": "Tourism" },
+  { "label": "Cuisine" },
+  { "label": "Customs" }
 ];
 
 export const SITE_BRAND = {
@@ -505,8 +505,8 @@ export const CUSTOMS_RITUAL = {
     "imageAlt": "The gate of Nhà Lớn Long Sơn: a tiled roof, two red pillars bearing parallel sentences and a door open onto the grounds",
     "kicker": "At the threshold of Nhà Lớn",
     "script": "Head beneath the sky, feet upon the earth.",
-    "note": "Followers of the Ông Trần faith go bareheaded, hair in a bun, feet bare. Like them, we leave our sandals behind before stepping inside.",
-    "sandalsNote": "sandals left behind"
+    "note": "Followers of the Ông Trần faith go bareheaded, hair in a bun, feet bare. Like them, we leave our wooden clogs behind before stepping inside.",
+    "clogsNote": "clogs left behind"
   },
   "hall": {
     "kicker": "Inside Nhà Lớn",
@@ -539,17 +539,11 @@ export const CUSTOMS_RITUAL = {
     "stat": "More than 100 years · a thousand farewells"
   },
   "farewell": {
-    "note": "sandals on, heading home"
+    "note": "clogs on, heading home"
   }
 };
 
 export const SITE_FOOTER = {
-  "kicker": "Long Sơn island commune · Chà Và estuary",
-  "headlineLines": [
-    "Come to the island one day,",
-    "and hear the river wind over the Chà Và Bridge."
-  ],
-  "prose": "About two hours by road from Ho Chi Minh City along National Route 51, Long Sơn is close enough for a day trip: oysters on a floating raft, a visit to Nhà Lớn and waiting for the sun to set over the water.",
   "mapCtaLabel": "View the destination map",
   "backToTopLabel": "Back to top",
   "colophonLeft": "Long Sơn · Ho Chi Minh City",

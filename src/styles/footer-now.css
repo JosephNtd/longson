@@ -20,10 +20,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(300px, 0.92fr);
   gap: clamp(28px, 5vw, 88px);
   align-items: end;
-  padding-top: clamp(22px, 3.4vh, 30px);
   /* chừa chỗ thanh mạng xã hội (right 18px, rộng 42px) như dòng bản quyền */
   padding-right: max(0px, calc(84px - max(3.5vw, 50vw - 640px)));
-  border-top: 1px solid var(--rule);
 }
 
 /* ---------- ghi chú ---------- */
@@ -565,8 +563,7 @@
   .now__bar-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    /* thanh mạng xã hội ở mép phải: right 18px + rộng 42px */
-    padding-right: 48px;
+    padding-right: 0;
   }
 
   .now-window {
@@ -575,11 +572,6 @@
 }
 
 @media (max-width: 540px) {
-  .now__bar-inner {
-    /* thanh mạng xã hội ở mobile: right 12px + rộng 42px */
-    padding-right: 40px;
-  }
-
   .now-note__sub {
     font-size: 13px;
   }

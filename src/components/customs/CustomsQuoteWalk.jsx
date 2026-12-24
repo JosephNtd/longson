@@ -1,14 +1,14 @@
 import { Fragment, memo, useEffect, useMemo, useRef } from 'react';
 import { BAREFOOT_SOLE_D, BAREFOOT_TOES } from '../../shared/barefootGeometry.js';
 import { bindScrubbedProgress, clamp01, createWriter, ease, lerp, seg } from './scrollScene.js';
-import { SandalArt, SANDAL_SOLE_D } from './Sandal.jsx';
+import { ClogArt, CLOG_PRINT_D } from './Clog.jsx';
 
 // Câu trích cuối chương · "đọc theo bước chân".
 // Một người đi chân trần bước dưới từng dòng chữ: bước tới đâu, chữ đậm mực tới đó.
-// Hết câu thì tới chỗ đôi dép (đôi dép đã bỏ lại ở ngưỡng cửa, cảnh A). Đôi dép quay mũi ra
-// đường về, tự bước đi và để lại dấu dép, rồi con dấu bưu điện đóng xuống ở cuối đường.
+// Hết câu thì tới chỗ đôi guốc (đôi guốc đã bỏ lại ở ngưỡng cửa, cảnh A). Đôi guốc quay mũi ra
+// đường về, tự bước đi và để lại dấu guốc, rồi con dấu bưu điện đóng xuống ở cuối đường.
 //
-// Đôi dép và con dấu nằm trong một ô trống (inline-block) đặt ngay sau chữ cuối. Trình duyệt tự
+// Đôi guốc và con dấu nằm trong một ô trống (inline-block) đặt ngay sau chữ cuối. Trình duyệt tự
 // quyết ô ấy nằm cùng dòng cuối hay xuống dòng mới, nên đường đi luôn là các đoạn ngang chạy theo
 // dòng chữ, không có chỗ phải vòng ngược.
 // Markup mặc định là trạng thái đã đọc xong (dùng cho reduced motion); khi có chuyển động,
@@ -19,11 +19,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // Mốc tiến độ, p ∈ [0, 1] trên cả đoạn cuộn của câu trích.
 const Q = {
   mark: [0, 0.05],
-  walk: [0.02, 0.72], // bàn chân trần đi hết các dòng, tới chỗ đôi dép
+  walk: [0.02, 0.72], // bàn chân trần đi hết các dòng, tới chỗ đôi guốc
   source: [0.66, 0.74],
-  turn: [0.73, 0.77], // xỏ dép: đôi dép quay mũi ra đường về
+  turn: [0.73, 0.77], // xỏ guốc: đôi guốc quay mũi ra đường về
   note: [0.745, 0.8],
-  stroll: [0.77, 0.875], // đôi dép tự bước đi
+  stroll: [0.77, 0.875], // đôi guốc tự bước đi
   vanish: [0.86, 0.89],
   sealNear: [0.87, 0.905], // bóng con dấu hạ xuống
   sealHit: [0.905, 0.915], // mực in lên giấy
@@ -31,15 +31,15 @@ const Q = {
 };
 
 const FOOT_LEN = 32; // chiều dài BAREFOOT_SOLE_D tính cả ngón, đơn vị gốc
-// Đôi dép trong hệ toạ độ của Sandal.jsx (mỗi chiếc 60×140, mũi hướng lên):
+// Đôi guốc trong hệ toạ độ của Clog.jsx (mỗi chiếc 60×140, mũi hướng lên):
 // chiếc trái ở (0, 0), chiếc phải lệch sang (66, 8). Tâm cả đôi là (63, 74).
 const PAIR = { cx: 63, cy: 74, len: 148, rx: 66, ry: 8 };
 
 const PRINT_PEAK = 0.78;
 const PRINT_TRACE = 0.2;
 const PRINT_STATIC = 0.24;
-const SANDAL_PRINT_PEAK = 0.85;
-const SANDAL_PRINT_TRACE = 0.5;
+const CLOG_PRINT_PEAK = 0.85;
+const CLOG_PRINT_TRACE = 0.5;
 
 const INK = [25, 27, 25];
 const FRESH = [124, 62, 33]; // mực còn ướt, ngả nâu đỏ
@@ -55,12 +55,12 @@ const median = (arr) => {
   return s[Math.floor(s.length / 2)];
 };
 
-// Vị trí của chiếc dép sau bước j: bước j đưa chiếc (j % 2) lên (j + 1) · adv, như người đi bộ,
-// chân này vượt chân kia. Riêng bước đầu dài hơn một chút để dấu dép thứ hai không chồng lên dấu
-// chỗ đôi dép nằm chờ.
+// Vị trí của chiếc guốc sau bước j: bước j đưa chiếc (j % 2) lên (j + 1) · adv, như người đi bộ,
+// chân này vượt chân kia. Riêng bước đầu dài hơn một chút để dấu guốc thứ hai không chồng lên dấu
+// chỗ đôi guốc nằm chờ.
 const stepTarget = (j, adv) => (j + 1) * adv + (j === 0 ? 0.3 * adv : 0);
 
-// Vị trí hai chiếc dép theo bộ đếm bước liên tục u ∈ [0, n].
+// Vị trí hai chiếc guốc theo bộ đếm bước liên tục u ∈ [0, n].
 function footAdvance(u, n, adv) {
   const a = [0, 0];
   const lift = [0, 0];
@@ -80,7 +80,7 @@ function footAdvance(u, n, adv) {
   return { a, lift };
 }
 
-const sandalTransform = (ox, oy, a, lift) =>
+const clogTransform = (ox, oy, a, lift) =>
   `translate(${ox} ${(oy - a).toFixed(2)}) translate(30 70) scale(${(1 + 0.07 * lift).toFixed(3)}) translate(-30 -70)`;
 
 const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewell, seal, label }) {
@@ -100,10 +100,10 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
       words: Array.from(root.querySelectorAll('.cr-quote__word')),
       slot: q('.cr-quote__slot'),
       prints: q('.cr-quote__prints'),
-      sandalPrints: q('.cr-quote__sandal-prints'),
+      clogPrints: q('.cr-quote__clog-prints'),
       pair: q('.cr-quote__pair'),
-      sandalL: q('.cr-quote__sandal--left'),
-      sandalR: q('.cr-quote__sandal--right'),
+      clogL: q('.cr-quote__clog--left'),
+      clogR: q('.cr-quote__clog--right'),
       note: q('.cr-quote__note'),
       seal: q('.cr-quote__seal'),
       sealShadow: q('.cr-quote__seal-shadow'),
@@ -159,28 +159,28 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
         );
       }
 
-      // xỏ dép: cả đôi quay mũi ra đường về rồi tự bước đi
+      // xỏ guốc: cả đôi quay mũi ra đường về rồi tự bước đi
       const turnRaw = seg(p, ...Q.turn);
       w.attr(els.pair, 'transform', pairTransform(ease.inOut(turnRaw), 1 - 0.05 * Math.sin(Math.PI * turnRaw)));
       const u = seg(p, ...Q.stroll) * geo.nSteps;
       const feet = footAdvance(u, geo.nSteps, geo.advLocal);
-      w.attr(els.sandalL, 'transform', sandalTransform(0, 0, feet.a[0], feet.lift[0]));
-      w.attr(els.sandalR, 'transform', sandalTransform(PAIR.rx, PAIR.ry, feet.a[1], feet.lift[1]));
+      w.attr(els.clogL, 'transform', clogTransform(0, 0, feet.a[0], feet.lift[0]));
+      w.attr(els.clogR, 'transform', clogTransform(PAIR.rx, PAIR.ry, feet.a[1], feet.lift[1]));
       const vanish = seg(p, ...Q.vanish);
       w.style(els.pair, 'opacity', (1 - vanish).toFixed(3));
 
-      for (const sp of geo.sandalPrints) {
+      for (const sp of geo.clogPrints) {
         let op;
         if (sp.j < 0) {
-          op = SANDAL_PRINT_TRACE * vanish;
+          op = CLOG_PRINT_TRACE * vanish;
         } else {
           const t = u - sp.j;
           op =
             t <= 0
               ? 0
               : t < 0.35
-                ? SANDAL_PRINT_PEAK * (t / 0.35)
-                : lerp(SANDAL_PRINT_PEAK, SANDAL_PRINT_TRACE, clamp01((t - 0.8) / 2.5));
+                ? CLOG_PRINT_PEAK * (t / 0.35)
+                : lerp(CLOG_PRINT_PEAK, CLOG_PRINT_TRACE, clamp01((t - 0.8) / 2.5));
         }
         w.style(sp.el, 'opacity', op.toFixed(3));
       }
@@ -205,12 +205,12 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
       w.style(els.source, 'opacity', lerp(0.3, 1, seg(p, ...Q.source)).toFixed(3));
     };
 
-    // Giảm chuyển động: vệt chân mờ sẵn dưới các dòng, đôi dép nằm chờ, con dấu đã đóng.
+    // Giảm chuyển động: vệt chân mờ sẵn dưới các dòng, đôi guốc nằm chờ, con dấu đã đóng.
     const renderStatic = () => {
       if (!geo) return;
       els.pair.setAttribute('transform', pairTransform(0, 1));
-      els.sandalL.setAttribute('transform', sandalTransform(0, 0, 0, 0));
-      els.sandalR.setAttribute('transform', sandalTransform(PAIR.rx, PAIR.ry, 0, 0));
+      els.clogL.setAttribute('transform', clogTransform(0, 0, 0, 0));
+      els.clogR.setAttribute('transform', clogTransform(PAIR.rx, PAIR.ry, 0, 0));
     };
 
     const measure = () => {
@@ -260,14 +260,14 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
       const lat = L * 0.17;
       const lineGap = step * 1.2; // quãng "xuống dòng": người đi khựng lại một nhịp
 
-      // ô của đôi dép và con dấu: cùng dòng cuối, hoặc một dòng riêng ngay dưới
+      // ô của đôi guốc và con dấu: cùng dòng cuối, hoặc một dòng riêng ngay dưới
       const slot = rel(els.slot.getBoundingClientRect());
       const last = lines[lines.length - 1];
       const slotOnLast = slot.top < last.bottom;
       const slotY = slotOnLast ? last.y : last.y + pitch;
 
       const k = Math.min(34, Math.max(20, fs * 0.72)) / 60;
-      const sandalLen = 140 * k;
+      const clogLen = 140 * k;
       const pairLen = PAIR.len * k;
       const sealD = els.seal.offsetWidth || 120;
       const slotW = Math.max(0, slot.right - slot.left);
@@ -275,9 +275,8 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
       const pairLeft = slot.left + leadIn;
       const pcx = pairLeft + pairLen / 2;
       const pcy = slotY;
-      // mobile: lùi con dấu khỏi mép phải một chút, kẻo dính vào thanh mạng xã hội
-      const sealLeft = slot.right - sealD - (desktop ? 0 : 8);
-      const adv = sandalLen * 0.8; // mỗi lần nhấc, chiếc dép vượt lên 1.6 lần chiều dài: dấu dép không dính nhau
+      const sealLeft = slot.right - sealD;
+      const adv = clogLen * 0.8; // mỗi lần nhấc, chiếc guốc vượt lên 1.6 lần chiều dài: dấu guốc không dính nhau
       const nSteps = Math.max(1, Math.floor((sealLeft + sealD * 0.08 - pcx - 74 * k - 0.3 * adv) / adv));
 
       // dấu chân trần dọc từng dòng; quãng đường quy về một trục khoảng cách chung
@@ -319,8 +318,8 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
         return { el, d: pr.d, base, rest, sx, sy: fsc };
       });
 
-      // dấu dép: chỗ chiếc dép vừa nhấc lên, và hai chỗ dừng cuối đường
-      els.sandalPrints.replaceChildren();
+      // dấu guốc: chỗ chiếc guốc vừa nhấc lên, và hai chỗ dừng cuối đường
+      els.clogPrints.replaceChildren();
       const spList = [];
       const before = [0, 0];
       for (let j = 0; j < nSteps; j++) {
@@ -329,10 +328,10 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
         before[f] = stepTarget(j, adv);
       }
       spList.push({ j: -1, f: 0, a: before[0] }, { j: -1, f: 1, a: before[1] });
-      const sandalPrintEls = spList.map((sp) => {
+      const clogPrintEls = spList.map((sp) => {
         const el = document.createElementNS(SVG_NS, 'use');
-        el.setAttribute('href', '#crQuoteSandalPrint');
-        // khi đôi dép đã quay ngang: chiếc trái ở trên, chiếc phải ở dưới đường đi
+        el.setAttribute('href', '#crQuoteClogPrint');
+        // khi đôi guốc đã quay ngang: chiếc trái ở trên, chiếc phải ở dưới đường đi
         const x = pcx + (sp.f === 0 ? 4 * k : -4 * k) + sp.a;
         const y = pcy + (sp.f === 0 ? -33 * k : 33 * k);
         el.setAttribute(
@@ -340,7 +339,7 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
           `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(90) scale(${(sp.f === 0 ? -k : k).toFixed(4)} ${k.toFixed(4)})`
         );
         el.style.opacity = '0';
-        els.sandalPrints.appendChild(el);
+        els.clogPrints.appendChild(el);
         return { el, j: sp.j };
       });
 
@@ -350,10 +349,12 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
       if (els.note) {
         const noteH = els.note.offsetHeight;
         const pairRight = pairLeft + pairLen;
-        // desktop: viết tay ngay trên quãng đường về, như chữ nối tiếp câu;
+        const clogEdge = 63 * k; // mép ngoài đôi guốc, tính từ đường đi
+        // desktop: viết tay ngay trên quãng đường về, như chữ nối tiếp câu, canh giữa khoảng trống
+        // từ vệt chân của dòng trên (nửa vệt rộng ~0.4L) tới đôi guốc;
         // mobile (dòng hẹp): đặt dưới đường đi để không đè lên dòng chữ phía trên
         const nx = desktop ? pairRight + step * 0.3 : pairLeft + pairLen * 0.15;
-        const ny = desktop ? pcy - pitch * 0.5 - noteH * 0.5 : pcy + 63 * k + 6;
+        const ny = desktop ? pcy - (pitch - 0.4 * L + clogEdge + noteH) / 2 : pcy + clogEdge + 6;
         els.note.style.left = `${nx.toFixed(1)}px`;
         els.note.style.top = `${ny.toFixed(1)}px`;
       }
@@ -368,7 +369,7 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
         advLocal: adv / k,
         words: wordRanges,
         prints: printEls,
-        sandalPrints: sandalPrintEls,
+        clogPrints: clogPrintEls,
       };
       root.classList.add('is-ready');
 
@@ -419,16 +420,16 @@ const CustomsQuoteWalk = memo(function CustomsQuoteWalk({ quote, source, farewel
                   />
                 ))}
               </g>
-              <path id="crQuoteSandalPrint" d={SANDAL_SOLE_D} transform="translate(-30 -70)" />
+              <path id="crQuoteClogPrint" d={CLOG_PRINT_D} transform="translate(-30 -70)" />
             </defs>
             <g className="cr-quote__prints" />
-            <g className="cr-quote__sandal-prints" />
+            <g className="cr-quote__clog-prints" />
             <g className="cr-quote__pair">
-              <g className="cr-quote__sandal cr-quote__sandal--left">
-                <SandalArt side="left" />
+              <g className="cr-quote__clog cr-quote__clog--left">
+                <ClogArt side="left" />
               </g>
-              <g className="cr-quote__sandal cr-quote__sandal--right" transform={`translate(${PAIR.rx} ${PAIR.ry})`}>
-                <SandalArt side="right" />
+              <g className="cr-quote__clog cr-quote__clog--right" transform={`translate(${PAIR.rx} ${PAIR.ry})`}>
+                <ClogArt side="right" />
               </g>
             </g>
           </svg>

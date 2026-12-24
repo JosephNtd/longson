@@ -5,9 +5,10 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border: 1px solid rgba(25, 27, 25, 0.1);
   border-radius: 999px;
-  background: rgba(245, 241, 232, 0.55);
+  /* rãnh trượt sẫm hơn nền giấy một chút để nút đang chọn (trắng) nổi lên */
+  background: rgba(214, 205, 187, 0.62);
   flex-shrink: 0;
 }
 
@@ -27,21 +28,26 @@
   letter-spacing: 0.08em;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.68;
+  opacity: 0.72;
   transition:
     opacity 0.22s ease,
     background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ls-lang-btn:hover {
   opacity: 1;
 }
 
+/* Nút đang chọn: nền trắng (chủ repo chọn 24/12/2026, trước đó là nền đen). */
 .ls-lang-btn.is-active {
   opacity: 1;
-  background: #1E2420;
-  color: #F5F1E8;
+  background: #FFFFFF;
+  color: #1E2420;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 0.5px rgba(25, 27, 25, 0.08),
+    0 1px 4px rgba(25, 27, 25, 0.2);
   cursor: default;
 }
 
@@ -63,10 +69,6 @@
 
 .ls-lang-btn:not(.is-active) .ls-lang-flag {
   filter: saturate(0.72);
-}
-
-.ls-lang-btn.is-active .ls-lang-flag {
-  box-shadow: 0 0 0 1px rgba(245, 241, 232, 0.35);
 }
 
 /* Trên navbar desktop: thu khoảng cách với nút "Bản đồ" lại một chút. */

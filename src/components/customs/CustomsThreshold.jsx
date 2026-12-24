@@ -6,9 +6,9 @@ import {
   BAREFOOT_TOES,
 } from '../../shared/barefootGeometry.js';
 import { bindScrubbedProgress, createWriter, ease, lerp, seg } from './scrollScene.js';
-import Sandal from './Sandal.jsx';
+import Clog from './Clog.jsx';
 
-// Cảnh A · "Ngưỡng cửa": khung ảnh cổng Nhà Lớn mở ra, đôi dép rơi xuống mép dưới khung
+// Cảnh A · "Ngưỡng cửa": khung ảnh cổng Nhà Lớn mở ra, đôi guốc rơi xuống mép dưới khung
 // (ngưỡng cửa), chữ viết tay hiện ra, dấu chân trần bước lên bậc thềm vào cửa,
 // rồi máy quay tiến vào ô cửa và chìm vào bóng tối của cảnh B.
 // Markup mặc định là trạng thái "đã bày xong" (dùng cho reduced motion); khi có chuyển động,
@@ -21,12 +21,23 @@ const VIEW_TOP = 236; // phải thấy được tới đây (rồng chầu trên
 const VIEW_BOTTOM = 862; // mép dưới khung lúc đầu: vỉa hè trước bậc thềm
 
 // Ô cửa sổ ảnh lúc đầu, tính theo tỉ lệ khung sân khấu (top/right/bottom/left).
-// Mép trên chừa chỗ cho navbar (cao ~74px desktop, ~64px mobile) để nhãn washi không bị che.
+// Mép trên chừa chỗ cho navbar (cao 74px desktop, 56px mobile) để nhãn washi không bị che.
 const WIN = {
   desktop: { t: 0.135, r: 0.16, b: 0.25, l: 0.16 },
   mobile: { t: 0.13, r: 0.05, b: 0.36, l: 0.05 },
 };
 const WIN_FULL = { t: 0, r: 0, b: 0, l: 0 };
+
+// Mobile màn thấp thì tỉ lệ ở trên không đủ chỗ: khung luôn cách đỉnh màn ít nhất chừng này px
+// (navbar 56 cộng phần nhãn washi nhô lên khỏi khung).
+const MOBILE_TOP = 78;
+
+// Điện thoại xoay ngang: không đủ cao để xếp ảnh trên chữ dưới (ảnh chỉ còn thấy bậc thềm),
+// nên ảnh đứng bên trái, chữ bên phải (class is-side trong customs-ritual.css).
+const SIDE_MIN_W = 540; // hẹp hơn thì vẫn xếp chồng (điện thoại dọc đang chia đôi màn hình)
+const SIDE_RATIO = 1.5; // bề ngang gấp rưỡi chiều cao trở lên
+const SIDE_PHOTO = 0.47; // ảnh rộng nhiều nhất bằng này phần sân khấu
+const SIDE_TEXT = 346; // px chừa cho chữ: khe 24 + cột chữ ít nhất 240 + lề 82 cho hai nút tròn
 
 // Dấu chân vẽ bằng mực lên ảnh: từ vỉa hè, lên ba bậc thềm, qua ngưỡng cửa.
 // s là cỡ (nhỏ dần theo phối cảnh), a là góc lệch.
@@ -45,11 +56,11 @@ const FORESHORTEN = 0.7;
 // Mốc tiến độ của từng nhịp (p ∈ [0, 1] trên cả đoạn cuộn của cảnh).
 const T = {
   open: [0, 0.16],
-  sandalL: [0.13, 0.22],
-  sandalR: [0.18, 0.27],
+  clogL: [0.13, 0.22],
+  clogR: [0.18, 0.27],
   thudIn: [0.205, 0.23],
   thudOut: [0.245, 0.285],
-  sandalsNote: [0.26, 0.31],
+  clogsNote: [0.26, 0.31],
   wordsAt: 0.28,
   wordStep: 0.022,
   wordDur: 0.035,
@@ -80,7 +91,9 @@ function lerpWin(a, b, t) {
 
 // Đặt ảnh sao cho: mép dưới ô cửa sổ trùng VIEW_BOTTOM, ô cửa chính nằm giữa theo chiều ngang,
 // ảnh phủ kín ô cửa sổ. Trả về cả mức zoom cần để ảnh phủ kín sân khấu khi khung mở hết.
-function computeGateLayout(W, H, win) {
+// (panX, panY): quãng ô cửa trôi về giữa sân khấu trong lúc khung mở ra. Khung vốn cân giữa thì
+// bằng 0, chỉ khác 0 khi ảnh đứng một bên.
+function computeGateLayout(W, H, win, side) {
   const winL = W * win.l;
   const winR = W * (1 - win.r);
   const winT = H * win.t;
@@ -96,30 +109,26 @@ function computeGateLayout(W, H, win) {
   const top = winB - VIEW_BOTTOM * k;
   const ox = left + DOOR.x * k;
   const oy = top + DOOR.y * k;
+  const panX = side ? W / 2 - ox : 0;
+  const panY = side ? H / 2 - oy : 0;
 
-  const needed = Math.max(
-    ox / Math.max(1, ox - left),
-    (W - ox) / Math.max(1, left + sw - ox),
-    oy / Math.max(1, oy - top),
-    (H - oy) / Math.max(1, top + sh - oy)
-  );
-
-  return { k, sw, sh, left, top, ox, oy, W, H, zoom: Math.max(2.3, needed) * 1.04 };
+  const g = { k, sw, sh, left, top, ox, oy, panX, panY, W, H };
+  g.zoom = Math.max(2.3, coverScale(g, WIN_FULL, 1)) * 1.04;
+  return g;
 }
 
-// Mức phóng nhỏ nhất (quanh tâm ô cửa) để ảnh phủ kín ô khung đang mở `win`.
+// Mức phóng nhỏ nhất (quanh tâm ô cửa) để ảnh phủ kín ô khung `win`, khi ô cửa đã trôi được
+// `pan` (0…1) quãng về giữa sân khấu.
 // Dùng khi khung mở ra nhanh hơn nhịp zoom: trên mobile (màn cao) ảnh chỉ dài hơn ô khung
 // một chút ở phía dưới, nếu không phóng theo thì lộ một dải nền trống dưới chân ảnh.
-function coverScale(g, win) {
-  const L = g.W * win.l;
-  const R = g.W * (1 - win.r);
-  const T = g.H * win.t;
-  const B = g.H * (1 - win.b);
+function coverScale(g, win, pan) {
+  const x = g.ox + g.panX * pan;
+  const y = g.oy + g.panY * pan;
   return Math.max(
-    (g.ox - L) / Math.max(1, g.ox - g.left),
-    (R - g.ox) / Math.max(1, g.left + g.sw - g.ox),
-    (g.oy - T) / Math.max(1, g.oy - g.top),
-    (B - g.oy) / Math.max(1, g.top + g.sh - g.oy)
+    (x - g.W * win.l) / Math.max(1, g.ox - g.left),
+    (g.W * (1 - win.r) - x) / Math.max(1, g.left + g.sw - g.ox),
+    (y - g.H * win.t) / Math.max(1, g.oy - g.top),
+    (g.H * (1 - win.b) - y) / Math.max(1, g.top + g.sh - g.oy)
   );
 }
 
@@ -150,11 +159,11 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       tag: q('.cr-gate__tag'),
       caption: q('.cr-gate__caption'),
       ledge: q('.cr-gate__ledge'),
-      sandalL: q('.cr-sandal--left'),
-      sandalR: q('.cr-sandal--right'),
+      clogL: q('.cr-clog--left'),
+      clogR: q('.cr-clog--right'),
       thud: q('.cr-gate__thud'),
-      sandalsNote: q('.cr-gate__sandals-note'),
-      arrows: qa('.cr-gate__sandals-arrow path'),
+      clogsNote: q('.cr-gate__clogs-note'),
+      arrows: qa('.cr-gate__clogs-arrow path'),
       words: qa('.cr-gate__word'),
       underline: q('.cr-gate__underline path'),
       note: q('.cr-gate__note'),
@@ -182,9 +191,11 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       w.style(frame, 'clip-path', clipInset(winNow, radius));
       const scale = Math.max(
         lerp(1.1, 1, ease.out2(seg(p, 0, 0.18))) * lerp(1, geo.zoom, zoomT),
-        coverScale(geo, winNow)
+        coverScale(geo, winNow, openT)
       );
-      w.style(scene, 'transform', `scale(${scale.toFixed(4)})`);
+      const dx = (geo.panX * openT).toFixed(1);
+      const dy = (geo.panY * openT).toFixed(1);
+      w.style(scene, 'transform', `translate3d(${dx}px, ${dy}px, 0) scale(${scale.toFixed(4)})`);
 
       const exit = seg(p, ...T.exit);
 
@@ -197,18 +208,18 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       );
       w.style(els.caption, 'opacity', (seg(p, 0.1, 0.15) * (1 - seg(p, 0.68, 0.74))).toFixed(3));
 
-      // đôi dép rơi xuống ngưỡng, nảy nhẹ rồi nằm yên
-      const tl = seg(p, ...T.sandalL);
-      w.style(els.sandalL, 'opacity', seg(p, T.sandalL[0], T.sandalL[0] + 0.02).toFixed(3));
+      // đôi guốc rơi xuống ngưỡng, nảy nhẹ rồi nằm yên
+      const tl = seg(p, ...T.clogL);
+      w.style(els.clogL, 'opacity', seg(p, T.clogL[0], T.clogL[0] + 0.02).toFixed(3));
       w.style(
-        els.sandalL,
+        els.clogL,
         'transform',
         `translate3d(0, ${(-fall * (1 - ease.bounce(tl))).toFixed(1)}px, 0) rotate(${lerp(-34, -8, ease.out2(tl)).toFixed(2)}deg)`
       );
-      const tr = seg(p, ...T.sandalR);
-      w.style(els.sandalR, 'opacity', seg(p, T.sandalR[0], T.sandalR[0] + 0.02).toFixed(3));
+      const tr = seg(p, ...T.clogR);
+      w.style(els.clogR, 'opacity', seg(p, T.clogR[0], T.clogR[0] + 0.02).toFixed(3));
       w.style(
-        els.sandalR,
+        els.clogR,
         'transform',
         `translate3d(0, ${(-fall * 1.12 * (1 - ease.bounce(tr))).toFixed(1)}px, 0) rotate(${lerp(30, 6, ease.out2(tr)).toFixed(2)}deg)`
       );
@@ -216,9 +227,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       w.style(els.thud, 'opacity', (thudIn * (1 - seg(p, ...T.thudOut))).toFixed(3));
       w.style(els.thud, 'transform', `scale(${lerp(0.7, 1, thudIn).toFixed(3)})`);
 
-      const noteIn = seg(p, ...T.sandalsNote);
-      w.style(els.sandalsNote, 'opacity', noteIn.toFixed(3));
-      w.style(els.sandalsNote, 'transform', `translate3d(${lerp(-8, 0, noteIn).toFixed(1)}px, 0, 0)`);
+      const noteIn = seg(p, ...T.clogsNote);
+      w.style(els.clogsNote, 'opacity', noteIn.toFixed(3));
+      w.style(els.clogsNote, 'transform', `translate3d(${lerp(-8, 0, noteIn).toFixed(1)}px, 0, 0)`);
       const arrowT = seg(p, 0.27, 0.32);
       els.arrows.forEach((el) => w.style(el, 'stroke-dashoffset', (1 - arrowT).toFixed(3)));
 
@@ -226,7 +237,8 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       els.words.forEach((el, i) => {
         const a = T.wordsAt + i * T.wordStep;
         const t = seg(p, a, a + T.wordDur);
-        w.style(el, 'clip-path', `inset(-40% ${lerp(100, -8, t).toFixed(2)}% -40% -8%)`);
+        // 108 chứ không phải 100: mép trái đã nới ra 8%, để 100 thì đuôi chữ "f" lộ ra trước
+        w.style(el, 'clip-path', `inset(-40% ${lerp(108, -8, t).toFixed(2)}% -40% -8%)`);
       });
       w.style(els.underline, 'stroke-dashoffset', (1 - seg(p, ...T.underline)).toFixed(3));
       const bodyIn = seg(p, ...T.note);
@@ -246,13 +258,32 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       w.style(els.dark, 'opacity', seg(p, ...T.dark).toFixed(3));
     };
 
+    // chiều cao dải chữ cần để hiện đủ, không tính chỗ trống được chia thêm
+    const measureLedge = () => {
+      els.ledge.style.bottom = 'auto';
+      const h = els.ledge.offsetHeight;
+      els.ledge.style.bottom = '';
+      return h;
+    };
+
     const applyLayout = () => {
       const W = stage.clientWidth;
       const H = stage.clientHeight;
       if (!W || !H) return;
       const desktop = mqDesktop.matches;
-      const win = desktop ? WIN.desktop : WIN.mobile;
-      const g = computeGateLayout(W, H, win);
+      const side = !desktop && W > SIDE_MIN_W && W / H >= SIDE_RATIO;
+      const win = { ...(desktop ? WIN.desktop : WIN.mobile) };
+      if (!desktop) win.t = Math.max(win.t, MOBILE_TOP / H);
+      if (side) {
+        win.r = 1 - win.l - Math.min(SIDE_PHOTO, 1 - win.l - SIDE_TEXT / W);
+        win.b = 16 / H;
+      }
+      stage.classList.toggle('is-side', side);
+      stage.style.setProperty('--win-r', `${(win.r * 100).toFixed(2)}%`);
+      stage.style.setProperty('--win-l', `${(win.l * 100).toFixed(2)}%`);
+      // xếp chồng: chữ lấy đủ chiều cao trước, ảnh nhận phần còn lại
+      if (!side) win.b = Math.max(win.b, measureLedge() / H);
+      const g = computeGateLayout(W, H, win, side);
       geo = { ...g, win, desktop };
       scene.style.width = `${g.sw.toFixed(1)}px`;
       scene.style.height = `${g.sh.toFixed(1)}px`;
@@ -260,11 +291,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       scene.style.top = `${g.top.toFixed(1)}px`;
       scene.style.transformOrigin = `${(g.ox - g.left).toFixed(1)}px ${(g.oy - g.top).toFixed(1)}px`;
       stage.style.setProperty('--win-t', `${(win.t * 100).toFixed(2)}%`);
-      stage.style.setProperty('--win-r', `${(win.r * 100).toFixed(2)}%`);
       stage.style.setProperty('--win-b', `${(win.b * 100).toFixed(2)}%`);
-      stage.style.setProperty('--win-l', `${(win.l * 100).toFixed(2)}%`);
-      stage.style.setProperty('--door-x', `${g.ox.toFixed(1)}px`);
-      stage.style.setProperty('--door-y', `${g.oy.toFixed(1)}px`);
+      stage.style.setProperty('--door-x', `${(g.ox + g.panX).toFixed(1)}px`);
+      stage.style.setProperty('--door-y', `${(g.oy + g.panY).toFixed(1)}px`);
       if (reduceMotion) {
         frame.style.clipPath = clipInset(win);
       } else if (binding) {
@@ -273,8 +302,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
     };
 
     applyLayout();
+    // canh cả chữ: font về muộn thì chiều cao dải chữ đổi
     const ro = new ResizeObserver(applyLayout);
-    ro.observe(stage);
+    [stage, els.note, q('.cr-gate__script-wrap')].forEach((el) => ro.observe(el));
 
     if (reduceMotion) {
       return () => ro.disconnect();
@@ -354,9 +384,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
         <div className="cr-gate__ledge">
           <p className="cr-gate__note">{threshold?.note}</p>
 
-          <div className="cr-gate__sandals">
-            <Sandal side="left" />
-            <Sandal side="right" />
+          <div className="cr-gate__clogs">
+            <Clog side="left" />
+            <Clog side="right" />
             <svg className="cr-gate__thud" viewBox="0 0 160 140" aria-hidden="true">
               <path d="M14 112 L2 118" />
               <path d="M16 96 L3 94" />
@@ -365,12 +395,12 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
               <path d="M144 96 L157 94" />
               <path d="M140 126 L150 136" />
             </svg>
-            <span className="cr-gate__sandals-note" aria-hidden="true">
-              <svg className="cr-gate__sandals-arrow" viewBox="0 0 60 40">
+            <span className="cr-gate__clogs-note" aria-hidden="true">
+              <svg className="cr-gate__clogs-arrow" viewBox="0 0 60 40">
                 <path pathLength="1" d="M56 30 C42 34 22 30 8 14" />
                 <path pathLength="1" d="M8 14 L10 25 M8 14 L18 18" />
               </svg>
-              {threshold?.sandalsNote}
+              {threshold?.clogsNote}
             </span>
           </div>
 
