@@ -345,7 +345,7 @@
   stroke: #A44226;
   stroke-width: 3;
   stroke-linecap: round;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1 1.2; /* khoảng trống dài hơn nét, không thì đầu nét tròn để lại một chấm khi chưa vẽ */
   opacity: 0.82;
 }
 
@@ -1241,6 +1241,7 @@
       'note note';
     gap: 12px 18px;
     padding-top: 8px;
+    padding-bottom: 14px;
   }
 
   .cr-gate__clogs {
@@ -1429,6 +1430,29 @@
      cả đoạn cuộn. */
   .cr-gate__ledge {
     padding-right: max(0px, calc(82px - var(--win-r)));
+  }
+
+  /* Điện thoại xoay ngang (CustomsThreshold.jsx bật is-side): ảnh bên trái, chữ bên phải, canh giữa
+     theo chiều cao của ảnh. */
+  .cr-gate__stage.is-side .cr-gate__ledge {
+    top: var(--win-t);
+    bottom: var(--win-b);
+    left: calc(100% - var(--win-r) + 24px);
+    right: 82px;
+    padding: 0;
+    align-content: center;
+  }
+
+  .cr-gate__stage.is-side .cr-gate__clogs {
+    margin-top: 0;
+  }
+
+  .cr-gate__stage.is-side .cr-gate__script {
+    font-size: clamp(21px, 3.3vw, 30px);
+  }
+
+  .cr-gate__stage.is-side .cr-gate__caption {
+    max-width: min(30ch, calc(100% - var(--win-l) - var(--win-r) - 20px));
   }
 
   .cr-dawn {

@@ -73,7 +73,15 @@ export function bindScrubbedProgress(trigger, render, { start = 'top top', end =
     p: 1,
     ease: 'none',
     onUpdate: () => render(proxy.p),
-    scrollTrigger: { trigger, start, end, scrub },
+    scrollTrigger: {
+      trigger,
+      start,
+      end,
+      scrub,
+      // refresh() (xoay máy, chiều cao trang đổi) đặt lại tiến độ mà không gọi onUpdate. Không tự vẽ lại
+      // thì cảnh nằm im ở trạng thái cũ, có khi là lúc chữ chưa hiện, cho tới lần cuộn kế tiếp.
+      onRefresh: () => render(proxy.p),
+    },
   });
   render(proxy.p);
   return {
