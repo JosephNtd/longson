@@ -24,6 +24,21 @@ function Login({ clientId, message, onUser }) {
   const buttonRef = useRef(null);
   const [wrong, setWrong] = useState('');
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  // Cửa sổ đăng nhập bị trình duyệt chặn thì Google chỉ ghi vào Console, người bấm không thấy gì. Google mở
+  // cửa sổ bằng window.open của trang này, bị chặn thì hàm đó không trả về cửa sổ nào.
+  useEffect(() => {
+    const { open } = window;
+    window.open = (...args) => {
+      const popup = open.apply(window, args);
+      setBlocked(!popup || popup.closed);
+      return popup;
+    };
+    return () => {
+      window.open = open;
+    };
+  }, []);
 
   useEffect(() => {
     let gone = false;
@@ -35,6 +50,7 @@ function Login({ clientId, message, onUser }) {
           ux_mode: 'popup',
           callback: async ({ credential }) => {
             setBusy(true);
+            setBlocked(false);
             setWrong('');
             try {
               onUser(await api.login(credential));
@@ -60,6 +76,14 @@ function Login({ clientId, message, onUser }) {
       <p>Đăng nhập bằng tài khoản Google đã được cấp quyền.</p>
       {(wrong || message) && <Notice tone={wrong ? 'wrong' : 'warn'}>{wrong || message}</Notice>}
       <div ref={buttonRef} className="adm-gate__google" aria-busy={busy} />
+      <div role="status">
+        {blocked && (
+          <Notice tone="warn">
+            Trình duyệt đang chặn cửa sổ đăng nhập. Hãy cho phép trang này mở cửa sổ bật lên (pop-up) rồi bấm lại. Trên máy tính, nút cho phép thường nằm ở
+            cuối thanh địa chỉ.
+          </Notice>
+        )}
+      </div>
     </div>
   );
 }
