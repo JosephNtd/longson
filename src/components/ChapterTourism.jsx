@@ -148,8 +148,8 @@ const ChapterTourism = memo(function ChapterTourism({
           </header>
 
           <dl className="tourism-metrics-row" aria-label={t('tourism.metricsLabel')}>
-            {tourismMetrics.map((item) => (
-              <div key={item.value} className="tourism-metric-item">
+            {tourismMetrics.map((item, idx) => (
+              <div key={idx} className="tourism-metric-item">
                 <dt className="tourism-metric-val">
                   <SplitNumber text={item.value} />
                 </dt>
@@ -230,8 +230,8 @@ const ChapterTourism = memo(function ChapterTourism({
             <div>
               <span className="chapter-time">{tourismSection?.itineraryKicker}</span>
               <dl className="timetable-rows">
-                {dayItinerary.map((slot) => (
-                  <div key={slot.time} className="timetable-row">
+                {dayItinerary.map((slot, idx) => (
+                  <div key={idx} className="timetable-row">
                     <dt className="timetable-hour">{slot.time}</dt>
                     <dd className="timetable-desc">
                       <strong>{slot.title}</strong>
@@ -313,7 +313,7 @@ const ChapterTourism = memo(function ChapterTourism({
               <span className="sunset-kicker">{tourismSection?.sunset?.kicker}</span>
               <h2>
                 {(tourismSection?.sunset?.headlineLines || []).map((line, idx) => (
-                  <span key={line}>
+                  <span key={idx}>
                     {idx > 0 && <br />}
                     {line}
                   </span>
@@ -324,8 +324,8 @@ const ChapterTourism = memo(function ChapterTourism({
             <div className="sunset-overlay__right">
               <p>{tourismSection?.sunset?.prose}</p>
               <div className="sunset-moments">
-                {(tourismSection?.sunset?.moments || []).map((m) => (
-                  <span key={m}>{m}</span>
+                {(tourismSection?.sunset?.moments || []).map((m, idx) => (
+                  <span key={idx}>{m}</span>
                 ))}
               </div>
             </div>

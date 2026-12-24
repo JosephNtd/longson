@@ -32,8 +32,8 @@ const FormationMobileStory = memo(function FormationMobileStory({
 
             {beat.miniPhotos && beat.miniPhotos.length > 0 && (
               <div className="fd-mobile-mini-grid">
-                {beat.miniPhotos.map((photo) => (
-                  <div key={photo.src} className="fd-mobile-mini-item">
+                {beat.miniPhotos.map((photo, idx) => (
+                  <div key={idx} className="fd-mobile-mini-item">
                     <img src={photo.src} alt={photo.label} loading="lazy" decoding="async" />
                     <span>{photo.label}</span>
                   </div>

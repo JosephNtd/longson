@@ -878,7 +878,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
             {dishes.map((dish, dIdx) => {
               const isReversed = dIdx % 2 === 1;
               const frames = dish.frames || [];
-              const watermark = dish.watermark || culinaryShowcase.marqueeText;
+              const watermark = dish.watermark;
               const prints = dish.fieldPrints || [];
               return (
                 <article
@@ -943,7 +943,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                         >
                           {frames.map((frame, fIdx) => (
                             <img
-                              key={frame.image}
+                              key={fIdx}
                               ref={(el) => {
                                 if (!dishFrameRefs.current[dish.id]) {
                                   dishFrameRefs.current[dish.id] = [];
@@ -1044,8 +1044,6 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
 
       <CulinaryLandSpread
         landSpread={landSpread}
-        dossierCtaLabel={culinaryShowcase.dossierCtaLabel}
-        onOpenDossier={onOpenDossier}
       />
     </section>
   );

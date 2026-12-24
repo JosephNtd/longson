@@ -105,8 +105,8 @@ const ChapterGeneral = memo(function ChapterGeneral({
             <div className="ch1-portal-editorial">
               <span className="chapter-time">{generalInfo.kicker}</span>
               <h2 className="ch1-portal-headline">
-                {generalInfo.portalTitleLines.map((line) => (
-                  <span key={line} className="ch1-line-mask">
+                {generalInfo.portalTitleLines.map((line, idx) => (
+                  <span key={idx} className="ch1-line-mask">
                     <span className="ch1-line-inner">{line}</span>
                   </span>
                 ))}
@@ -122,8 +122,8 @@ const ChapterGeneral = memo(function ChapterGeneral({
           <p className="ch1-context-note ch1-reveal">{generalInfo.contextNote}</p>
 
           <dl className="general-stats-row">
-            {generalInfo.stats.map((stat) => (
-              <div key={stat.value} className="general-stat-item">
+            {generalInfo.stats.map((stat, idx) => (
+              <div key={idx} className="general-stat-item">
                 <dt>
                   <SplitNumber text={stat.value} />
                 </dt>
@@ -161,8 +161,6 @@ const ChapterGeneral = memo(function ChapterGeneral({
           {historyMode === 'editorial' ? (
             <FormationHistory
               beats={generalInfo.formationLowPoly?.beats}
-              dossierLabel={generalInfo.dossierCtaLabel}
-              onOpenDossier={onOpenDossier}
               onOpenAltView={() => {
                 try {
                   if (

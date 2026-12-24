@@ -11,7 +11,6 @@ import ChapterCustoms from './components/ChapterCustoms';
 import ChapterDrawer from './components/ChapterDrawer';
 import SocialRail from './components/SocialRail';
 import EstuaryTidePreloaderRing from './components/EstuaryTidePreloaderRing';
-import { fetchLongSonStory, getInitialStoryData } from './services/storyApi';
 import { useI18n } from './i18n/I18nContext';
 import { restoreReadingPosition } from './i18n/readingPosition';
 
@@ -24,8 +23,10 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 // LanguageRoot dựng lại App mỗi khi đổi ngôn ngữ. Khi đó màn chờ vòng la bàn chạy lại như lúc vừa
 // mở trang; restorePointRef giữ đoạn đang đọc, được khôi phục ngay trước khi màn chờ tan.
 // onLangReady báo màn chờ mới đã che kín trang để LanguageRoot gỡ màn giấy chuyển tiếp.
-// skipIntro (chỉ khi giảm chuyển động): không có màn chờ, khôi phục vị trí đọc ngay.
-export default function App({ skipIntro = false, restorePointRef = null, onLangReady = null }) {
+// skipIntro (giảm chuyển động, hoặc khung xem thử của trang quản trị): không có màn chờ, khôi phục vị trí đọc ngay.
+// story phải có đủ từ lúc dựng App: effect GSAP chạy một lần nên nội dung về sau sẽ làm ô số hiện sai.
+// Muốn đổi nội dung thì dựng lại App bằng key mới, như lúc đổi ngôn ngữ.
+export default function App({ story, skipIntro = false, restorePointRef = null, onLangReady = null }) {
   const { lang, t } = useI18n();
   const rootRef = useRef(null);
   const lenisRef = useRef(null);
@@ -39,7 +40,6 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
   const lastScrolledRef = useRef(false);
   const tourStopRef = useRef(null);
 
-  const [story, setStory] = useState(() => getInitialStoryData(lang));
   const [isAssetsReady, setIsAssetsReady] = useState(skipIntro);
   const [isSiteReady, setIsSiteReady] = useState(skipIntro);
   const [isPreloaderMounted, setIsPreloaderMounted] = useState(!skipIntro);
@@ -80,18 +80,6 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
   }, [isMapOpen]);
 
   const activeDossier = activeDossierId ? story.chapterDossiers?.[activeDossierId] : null;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchLongSonStory(controller.signal, lang)
-      .then((liveData) => {
-        setStory(liveData);
-      })
-      .catch(() => {
-      });
-
-    return () => controller.abort();
-  }, [lang]);
 
   const scrollToSection = useCallback((sectionId, options = {}) => {
     tourStopRef.current?.();

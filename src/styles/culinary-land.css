@@ -7,9 +7,10 @@
   color: var(--ink);
 }
 
+/* Mỗi món được một đoạn cuộn 85svh, thêm hay bớt món thì cảnh dài ra hay ngắn lại theo. */
 .wheel-scene {
   position: relative;
-  height: 440svh;
+  height: calc(100svh + (var(--wheel-count, 5) - 1) * 85svh);
   background: #EFE9DC;
 }
 
@@ -458,7 +459,7 @@
   .wheel-viewport {
     --wheel-r: clamp(136px, 40vw, 176px);
     --wheel-platter: clamp(100px, 29vw, 128px);
-    --wheel-top: 252px;
+    --wheel-top: calc(252px + var(--wheel-extra, 0) * 22px);
   }
 
   .wheel-bg-type-wrap {
@@ -542,11 +543,12 @@
 }
 
 /* Màn thấp (360×640): bỏ dòng phụ của chú thích, chữ chú thích nhỏ lại, vòng nhỏ lại.
-   --wheel-top đủ chỗ cho cột chú thích dài nhất (bản tiếng Anh, tiêu đề xuống dòng). */
+   --wheel-top đủ chỗ cho cột chú thích 4 dòng chính; dài hơn thì cộng --wheel-extra dòng
+   (CulinaryLandSpread.jsx tính). */
 @media (max-width: 959px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
   .wheel-viewport {
     --wheel-r: clamp(124px, 36vw, 150px);
-    --wheel-top: 192px;
+    --wheel-top: calc(192px + var(--wheel-extra, 0) * 22px);
   }
 
   .platter-callouts {
@@ -586,7 +588,7 @@
   .wheel-viewport {
     --wheel-r: clamp(176px, 30vw, 250px);
     --wheel-platter: clamp(128px, 19vw, 160px);
-    --wheel-top: 300px;
+    --wheel-top: calc(300px + var(--wheel-extra, 0) * 22px);
   }
 }
 

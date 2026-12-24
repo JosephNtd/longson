@@ -15,6 +15,21 @@ import '../styles/formation-lowpoly-3d.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Mỗi mốc lịch sử hiện ở đoạn nào của đường bay (0 → 1): camP là chỗ dừng khi bấm tới mốc đó,
+// showFrom/showTo là đoạn hiện chữ. Gắn với đường ray camera nên để ở đây, không để trong nội dung.
+const BEAT_RAIL = {
+  wilderness: { camP: 0.02, showFrom: 0, showTo: 0.19 },
+  departure: { camP: 0.44, showFrom: 0.37, showTo: 0.61 },
+  'ba-trao-stilt': { camP: 0.82, showFrom: 0.74, showTo: 0.89 },
+  'nha-lon-1910': { camP: 0.96, showFrom: 0.905, showTo: 1.01 },
+};
+// Điểm bấm trong cảnh: minP là lúc bắt đầu hiện, bounds là hộp bao vật thể trong toạ độ 3D.
+const HOTSPOT_SPOTS = {
+  'hs-nha-lon': { minP: 0.965, bounds: [[73.5, 0.35, -62.5], [85.8, 5.55, -62.5]] },
+  'hs-stilt': { minP: 0.91, bounds: [[62.4, 0.25, -58.5], [70.8, 3.65, -58.5]] },
+  'hs-ghe-sam': { minP: 0.83, bounds: [[54.4, 0.05, -57.0], [61.2, 3.15, -57.0]] },
+};
+
 const FormationLowPoly3D = memo(function FormationLowPoly3D({
   storyData,
   mobileDiorama,
@@ -55,8 +70,11 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
   const hoveredHotspotIdRef = useRef(null);
   const gazeHotspotIdRef = useRef(null);
 
-  const beats = useMemo(() => storyData?.beats ?? [], [storyData]);
-  const hotspots = useMemo(() => storyData?.hotspots ?? [], [storyData]);
+  const beats = useMemo(() => (storyData?.beats ?? []).map((b) => ({ ...b, ...BEAT_RAIL[b.id] })), [storyData]);
+  const hotspots = useMemo(
+    () => (storyData?.hotspots ?? []).map((h) => ({ ...h, ...HOTSPOT_SPOTS[h.id] })),
+    [storyData]
+  );
   const beatsRef = useRef(beats);
   beatsRef.current = beats;
   const hotspotsRef = useRef(hotspots);

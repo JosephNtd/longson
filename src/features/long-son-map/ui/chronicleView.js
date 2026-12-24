@@ -1,5 +1,6 @@
 import { MAP_W, MAP_H } from '../config/mapConfig.js';
 import { normalizeWaypointContent } from '../services/waypointService.js';
+import { esc } from './escapeHtml.js';
 
 export function createChronicleView(opts) {
   const {
@@ -202,40 +203,40 @@ export function createChronicleView(opts) {
       const sec = document.createElement('section');
       sec.className = `c-block c-block-${b.type}`;
       const showLabel = b.title && b.type !== 'timeline' && b.type !== 'facts';
-      const headingHtml = showLabel ? `<div class="c-block-label">${b.title}</div>` : '';
+      const headingHtml = showLabel ? `<div class="c-block-label">${esc(b.title)}</div>` : '';
 
       if (b.type === 'prose' && b.text) {
-        sec.innerHTML = `${headingHtml}<p class="c-prose-text">${b.text}</p>`;
+        sec.innerHTML = `${headingHtml}<p class="c-prose-text">${esc(b.text)}</p>`;
       } else if (b.type === 'timeline' && Array.isArray(b.entries) && b.entries.length) {
         sec.innerHTML = `${headingHtml}<div class="c-timeline-list">${b.entries.map((en, i) => `
           <article class="c-chapter-block ${i === 0 ? 'is-current' : ''}" data-media="${en.mediaIdx ?? 0}">
-            ${en.era ? `<div class="c-chapter-era">${en.era}</div>` : ''}
-            ${en.title ? `<h3 class="c-chapter-heading">${en.title}</h3>` : ''}
-            ${en.text ? `<p class="c-chapter-text">${en.text}</p>` : ''}
+            ${en.era ? `<div class="c-chapter-era">${esc(en.era)}</div>` : ''}
+            ${en.title ? `<h3 class="c-chapter-heading">${esc(en.title)}</h3>` : ''}
+            ${en.text ? `<p class="c-chapter-text">${esc(en.text)}</p>` : ''}
           </article>
         `).join('')}</div>`;
       } else if (b.type === 'items' && Array.isArray(b.entries) && b.entries.length) {
         sec.innerHTML = `${headingHtml}<div class="c-items-grid">${b.entries.map(it => `
           <div class="c-item-card">
-            ${it.img ? `<img class="c-item-thumb" src="${it.img}" alt="${it.name || ''}" decoding="async" />` : ''}
+            ${it.img ? `<img class="c-item-thumb" src="${esc(it.img)}" alt="${esc(it.name)}" decoding="async" />` : ''}
             <div class="c-item-body">
-              <div class="c-item-name">${it.name || ''}</div>
-              ${it.meta ? `<div class="c-item-meta">${it.meta}</div>` : ''}
-              ${it.note ? `<div class="c-item-note">${it.note}</div>` : ''}
+              <div class="c-item-name">${esc(it.name)}</div>
+              ${it.meta ? `<div class="c-item-meta">${esc(it.meta)}</div>` : ''}
+              ${it.note ? `<div class="c-item-note">${esc(it.note)}</div>` : ''}
             </div>
           </div>
         `).join('')}</div>`;
       } else if (b.type === 'facts' && Array.isArray(b.rows) && b.rows.length) {
         sec.innerHTML = `${headingHtml}<div class="c-facts-grid">${b.rows.map(r => `
           <div>
-            <div class="c-fact-k">${r.label}</div>
-            <div class="c-fact-v">${r.value}</div>
+            <div class="c-fact-k">${esc(r.label)}</div>
+            <div class="c-fact-v">${esc(r.value)}</div>
           </div>
         `).join('')}</div>`;
       } else if (b.type === 'gallery' && activeMediaList.length > 1) {
         sec.innerHTML = `${headingHtml}<div class="c-gallery-strip">${activeMediaList.map((m, idx) => `
-          <button class="c-gallery-btn ${idx === 0 ? 'active' : ''}" type="button" data-idx="${idx}" title="${m.cap || ''}">
-            <img src="${m.img}" alt="${m.cap || ''}" decoding="async" />
+          <button class="c-gallery-btn ${idx === 0 ? 'active' : ''}" type="button" data-idx="${idx}" title="${esc(m.cap)}">
+            <img src="${esc(m.img)}" alt="${esc(m.cap)}" decoding="async" />
           </button>
         `).join('')}</div>`;
         sec.querySelectorAll('.c-gallery-btn').forEach((btn) => {
@@ -303,8 +304,8 @@ export function createChronicleView(opts) {
     onSyncHash(`#story=${wp.id}`);
 
     const total = getWaypoints().length;
-    cWatermark.textContent = wp.id;
-    cChapterBadge.textContent = `${wp.id} / ${String(total).padStart(2, '0')}`;
+    cWatermark.textContent = wp.num;
+    cChapterBadge.textContent = `${wp.num} / ${String(total).padStart(2, '0')}`;
     const cat = (wp.category || '').trim();
     const catText = catLabel(cat) || cat;
     const rawSub = (wp.sub || '').trim();

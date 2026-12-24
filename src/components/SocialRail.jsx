@@ -11,7 +11,7 @@ const TIKTOK_STROKES = (
   </>
 );
 
-// Icon theo `id` trong SOCIAL_LINKS (src/data/longSonStory.js).
+// Icon theo `id` trong socialLinks (src/content/story.vi.json).
 const ICONS = {
   facebook: (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -45,7 +45,9 @@ const CLOSE_SCROLL_PX = 28;
 // Điện thoại, tablet (<960px): thanh cũ che chữ ở gần như mọi chương nên gom lại còn một nút tròn.
 // Chạm vào thì các nút bung lên kèm tên; chạm ra ngoài, cuộn tiếp, Esc hoặc Tab ra khỏi cụm thì gom lại.
 // CSS quyết định kiểu nào đang dùng, nên is-open không ảnh hưởng gì trên desktop.
-const SocialRail = memo(function SocialRail({ links = [] }) {
+// Kênh nào để trống link (chưa có trang thật) thì không hiện nút.
+const SocialRail = memo(function SocialRail({ links: allLinks = [] }) {
+  const links = allLinks.filter((item) => item.href);
   const { t } = useI18n();
   const rootRef = useRef(null);
   const toggleRef = useRef(null);

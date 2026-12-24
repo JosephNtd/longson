@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import App from './App.jsx';
+import { getStory } from './content';
 import { I18nProvider } from './i18n/I18nContext';
 import { applyDocumentLang, LANGS, persistLang, readInitialLang } from './i18n/lang';
 import { captureReadingPosition } from './i18n/readingPosition';
@@ -84,6 +85,7 @@ export default function LanguageRoot() {
     <I18nProvider lang={lang} setLang={changeLang}>
       <App
         key={lang}
+        story={getStory(lang)}
         skipIntro={hasMountedRef.current && prefersReducedMotion()}
         restorePointRef={restorePointRef}
         onLangReady={handleLangReady}
