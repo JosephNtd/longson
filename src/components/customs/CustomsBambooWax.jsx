@@ -193,223 +193,228 @@ const CustomsBambooWax = memo(function CustomsBambooWax({ casket, label }) {
 
   return (
     <section ref={rootRef} className="cr-wax" aria-label={label}>
+      {/* __stage ghim và là container để CSS hỏi chiều cao màn; __layout chia chỗ cho chữ và hình */}
       <div className="cr-wax__stage">
-        <div className="cr-wax__copy">
-          <span className="cr-wax__kicker">{casket?.kicker}</span>
-          <h3 className="cr-wax__title">{casket?.title}</h3>
-          <ol className="cr-wax__steps">
-            {steps.map((s, i) => (
-              <li key={i} className={`cr-wax__step ${i === 0 ? 'is-active' : ''}`}>
-                <span className="cr-wax__step-tag">
-                  {String(i + 1).padStart(2, '0')} · {s.tag}
-                </span>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="cr-wax__foot">
-            <span className="cr-wax__ticks" aria-hidden="true">
-              {steps.map((_, i) => (
-                <span key={i} className={`cr-wax__tick ${i === 0 ? 'is-on' : ''}`} />
+        <div className="cr-wax__layout">
+          <div className="cr-wax__copy">
+            <div className="cr-wax__head">
+              <span className="cr-wax__kicker">{casket?.kicker}</span>
+              <h3 className="cr-wax__title">{casket?.title}</h3>
+            </div>
+            <ol className="cr-wax__steps">
+              {steps.map((s, i) => (
+                <li key={i} className={`cr-wax__step ${i === 0 ? 'is-active' : ''}`}>
+                  <span className="cr-wax__step-tag">
+                    {String(i + 1).padStart(2, '0')} · {s.tag}
+                  </span>
+                  <p>{s.text}</p>
+                </li>
               ))}
-            </span>
-            {casket?.stat && <span className="cr-wax__stat">{casket.stat}</span>}
+            </ol>
+            <div className="cr-wax__foot">
+              <span className="cr-wax__ticks" aria-hidden="true">
+                {steps.map((_, i) => (
+                  <span key={i} className={`cr-wax__tick ${i === 0 ? 'is-on' : ''}`} />
+                ))}
+              </span>
+              {casket?.stat && <span className="cr-wax__stat">{casket.stat}</span>}
+            </div>
           </div>
-        </div>
 
-        <div className="cr-wax__visual" aria-hidden="true">
-          <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className="cr-wax__svg">
-            <defs>
-              <linearGradient id="crBambooV" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#B88A4B" />
-                <stop offset="0.3" stopColor="#E2C38A" />
-                <stop offset="0.52" stopColor="#EED8A6" />
-                <stop offset="0.78" stopColor="#D6B072" />
-                <stop offset="1" stopColor="#A97C40" />
-              </linearGradient>
-              <linearGradient id="crBambooH" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#B08244" />
-                <stop offset="0.3" stopColor="#DDBD83" />
-                <stop offset="0.52" stopColor="#EAD3A0" />
-                <stop offset="0.78" stopColor="#D1AA6C" />
-                <stop offset="1" stopColor="#A2763B" />
-              </linearGradient>
-              <linearGradient id="crBambooRim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#C79A58" />
-                <stop offset="0.5" stopColor="#9C7038" />
-                <stop offset="1" stopColor="#7E5626" />
-              </linearGradient>
-              <linearGradient id="crCandleWax" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#7E1A10" />
-                <stop offset="0.35" stopColor="#C2392A" />
-                <stop offset="0.6" stopColor="#D9503A" />
-                <stop offset="1" stopColor="#8A2014" />
-              </linearGradient>
-              <linearGradient id="crWaxFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#C23A26" />
-                <stop offset="1" stopColor="#8C1F14" />
-              </linearGradient>
-              <linearGradient id="crWaxSheen" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#FFE9D2" stopOpacity="0.32" />
-                <stop offset="0.42" stopColor="#FFE9D2" stopOpacity="0" />
-                <stop offset="0.7" stopColor="#FFE9D2" stopOpacity="0.1" />
-                <stop offset="1" stopColor="#FFE9D2" stopOpacity="0" />
-              </linearGradient>
-              <radialGradient id="crWaxFlame" cx="50%" cy="72%" r="60%">
-                <stop offset="0%" stopColor="#FFF8E1" />
-                <stop offset="45%" stopColor="#FFD27A" />
-                <stop offset="100%" stopColor="#E8742C" stopOpacity="0.1" />
-              </radialGradient>
-              <radialGradient id="crWaxHalo" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFC873" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#FFC873" stopOpacity="0" />
-              </radialGradient>
-              <filter id="crWaxGoo" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" />
-                <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" />
-              </filter>
-              <filter id="crWaxShade" x="-10%" y="-10%" width="120%" height="130%">
-                <feDropShadow dx="0" dy="1.6" stdDeviation="1.3" floodColor="#2A170C" floodOpacity="0.45" />
-              </filter>
-              <filter id="crWaxFiber" x="0" y="0" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.9 0.05" numOctaves="2" seed="7" />
-                <feColorMatrix type="saturate" values="0" />
-              </filter>
-              <radialGradient id="crWaxGlowFill" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#D24A2C" stopOpacity="0.5" />
-                <stop offset="55%" stopColor="#A8321E" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#A8321E" stopOpacity="0" />
-              </radialGradient>
-              <clipPath id="crWaxClip">
-                <path d={RIM_D} />
-              </clipPath>
-            </defs>
+          <div className="cr-wax__visual" aria-hidden="true">
+            <svg viewBox={`0 0 ${VB.w} ${VB.h}`} className="cr-wax__svg">
+              <defs>
+                <linearGradient id="crBambooV" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#B88A4B" />
+                  <stop offset="0.3" stopColor="#E2C38A" />
+                  <stop offset="0.52" stopColor="#EED8A6" />
+                  <stop offset="0.78" stopColor="#D6B072" />
+                  <stop offset="1" stopColor="#A97C40" />
+                </linearGradient>
+                <linearGradient id="crBambooH" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#B08244" />
+                  <stop offset="0.3" stopColor="#DDBD83" />
+                  <stop offset="0.52" stopColor="#EAD3A0" />
+                  <stop offset="0.78" stopColor="#D1AA6C" />
+                  <stop offset="1" stopColor="#A2763B" />
+                </linearGradient>
+                <linearGradient id="crBambooRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#C79A58" />
+                  <stop offset="0.5" stopColor="#9C7038" />
+                  <stop offset="1" stopColor="#7E5626" />
+                </linearGradient>
+                <linearGradient id="crCandleWax" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#7E1A10" />
+                  <stop offset="0.35" stopColor="#C2392A" />
+                  <stop offset="0.6" stopColor="#D9503A" />
+                  <stop offset="1" stopColor="#8A2014" />
+                </linearGradient>
+                <linearGradient id="crWaxFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#C23A26" />
+                  <stop offset="1" stopColor="#8C1F14" />
+                </linearGradient>
+                <linearGradient id="crWaxSheen" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#FFE9D2" stopOpacity="0.32" />
+                  <stop offset="0.42" stopColor="#FFE9D2" stopOpacity="0" />
+                  <stop offset="0.7" stopColor="#FFE9D2" stopOpacity="0.1" />
+                  <stop offset="1" stopColor="#FFE9D2" stopOpacity="0" />
+                </linearGradient>
+                <radialGradient id="crWaxFlame" cx="50%" cy="72%" r="60%">
+                  <stop offset="0%" stopColor="#FFF8E1" />
+                  <stop offset="45%" stopColor="#FFD27A" />
+                  <stop offset="100%" stopColor="#E8742C" stopOpacity="0.1" />
+                </radialGradient>
+                <radialGradient id="crWaxHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFC873" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#FFC873" stopOpacity="0" />
+                </radialGradient>
+                <filter id="crWaxGoo" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" />
+                  <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" />
+                </filter>
+                <filter id="crWaxShade" x="-10%" y="-10%" width="120%" height="130%">
+                  <feDropShadow dx="0" dy="1.6" stdDeviation="1.3" floodColor="#2A170C" floodOpacity="0.45" />
+                </filter>
+                <filter id="crWaxFiber" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.9 0.05" numOctaves="2" seed="7" />
+                  <feColorMatrix type="saturate" values="0" />
+                </filter>
+                <radialGradient id="crWaxGlowFill" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#D24A2C" stopOpacity="0.5" />
+                  <stop offset="55%" stopColor="#A8321E" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#A8321E" stopOpacity="0" />
+                </radialGradient>
+                <clipPath id="crWaxClip">
+                  <path d={RIM_D} />
+                </clipPath>
+              </defs>
 
-            <ellipse className="cr-wax__glow" cx="280" cy="356" rx="290" ry="280" fill="url(#crWaxGlowFill)" />
-            <ellipse className="cr-wax__floor" cx="280" cy="600" rx="230" ry="16" />
+              <ellipse className="cr-wax__glow" cx="280" cy="356" rx="290" ry="280" fill="url(#crWaxGlowFill)" />
+              <ellipse className="cr-wax__floor" cx="280" cy="600" rx="230" ry="16" />
 
-            <path className="cr-wax__base" d={RIM_D} />
+              <path className="cr-wax__base" d={RIM_D} />
 
-            <g clipPath="url(#crWaxClip)">
-              {Array.from({ length: WEAVE.n }, (_, j) => (
-                <rect
-                  key={`v${j}`}
-                  className="cr-wax__v"
-                  x={strandPos(j)}
-                  y={WEAVE.y}
-                  width={STRAND}
-                  height={WEAVE.size}
-                  fill="url(#crBambooV)"
-                />
-              ))}
-              {Array.from({ length: WEAVE.n }, (_, i) => (
-                <rect
-                  key={`h${i}`}
-                  className="cr-wax__h"
-                  x={WEAVE.x}
-                  y={strandPosY(i)}
-                  width={WEAVE.size}
-                  height={STRAND}
-                  fill="url(#crBambooH)"
-                />
-              ))}
-              <g filter="url(#crWaxShade)">
-                {PATCHES.map(({ i, j }) => (
+              <g clipPath="url(#crWaxClip)">
+                {Array.from({ length: WEAVE.n }, (_, j) => (
                   <rect
-                    key={`p${i}-${j}`}
-                    className="cr-wax__patch"
-                    data-i={i}
-                    data-j={j}
+                    key={`v${j}`}
+                    className="cr-wax__v"
                     x={strandPos(j)}
-                    y={strandPosY(i) - 1}
+                    y={WEAVE.y}
                     width={STRAND}
-                    height={STRAND + 2}
+                    height={WEAVE.size}
                     fill="url(#crBambooV)"
                   />
                 ))}
-              </g>
-              <rect className="cr-wax__fiber" x="64" y="136" width="432" height="432" filter="url(#crWaxFiber)" />
-            </g>
-
-            <path className="cr-wax__rim-line" d={RIM_D} pathLength="1" />
-            {RIM_TIES.map(([x, y], i) => (
-              <g key={i} className="cr-wax__tie" transform={`translate(${x} ${y})`}>
-                <path d="M-7 -5 L7 3 M-7 0 L7 8 M-7 -10 L7 -2" />
-              </g>
-            ))}
-
-            <rect className="cr-wax__tint" x="64" y="136" width="432" height="432" rx="14" />
-
-            <g className="cr-wax__wax" filter="url(#crWaxGoo)">
-              {POOLS.map((p) => (
-                <ellipse key={p.x} className="cr-wax__pool" cx={p.x} cy={CANDLE_BASE + 4} rx={p.rx} ry={p.ry} />
-              ))}
-              {STREAMS.map((s) => (
-                <g key={s.x} className="cr-wax__stream" data-len={s.len}>
+                {Array.from({ length: WEAVE.n }, (_, i) => (
                   <rect
-                    className="cr-wax__stream-stem"
-                    x={s.x - s.w / 2}
-                    y={CANDLE_BASE - 6}
-                    width={s.w}
-                    height={s.len}
-                    rx={s.w / 2}
+                    key={`h${i}`}
+                    className="cr-wax__h"
+                    x={WEAVE.x}
+                    y={strandPosY(i)}
+                    width={WEAVE.size}
+                    height={STRAND}
+                    fill="url(#crBambooH)"
                   />
-                  <circle className="cr-wax__stream-bead" cx={s.x} cy={CANDLE_BASE - 6 + s.len} r={s.w * 0.75} />
-                </g>
-              ))}
-              {STAINS.map((s) => (
-                <g key={`${s.x}-${s.y}`} className="cr-wax__stain">
-                  {s.blobs.map(([dx, dy, rx, ry], j) => (
-                    <ellipse key={j} cx={s.x + dx} cy={s.y + dy} rx={rx} ry={ry ?? rx} />
+                ))}
+                <g filter="url(#crWaxShade)">
+                  {PATCHES.map(({ i, j }) => (
+                    <rect
+                      key={`p${i}-${j}`}
+                      className="cr-wax__patch"
+                      data-i={i}
+                      data-j={j}
+                      x={strandPos(j)}
+                      y={strandPosY(i) - 1}
+                      width={STRAND}
+                      height={STRAND + 2}
+                      fill="url(#crBambooV)"
+                    />
                   ))}
                 </g>
+                <rect className="cr-wax__fiber" x="64" y="136" width="432" height="432" filter="url(#crWaxFiber)" />
+              </g>
+
+              <path className="cr-wax__rim-line" d={RIM_D} pathLength="1" />
+              {RIM_TIES.map(([x, y], i) => (
+                <g key={i} className="cr-wax__tie" transform={`translate(${x} ${y})`}>
+                  <path d="M-7 -5 L7 3 M-7 0 L7 8 M-7 -10 L7 -2" />
+                </g>
               ))}
-            </g>
 
-            <path className="cr-wax__sheen" d={RIM_D} />
+              <rect className="cr-wax__tint" x="64" y="136" width="432" height="432" rx="14" />
 
-            {CANDLES.map((c) => (
-              <g key={c.x} className="cr-wax__candle">
-                <rect
-                  className="cr-wax__candle-body"
-                  data-h={c.h}
-                  x={c.x - 9}
-                  y={CANDLE_BASE - c.h * 0.62}
-                  width="18"
-                  height={c.h * 0.62}
-                  rx="3"
-                />
-                <g className="cr-wax__candle-top" data-h={c.h} transform={`translate(0 ${c.h * 0.38})`}>
-                  <g transform={`translate(${c.x} ${CANDLE_BASE - c.h})`}>
-                    <ellipse className="cr-wax__candle-cap" cx="0" cy="0" rx="9" ry="3" />
-                    <circle className="cr-wax__halo" cx="0" cy="-18" r="30" />
-                    <path className="cr-wax__wick" d="M0 0 L0 -6" />
-                    <g className="cr-wax__flame-wrap">
-                      <path
-                        className="cr-wax__flame"
-                        d="M0 -30 C4 -21 7 -16 7 -10 C7 -5 4 -2 0 -2 C-4 -2 -7 -5 -7 -10 C-7 -16 -4 -21 0 -30 Z"
-                      />
+              <g className="cr-wax__wax" filter="url(#crWaxGoo)">
+                {POOLS.map((p) => (
+                  <ellipse key={p.x} className="cr-wax__pool" cx={p.x} cy={CANDLE_BASE + 4} rx={p.rx} ry={p.ry} />
+                ))}
+                {STREAMS.map((s) => (
+                  <g key={s.x} className="cr-wax__stream" data-len={s.len}>
+                    <rect
+                      className="cr-wax__stream-stem"
+                      x={s.x - s.w / 2}
+                      y={CANDLE_BASE - 6}
+                      width={s.w}
+                      height={s.len}
+                      rx={s.w / 2}
+                    />
+                    <circle className="cr-wax__stream-bead" cx={s.x} cy={CANDLE_BASE - 6 + s.len} r={s.w * 0.75} />
+                  </g>
+                ))}
+                {STAINS.map((s) => (
+                  <g key={`${s.x}-${s.y}`} className="cr-wax__stain">
+                    {s.blobs.map(([dx, dy, rx, ry], j) => (
+                      <ellipse key={j} cx={s.x + dx} cy={s.y + dy} rx={rx} ry={ry ?? rx} />
+                    ))}
+                  </g>
+                ))}
+              </g>
+
+              <path className="cr-wax__sheen" d={RIM_D} />
+
+              {CANDLES.map((c) => (
+                <g key={c.x} className="cr-wax__candle">
+                  <rect
+                    className="cr-wax__candle-body"
+                    data-h={c.h}
+                    x={c.x - 9}
+                    y={CANDLE_BASE - c.h * 0.62}
+                    width="18"
+                    height={c.h * 0.62}
+                    rx="3"
+                  />
+                  <g className="cr-wax__candle-top" data-h={c.h} transform={`translate(0 ${c.h * 0.38})`}>
+                    <g transform={`translate(${c.x} ${CANDLE_BASE - c.h})`}>
+                      <ellipse className="cr-wax__candle-cap" cx="0" cy="0" rx="9" ry="3" />
+                      <circle className="cr-wax__halo" cx="0" cy="-18" r="30" />
+                      <path className="cr-wax__wick" d="M0 0 L0 -6" />
+                      <g className="cr-wax__flame-wrap">
+                        <path
+                          className="cr-wax__flame"
+                          d="M0 -30 C4 -21 7 -16 7 -10 C7 -5 4 -2 0 -2 C-4 -2 -7 -5 -7 -10 C-7 -16 -4 -21 0 -30 Z"
+                        />
+                      </g>
                     </g>
                   </g>
                 </g>
-              </g>
-            ))}
+              ))}
 
-            <path className="cr-wax__loop-line" pathLength="1" id="crLoopOut" d="M516 186 C568 262 568 442 516 518" />
-            <path className="cr-wax__loop-head" d="M516 518 L519 504 M516 518 L529 512" />
-            <path className="cr-wax__loop-line" pathLength="1" id="crLoopBack" d="M44 518 C-8 442 -8 262 44 186" />
-            <path className="cr-wax__loop-head" d="M44 186 L41 200 M44 186 L31 192" />
-            <text className="cr-wax__loop-label" dy="20">
-              <textPath href="#crLoopOut" startOffset="50%" textAnchor="middle">
-                {casket?.loopOut}
-              </textPath>
-            </text>
-            <text className="cr-wax__loop-label" dy="20">
-              <textPath href="#crLoopBack" startOffset="50%" textAnchor="middle">
-                {casket?.loopBack}
-              </textPath>
-            </text>
-          </svg>
+              <path className="cr-wax__loop-line" pathLength="1" id="crLoopOut" d="M516 186 C568 262 568 442 516 518" />
+              <path className="cr-wax__loop-head" d="M516 518 L519 504 M516 518 L529 512" />
+              <path className="cr-wax__loop-line" pathLength="1" id="crLoopBack" d="M44 518 C-8 442 -8 262 44 186" />
+              <path className="cr-wax__loop-head" d="M44 186 L41 200 M44 186 L31 192" />
+              <text className="cr-wax__loop-label" dy="20">
+                <textPath href="#crLoopOut" startOffset="50%" textAnchor="middle">
+                  {casket?.loopOut}
+                </textPath>
+              </text>
+              <text className="cr-wax__loop-label" dy="20">
+                <textPath href="#crLoopBack" startOffset="50%" textAnchor="middle">
+                  {casket?.loopBack}
+                </textPath>
+              </text>
+            </svg>
+          </div>
         </div>
       </div>
     </section>

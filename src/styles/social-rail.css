@@ -266,6 +266,19 @@
   }
 }
 
+/* Điện thoại xoay ngang: màn quá thấp, bung lên trên thì nút đầu chui dưới navbar hoặc ra khỏi màn.
+   Cột nút chuyển sang bên trái hai nút tròn, chân cột ngang chân nút về đầu trang (cách đáy 24px). */
+@media (max-width: 959px) and (max-height: 410px) {
+  .ls-social-rail__list {
+    right: calc(100% + 12px);
+    bottom: -56px;
+  }
+
+  .ls-social-rail__btn {
+    transform: translateX(16px) scale(0.7);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ls-social-rail__btn,
   .ls-social-rail.is-open .ls-social-rail__btn,
