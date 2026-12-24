@@ -18,8 +18,8 @@ import '../../styles/footer-now.css';
 // Footer · "Long Sơn lúc này".
 // Ô cửa nhìn về đảo đúng giờ thật: trời, mặt trời, trăng (đúng pha), sao, đèn trên đảo tính theo giờ
 // Việt Nam và toạ độ Long Sơn (shared/skyClock.js). Ghi chú viết tay cho biết giờ, ngày âm lịch và số
-// ngày tới lễ gần nhất (SITE_FOOTER.festivals). Thước 24 giờ cho kéo xem các giờ khác trong ngày.
-// Một con tàu chạy qua lại trên sông, sóng sau lái hiện thành lời hẹn (SITE_FOOTER.shipMessage).
+// ngày tới lễ gần nhất (siteFooter.festivals). Thước 24 giờ cho kéo xem các giờ khác trong ngày.
+// Một con tàu chạy qua lại trên sông, sóng sau lái hiện thành lời hẹn (siteFooter.shipMessage).
 // Tranh: NowScene.jsx, NowShip.jsx (hình), nowStage.js (màu, tàu, khung nhìn), nowMotion.js (chuyển động
 // lặp đều). Giờ cập nhật mỗi phút khi footer ở gần màn hình; tàu và mọi chuyển động chỉ chạy khi ô tranh
 // nằm trong màn hình; tab ẩn thì dừng hết. Mọi thay đổi ghi thẳng vào DOM; React chỉ dựng lại khi sang

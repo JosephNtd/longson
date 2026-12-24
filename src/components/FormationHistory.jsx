@@ -19,24 +19,9 @@ const INK_CAPTION_S = 0.24; // khớp transition của .fhx-ink-word
 // Giữa hai mốc, tấm ảnh trên cùng nhấc nhẹ và thước năm nhích dần theo tay cuộn, báo sắp sang mốc mới.
 const CARD_LEAD = 0.022;
 const RAIL_LEAD = 0.7;
-// Chú thích viết tay bên lề từng trang sổ (song ngữ, thứ tự trang = thứ tự beats).
+// Hình vẽ của từng trang sổ (thứ tự trang = thứ tự beats). Chữ viết tay bên lề nằm trong nội dung (beats[].notes).
 const JOURNAL_PAGES = [
   {
-    notes: [
-      {
-        pos: 'tl',
-        text: { vi: 'Rạch đước ven ba nhánh sông', en: 'Mangrove creeks along three river branches' },
-        arrow: 'down-right',
-      },
-      {
-        pos: 'br',
-        text: {
-          vi: 'Rừng đước, bần, sú, vẹt — nơi cò trắng và tôm cua trú ngụ',
-          en: 'Đước, bần, sú and vẹt mangroves — home to white egrets, shrimp and crabs',
-        },
-        arrow: 'up-left',
-      },
-    ],
     doodle: 'birds',
     sketches: {
       left: '/images/history/sketch-nui-nua.webp',
@@ -45,29 +30,6 @@ const JOURNAL_PAGES = [
     },
   },
   {
-    notes: [
-      {
-        pos: 'tl',
-        text: { vi: 'Ghe buồm cập bến chân núi Nứa', en: 'Sailboats landing at the foot of Nứa Mountain' },
-        arrow: 'down-right',
-      },
-      {
-        pos: 'bl',
-        text: {
-          vi: '* Ông Trần đi chân đất, mặc áo bà ba đen',
-          en: '* Ông Trần went barefoot and wore a black áo bà ba',
-        },
-        compact: true,
-      },
-      {
-        pos: 'br',
-        text: {
-          vi: 'Ghe Sấm: thuyền buồm lớn vượt biển, nay còn lưu tại Nhà Thuyền',
-          en: 'Ghe Sấm: a large seagoing sailboat, still kept today in the Nhà Thuyền (Boat House)',
-        },
-        arrow: 'up-left',
-      },
-    ],
     doodle: 'sail',
     sketches: {
       left: '/images/history/sketch-ghe-sam.webp',
@@ -76,21 +38,6 @@ const JOURNAL_PAGES = [
     },
   },
   {
-    notes: [
-      {
-        pos: 'tr',
-        text: { vi: 'Ruộng muối phơi nắng gió', en: 'Salt fields drying in sun and wind' },
-        arrow: 'down-left',
-      },
-      {
-        pos: 'bl',
-        text: {
-          vi: 'Khai hoang chân núi Nứa, dựng nhà sàn gỗ lập nên ấp Bà Trao xưa',
-          en: 'Clearing the foot of Nứa Mountain and building wooden stilt houses: the old Bà Trao hamlet',
-        },
-        arrow: 'up-right',
-      },
-    ],
     doodle: 'salt',
     sketches: {
       left: '/images/history/sketch-coconut-isle.webp',
@@ -99,26 +46,6 @@ const JOURNAL_PAGES = [
     },
   },
   {
-    notes: [
-      {
-        pos: 'tl',
-        text: { vi: 'Mái ngói âm dương Nhà Lớn 1910', en: 'Yin-yang tiled roofs of Nhà Lớn, 1910' },
-        arrow: 'down-right',
-      },
-      {
-        pos: 'tr',
-        text: { vi: '~ 2 ha · kiến trúc gỗ quý', en: '~ 2 ha · precious-timber architecture' },
-        compact: true,
-      },
-      {
-        pos: 'br',
-        text: {
-          vi: 'Gồm Nhà Thánh, trường học, chợ — Di tích Quốc gia năm 1991',
-          en: 'With the Nhà Thánh, a school and a market — a National Relic since 1991',
-        },
-        arrow: 'up-left',
-      },
-    ],
     doodle: 'star',
     sketches: {
       left: '/images/history/sketch-lantern.webp',
@@ -331,11 +258,6 @@ const ZoomIcon = () => (
   </svg>
 );
 
-const DATELINE_PLACES = {
-  vi: ['Long Sơn,', 'Chân núi Nứa,', 'Ấp Bà Trao,', 'Long Sơn,'],
-  en: ['Long Sơn,', 'Foot of Nứa Mountain,', 'Bà Trao hamlet,', 'Long Sơn,'],
-};
-
 const formatEra = (era) => String(era || '').replace(/\s*-\s*/g, ' – ');
 // Dòng ngày tháng kiểu nhật ký: "Long Sơn, trước năm 1900" / "Long Sơn, before 1900".
 const formatDatelineYear = (era, lang) => {
@@ -348,9 +270,6 @@ const formatDatelineYear = (era, lang) => {
   if (/^Năm\s+/i.test(clean)) return clean.replace(/^Năm\s+/i, 'năm ');
   return clean;
 };
-
-const noteText = (note, lang) =>
-  typeof note.text === 'string' ? note.text : note.text?.[lang] || note.text?.vi || '';
 
 // Chữ hiện lần lượt như đang viết: từ đầu bắt đầu ở giây `from`, từ cuối bắt đầu ở giây `to`.
 // Bước giữa hai từ tự co theo số từ, nên câu dài hay ngắn đều viết xong đúng nhịp.
@@ -371,15 +290,12 @@ const renderHandwrittenWords = (text, from, to) =>
 const FormationHistory = memo(function FormationHistory({
   beats = [],
   onOpenAltView,
-  onOpenDossier,
-  dossierLabel,
 }) {
   const sectionRef = useRef(null);
   const triggerRef = useRef(null);
   const cardRefs = useRef([]);
   const progressRailRef = useRef(null);
   const { lang, t } = useI18n();
-  const datelinePlaces = DATELINE_PLACES[lang] || DATELINE_PLACES.vi;
   const [active, setActive] = useState(0);
   const [lightboxBeat, setLightboxBeat] = useState(null);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -586,7 +502,7 @@ const FormationHistory = memo(function FormationHistory({
           <article key={b.id} className="fhx-stack-item">
             <figure className="fhx-stack-fig">
               <img
-                src={b.photo || b.mobileImage}
+                src={b.photo}
                 alt={b.photoAlt || b.title}
                 loading="lazy"
                 decoding="async"
@@ -619,7 +535,7 @@ const FormationHistory = memo(function FormationHistory({
                   className={`fhx-era-big ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
                   aria-hidden={i !== active}
                 >
-                  <span className="fhx-dateline-place">{datelinePlaces[i] || 'Long Sơn,'}</span>
+                  <span className="fhx-dateline-place">{b.place},</span>
                   <span className="fhx-dateline-year">{formatDatelineYear(b.era, lang)}</span>
                 </div>
               ))}
@@ -659,8 +575,8 @@ const FormationHistory = memo(function FormationHistory({
           </div>
 
           <div className="fhx-deck-col">
-            {JOURNAL_PAGES.map((page, eraIdx) =>
-              (page.notes || [])
+            {beats.map((b, eraIdx) =>
+              (b.notes || [])
                 .filter((n) => n.pos === 'tl' || n.pos === 'tr')
                 .map((note, idx) => (
                   <div
@@ -669,7 +585,7 @@ const FormationHistory = memo(function FormationHistory({
                     aria-hidden="true"
                   >
                     {note.pos === 'tr' && note.arrow && <NoteArrow dir={note.arrow} />}
-                    <span className="fhx-margin-note__text">{noteText(note, lang)}</span>
+                    <span className="fhx-margin-note__text">{note.text}</span>
                     {note.pos === 'tl' && note.arrow && <NoteArrow dir={note.arrow} />}
                   </div>
                 ))
@@ -704,7 +620,7 @@ const FormationHistory = memo(function FormationHistory({
                     {i % 2 === 0 && <PaperclipIcon />}
                     <div className="fhx-card-img-wrap">
                       <img
-                        src={b.photo || b.mobileImage}
+                        src={b.photo}
                         alt={isCurrent ? b.photoAlt || b.title : ''}
                         decoding="async"
                         loading={i < 2 ? 'eager' : 'lazy'}
@@ -720,8 +636,8 @@ const FormationHistory = memo(function FormationHistory({
               })}
             </div>
 
-            {JOURNAL_PAGES.map((page, eraIdx) =>
-              (page.notes || [])
+            {beats.map((b, eraIdx) =>
+              (b.notes || [])
                 .filter((n) => n.pos === 'bl' || n.pos === 'br')
                 .map((note, idx) => (
                   <div
@@ -731,7 +647,7 @@ const FormationHistory = memo(function FormationHistory({
                   >
                     {note.pos === 'br' && note.arrow && <NoteArrow dir={note.arrow} />}
                     <span className="fhx-margin-note__text fhx-margin-note__text--bottom">
-                      {noteText(note, lang)}
+                      {note.text}
                     </span>
                     {note.pos === 'bl' && note.arrow && <NoteArrow dir={note.arrow} />}
                   </div>
@@ -821,7 +737,7 @@ const FormationHistory = memo(function FormationHistory({
             </button>
             <figure className="fhx-lightbox-fig" onClick={(e) => e.stopPropagation()}>
               <img
-                src={lightboxBeat.photo || lightboxBeat.mobileImage}
+                src={lightboxBeat.photo}
                 alt={lightboxBeat.photoAlt || lightboxBeat.title}
               />
               <figcaption className="fhx-lightbox-cap">

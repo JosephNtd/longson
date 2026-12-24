@@ -354,6 +354,8 @@ a:focus-visible,
   display: block;
   width: auto;
   height: 40px;
+  max-width: 100px;
+  object-fit: contain;
 }
 
 .editorial-nav__brand-text {
@@ -380,21 +382,38 @@ a:focus-visible,
 }
 
 @media (max-width: 959px) {
+  /* Nhiều logo hay khẩu hiệu dài thì chữ bên cạnh logo co lại, không đẩy nút menu ra khỏi màn. */
   .editorial-nav__identity {
     gap: 10px;
+    flex-shrink: 1;
   }
 
   .editorial-nav__orgs {
     gap: 6px;
     padding-right: 10px;
+    flex-shrink: 0;
   }
 
   .editorial-nav__org-logo {
     height: 34px;
+    max-width: 56px;
+  }
+
+  .editorial-nav__brand,
+  .editorial-nav__brand-text {
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .editorial-nav__brand-text {
     gap: 2px;
+  }
+
+  .editorial-nav__brand-name,
+  .editorial-nav__brand-slogan {
+    max-width: 100%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
   }
 
   .editorial-nav__brand-slogan {
@@ -3461,6 +3480,11 @@ a:focus-visible,
   cursor: pointer;
 }
 
+/* Lịch trình dài (từ 5 mốc) thì cột bên này cao theo: ảnh bản đồ lấp chỗ thay vì để trống. */
+.print-timetable:has(.timetable-row:nth-child(5)) .tourism-map-portal__preview {
+  max-height: none;
+}
+
 .tourism-map-portal__preview img {
   width: 100%;
   height: 100%;
@@ -3812,6 +3836,9 @@ a:focus-visible,
     display: inline-flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
+    padding-left: 10px;
+    white-space: nowrap;
     pointer-events: auto;
   }
 

@@ -9,10 +9,26 @@ function shortestAngle(deg) {
   return ((((deg % 360) + 540) % 360) - 180);
 }
 
+// Từ 7 món trở lên, chia đều vòng thì hai đĩa bên cạnh lấn vào chú thích của món đang xem. Giãn hai
+// đĩa đó ra 60° (bằng lúc có 6 món), các đĩa còn lại dồn vào phần vòng phía dưới.
+const MIN_GAP_DEG = 60;
+function spreadAngle(deg, stepDeg) {
+  if (stepDeg >= MIN_GAP_DEG) return deg;
+  const abs = Math.abs(deg);
+  const shown = abs <= stepDeg
+    ? (abs / stepDeg) * MIN_GAP_DEG
+    : MIN_GAP_DEG + ((abs - stepDeg) / (180 - stepDeg)) * (180 - MIN_GAP_DEG);
+  return Math.sign(deg) * shown;
+}
+
+// Trên điện thoại, chú thích xếp thành cột ngay trên đĩa. Chỗ chừa sẵn (--wheel-top) vừa cho 4 dòng
+// chính; món nào có chú thích dài hơn thì hạ mâm xuống thêm từng ấy dòng.
+const CALLOUT_LINE_CHARS = 40;
+const CALLOUT_ROWS = 4;
+const calloutRows = (dish) => dish.callouts.reduce((rows, { label }) => rows + Math.ceil(label.length / CALLOUT_LINE_CHARS), 0);
+
 const CulinaryLandSpread = memo(function CulinaryLandSpread({
   landSpread,
-  dossierCtaLabel,
-  onOpenDossier,
 }) {
   const bandRef = useRef(null);
   const wheelSceneRef = useRef(null);
@@ -30,35 +46,14 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
   const calloutTlRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const chicken = landSpread?.chicken;
-  const riverNotes = landSpread?.riverNotes || [];
-
-  const dishes = useMemo(() => {
-    const list = [];
-    if (chicken) {
-      list.push({
-        id: 'ga-nuong',
-        num: '01',
-        tag: chicken.tag || '',
-        name: chicken.dishTitle,
-        image: chicken.image,
-        imageAlt: chicken.imageAlt,
-        detail: chicken.prose,
-        callouts: chicken.callouts || [],
-        sketches: chicken.sketches || null,
-      });
-    }
-    riverNotes.forEach((item) => {
-      list.push({
-        ...item,
-        num: String(list.length + 1).padStart(2, '0'),
-      });
-    });
-    return list;
-  }, [chicken, riverNotes]);
+  const dishes = useMemo(
+    () => (landSpread?.dishes || []).map((dish, idx) => ({ ...dish, num: String(idx + 1).padStart(2, '0') })),
+    [landSpread]
+  );
 
   const count = dishes.length;
   const stepDeg = count > 0 ? 360 / count : 72;
+  const extraRows = Math.max(CALLOUT_ROWS, ...dishes.map(calloutRows)) - CALLOUT_ROWS;
 
   useEffect(() => {
     dishes.forEach((item) => {
@@ -90,7 +85,9 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
         if (!el) return;
         const baseDeg = idx * stepDeg;
         const relDeg = shortestAngle(baseDeg + wheelAngleDeg);
-        const absDeg = Math.abs(relDeg);
+        const shownDeg = spreadAngle(relDeg, stepDeg);
+        const ownDeg = baseDeg + shownDeg - relDeg;
+        const absDeg = Math.abs(shownDeg);
 
         if (absDeg < bestAbs) {
           bestAbs = absDeg;
@@ -99,7 +96,7 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
 
         const inner = el.querySelector('.wheel-platter-upright');
         if (inner) {
-          inner.style.transform = `rotate(${(-baseDeg - wheelAngleDeg).toFixed(2)}deg)`;
+          inner.style.transform = `rotate(${(-ownDeg - wheelAngleDeg).toFixed(2)}deg)`;
         }
 
         const norm = Math.min(1, absDeg / 144);
@@ -107,7 +104,7 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
         const opacity = Math.max(0.18, 1 - Math.pow(norm, 1.15) * 0.8);
         const focus = Math.max(0, Math.min(1, 1 - absDeg / 34));
 
-        el.style.transform = `rotate(${baseDeg.toFixed(2)}deg) translateY(calc(var(--wheel-r) * -1)) scale(${scale.toFixed(3)})`;
+        el.style.transform = `rotate(${ownDeg.toFixed(2)}deg) translateY(calc(var(--wheel-r) * -1)) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(Math.round((1 - norm) * 20) + 1);
         el.style.setProperty('--focus', focus.toFixed(3));
@@ -350,13 +347,18 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
     [count]
   );
 
-  if (!landSpread || !chicken) return null;
+  if (!count) return null;
 
   const currentDish = dishes[activeIdx] || dishes[0];
 
   return (
     <div ref={bandRef} className="land-band">
-      <section ref={wheelSceneRef} className="wheel-scene" aria-label={landSpread.riverTitle}>
+      <section
+        ref={wheelSceneRef}
+        className="wheel-scene"
+        style={{ '--wheel-count': count, '--wheel-extra': extraRows }}
+        aria-label={landSpread.riverTitle}
+      >
         <div className="wheel-stage">
           <header className="wheel-head">
             <span className="wheel-kicker">{landSpread.riverTitle}</span>

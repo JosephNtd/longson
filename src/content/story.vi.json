@@ -1,0 +1,790 @@
+{
+  "brand": {
+    "name": "Long Sơn",
+    "slogan": "Du lịch cộng đồng",
+    "orgLogos": [
+      {
+        "id": "doan",
+        "src": "/images/brand/logo-doan-tncs-hcm.webp",
+        "alt": "Huy hiệu Đoàn TNCS Hồ Chí Minh",
+        "width": 174,
+        "height": 192
+      }
+    ]
+  },
+  "navChapters": [
+    {
+      "id": "chapter-01",
+      "label": "Thông tin"
+    },
+    {
+      "id": "chapter-03",
+      "label": "Du lịch"
+    },
+    {
+      "id": "chapter-04",
+      "label": "Ẩm thực"
+    },
+    {
+      "id": "chapter-05",
+      "label": "Phong tục"
+    }
+  ],
+  "socialLinks": [
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "href": "https://www.facebook.com/"
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "href": "https://www.tiktok.com/"
+    },
+    {
+      "id": "zalo",
+      "label": "Zalo",
+      "href": "https://zalo.me/"
+    },
+    {
+      "id": "survey",
+      "label": "Khảo sát ý kiến",
+      "href": "https://docs.google.com/forms/d/e/1FAIpQLScrLeYGJdE8LJu41WWlQWxfnmMxenNr0tzMUe31LoayCviaZw/viewform"
+    }
+  ],
+  "hero": {
+    "kicker": "KHÁM PHÁ · TRẢI NGHIỆM · CẢM NHẬN",
+    "titleLeft": "Long",
+    "titleRight": "Sơn",
+    "scriptSub": "Hành trình giữa miền sông nước",
+    "desc": "Nơi thiên nhiên, lịch sử và văn hóa hòa quyện, tạo nên một Long Sơn bình dị mà đầy sức sống.",
+    "ctaStart": "Bắt đầu hành trình",
+    "ctaItineraryLine1": "Gợi ý lịch trình",
+    "ctaItineraryLine2": "1 ngày trên đảo",
+    "image": "/images/hero-assets/hero-river.webp",
+    "bgAlt": "Ghe gỗ rẽ sóng trên dòng sông rộng tại xã đảo Long Sơn",
+    "polaroids": [
+      {
+        "image": "/images/places/nha-lon-gate.webp",
+        "caption": "Nhà Lớn Long Sơn"
+      },
+      {
+        "image": "/images/history/history-02-ghesam.webp",
+        "caption": "Ghe buồm cửa biển"
+      }
+    ],
+    "sealBottom": "MIỀN SÔNG NƯỚC",
+    "highlights": [
+      {
+        "num": "01",
+        "kicker": "TỔNG QUAN",
+        "badge": "overview",
+        "title": "Thông tin chung",
+        "sub": "Xã đảo nằm giữa ba nhánh sông lớn",
+        "target": "chapter-01"
+      },
+      {
+        "num": "02",
+        "kicker": "TRẢI NGHIỆM",
+        "badge": "heritage",
+        "title": "Phát triển du lịch",
+        "sub": "Di sản Nhà Lớn, sông nước và sinh thái đước",
+        "target": "chapter-03"
+      },
+      {
+        "num": "03",
+        "kicker": "ĐẶC SẢN",
+        "badge": "river",
+        "title": "Ẩm thực địa phương",
+        "sub": "Hương vị cửa sông Chà Và & chân núi Nứa",
+        "target": "chapter-04"
+      }
+    ]
+  },
+  "generalInfo": {
+    "kicker": "01 · Thông tin chung",
+    "portalTitleLines": [
+      "Một hòn đảo tách phố,",
+      "nhưng không tách dòng chảy."
+    ],
+    "portalImage": "/images/places/rung-duoc.webp",
+    "portalImageAlt": "Rạch nhỏ và dải rừng đước xanh thẫm bao quanh xã đảo Long Sơn",
+    "portalCaption": "Rạch nhỏ và dải rừng ngập mặn bao quanh xã đảo Long Sơn.",
+    "portalLead": "Qua hết dốc cầu Chà Và, một xã đảo rộng khoảng 92 km² hiện ra với ba tầng địa hình hiếm có: lưng tựa núi Nứa, quanh là rừng đước ngập mặn và ba mặt giáp sông lớn.",
+    "contextNote": "Nằm ở cửa ngõ phía Tây Nam (thuộc TP. Hồ Chí Minh mở rộng), Long Sơn gồm hai đảo chính là Long Sơn và Gò Găng, tách biệt vừa đủ để giữ nhịp sống chậm nhưng vẫn nối thẳng với vùng kinh tế biển Đông Nam Bộ.",
+    "stats": [
+      {
+        "value": "~92 km²",
+        "label": "Tổng diện tích xã đảo (Long Sơn & Gò Găng)"
+      },
+      {
+        "value": "Núi Nứa · 138 m",
+        "label": "Điểm tựa sườn Đông chắn gió biển"
+      },
+      {
+        "value": "3 dòng sông",
+        "label": "Sông Chà Và, sông Rạng, sông Dinh ôm quanh"
+      },
+      {
+        "value": "~88 km · 2 giờ",
+        "label": "Từ trung tâm TP.HCM qua QL51 & cầu Chà Và"
+      }
+    ],
+    "formationLowPoly": {
+      "beats": [
+        {
+          "id": "wilderness",
+          "place": "Long Sơn",
+          "era": "Trước 1900",
+          "title": "Đảo đước hoang vu giữa ba nhánh sông",
+          "caption": "Bao quanh bởi sông Chà Và, sông Rạng và sông Dinh, vùng đất chân núi Nứa xưa chỉ có rừng ngập mặn rậm rạp và vài xóm chài thưa thớt.",
+          "photo": "/images/history/history-01-wilderness.webp",
+          "photoAlt": "Rừng đước ngập mặn và ba nhánh sông Long Sơn trong sương sớm",
+          "notes": [
+            {
+              "pos": "tl",
+              "arrow": "down-right",
+              "text": "Rạch đước ven ba nhánh sông"
+            },
+            {
+              "pos": "br",
+              "arrow": "up-left",
+              "text": "Rừng đước, bần, sú, vẹt — nơi cò trắng và tôm cua trú ngụ"
+            }
+          ]
+        },
+        {
+          "id": "departure",
+          "place": "Chân núi Nứa",
+          "era": "Năm 1900",
+          "title": "Đoàn thuyền Ông Trần cập bến núi Nứa",
+          "caption": "Sau nhiều năm lánh nạn ở miền Đông, ông Lê Văn Mưu (Ông Trần, quê Hà Tiên) cùng khoảng 20 người trong gia tộc đi ghe buồm, trong đó có chiếc Ghe Sấm, dạt về vùng đảo hoang vu này.",
+          "photo": "/images/history/history-02-ghesam.webp",
+          "photoAlt": "Đoàn ghe buồm gỗ tiến về chân núi Nứa",
+          "notes": [
+            {
+              "pos": "tl",
+              "arrow": "down-right",
+              "text": "Ghe buồm cập bến chân núi Nứa"
+            },
+            {
+              "pos": "bl",
+              "compact": true,
+              "text": "* Ông Trần đi chân đất, mặc áo bà ba đen"
+            },
+            {
+              "pos": "br",
+              "arrow": "up-left",
+              "text": "Ghe Sấm: thuyền buồm lớn vượt biển, nay còn lưu tại Nhà Thuyền"
+            }
+          ]
+        },
+        {
+          "id": "ba-trao-stilt",
+          "place": "Ấp Bà Trao",
+          "era": "1901 - 1909",
+          "title": "Khẩn hoang lập ấp Bà Trao",
+          "caption": "Gia tộc Ông Trần cùng những cư dân từ nhiều nơi tìm về dựng những ngôi nhà sàn gỗ đầu tiên, phát rẫy, làm muối và đánh bắt ven bờ. Xóm nhỏ ấy dần hình thành ấp Bà Trao, tên gọi xưa của xã Long Sơn.",
+          "photo": "/images/history/history-03-batrao.webp",
+          "photoAlt": "Nhà sàn gỗ ven rạch đước và ruộng muối buổi đầu khai hoang",
+          "notes": [
+            {
+              "pos": "tr",
+              "arrow": "down-left",
+              "text": "Ruộng muối phơi nắng gió"
+            },
+            {
+              "pos": "bl",
+              "arrow": "up-right",
+              "text": "Khai hoang chân núi Nứa, dựng nhà sàn gỗ lập nên ấp Bà Trao xưa"
+            }
+          ]
+        },
+        {
+          "id": "nha-lon-1910",
+          "place": "Long Sơn",
+          "era": "1910 - 1929",
+          "title": "Khởi dựng quần thể Nhà Lớn Long Sơn",
+          "caption": "Năm 1910, Ông Trần khởi công xây Nhà Thánh rồi mở rộng dần gần hai thập kỷ thành quần thể Nhà Lớn, nơi sinh hoạt cộng đồng và giữ nếp sống nghĩa tình của cư dân đảo.",
+          "photo": "/images/history/history-04-nhalon.webp",
+          "photoAlt": "Hàng cột gỗ và mái ngói âm dương Nhà Lớn Long Sơn",
+          "notes": [
+            {
+              "pos": "tl",
+              "arrow": "down-right",
+              "text": "Mái ngói âm dương Nhà Lớn 1910"
+            },
+            {
+              "pos": "tr",
+              "compact": true,
+              "text": "~ 2 ha · kiến trúc gỗ quý"
+            },
+            {
+              "pos": "br",
+              "arrow": "up-left",
+              "text": "Gồm Nhà Thánh, trường học, chợ — Di tích Quốc gia năm 1991"
+            }
+          ]
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hs-nha-lon",
+          "label": "Nhà Lớn Long Sơn",
+          "era": "1910 - 1929",
+          "detail": "Khởi công từ Nhà Thánh năm 1910, quần thể xây bằng gỗ quý và ngói âm dương theo lối cổ Nam Bộ, gồm khu đền thờ, nhà hội, trường học và dãy phố cho cư dân."
+        },
+        {
+          "id": "hs-stilt",
+          "label": "Nhà sàn ấp Bà Trao",
+          "era": "1901 - 1909",
+          "detail": "Những ngôi nhà sàn đầu tiên dựng cao trên cột gỗ để tránh con nước lên xuống, lợp lá dừa nước thoáng mát, liên kết bằng cầu gỗ nhỏ giữa các hộ gia tộc."
+        },
+        {
+          "id": "hs-ghe-sam",
+          "label": "Ghe Sấm gỗ buồm lá",
+          "era": "Năm 1900",
+          "detail": "Con thuyền buồm gỗ chở khoảng 20 người gia tộc Ông Trần cùng nông cụ, lương thực vượt cửa biển miền Đông về khai hoang vùng chân núi Nứa."
+        }
+      ]
+    },
+    "formationDiorama": {
+      "kicker": "Lịch sử Long Sơn · Theo dòng thời gian",
+      "title": "Quá trình hình thành xã đảo",
+      "scrollHint": "Cuộn để lướt máy quay qua năm nhịp lịch sử",
+      "beats": [
+        {
+          "id": "wilderness",
+          "num": "01",
+          "era": "Trước 1900",
+          "title": "Đảo đước hoang vu giữa ba nhánh sông",
+          "caption": "Bao quanh bởi sông Chà Và, sông Rạng và sông Dinh, vùng đất chân núi Nứa xưa chỉ có rừng ngập mặn rậm rạp, đàn cò sải cánh và vài xóm chài thưa thớt.",
+          "image": "/images/story/story-01-wilderness.webp",
+          "alt": "Tranh thủy mặc đảo đước Long Sơn hoang sơ trước năm 1900"
+        },
+        {
+          "id": "departure",
+          "num": "02",
+          "era": "Năm 1900",
+          "title": "Đoàn thuyền Ông Trần cập bến núi Nứa",
+          "caption": "Sau nhiều năm lánh nạn ở miền Đông, ông Lê Văn Mưu (Ông Trần, quê Hà Tiên) cùng khoảng 20 người trong gia tộc đi trên đoàn thuyền buồm, trong đó có chiếc Ghe Sấm, dạt về vùng đảo hoang vu này.",
+          "image": "/images/story/story-02-departure.webp",
+          "alt": "Tranh thủy mặc đoàn người Ông Trần đi ghe buồm tìm về chân núi Nứa"
+        },
+        {
+          "id": "settlement",
+          "num": "03",
+          "era": "1900 - 1929",
+          "title": "Lập ấp Bà Trao, khởi dựng quần thể Nhà Lớn",
+          "caption": "Gia tộc Ông Trần cùng bà con tứ xứ dựng những mái nhà sàn gỗ đầu tiên lập ấp Bà Trao. Từ năm 1910 đến 1929, quần thể Nhà Lớn dần thành hình dưới sườn núi Nứa làm gốc rễ cộng đồng.",
+          "image": "/images/story/story-03-nha-lon.webp",
+          "alt": "Tranh thủy mặc người dân dựng ấp Bà Trao và quần thể Nhà Lớn Long Sơn"
+        },
+        {
+          "id": "bridges",
+          "num": "04",
+          "era": "2011",
+          "title": "Cầu Chà Và hoàn thành, nối đảo vào đất liền",
+          "caption": "Cầu Chà Và dài hơn 1,1 km cùng cầu Gò Găng khánh thành cuối năm 2011, mở thông trục giao thông nối xã đảo với đất liền và xóa thế cô lập hơn một thế kỷ.",
+          "image": "/images/story/story-04-bridge.webp",
+          "alt": "Tranh thủy mặc cầu Chà Và bắc qua sông nối liền Long Sơn với đất liền",
+          "miniPhotos": [
+            {
+              "src": "/images/places/rung-duoc.webp",
+              "label": "Rạch đước"
+            },
+            {
+              "src": "/images/places/nha-lon-gate.webp",
+              "label": "Cổng Nhà Lớn"
+            },
+            {
+              "src": "/images/places/be-hau.webp",
+              "label": "Bè hàu Chà Và"
+            },
+            {
+              "src": "/images/places/industry-bridge.webp",
+              "label": "Nhịp cầu nối bờ"
+            }
+          ]
+        },
+        {
+          "id": "industry",
+          "num": "05",
+          "era": "Hôm nay",
+          "title": "Khu công nghiệp và cảng biển bên khoảng xanh bản địa",
+          "caption": "Các tổ hợp lọc hóa dầu và bến cảng vươn lên ở rìa hạ lưu, đứng song hành cùng nếp sống Nhà Lớn và màu xanh núi Nứa.",
+          "image": "/images/story/story-05-industry.webp",
+          "alt": "Tranh thủy mặc toàn cảnh khu công nghiệp và cảng biển ven đảo Long Sơn"
+        }
+      ]
+    }
+  },
+  "tourismSection": {
+    "kicker": "02 · Phát triển du lịch",
+    "heading": "Từ sức hút bản địa đến định hướng du lịch xanh 2030",
+    "lead": "Cách TP.HCM khoảng 2 giờ di chuyển qua QL51 và cầu Chà Và, Long Sơn hướng tới mô hình du lịch cộng đồng gắn bảo tồn: giữ nếp Nhà Lớn, mở rộng trải nghiệm làng nghề và bảo vệ vùng đệm rừng ngập mặn.",
+    "itineraryKicker": "Gợi ý 1 ngày chậm trên đảo",
+    "portal": {
+      "kicker": "Bản đồ đảo Long Sơn",
+      "title": "Khám phá điểm dừng",
+      "desc": "Một vài điểm đến thú vị ở Long Sơn"
+    },
+    "sunset": {
+      "image": "/images/places/sunset-rafts.webp",
+      "alt": "Hoàng hôn ánh đồng buông xuống dãy nhà bè ven sông",
+      "kicker": "Du lịch bền vững · Sông Chà Và",
+      "headlineLines": [
+        "Nước đầy lòng sông,",
+        "đèn nhà bè bắt đầu lên."
+      ],
+      "prose": "Giữ lại khoảng tĩnh cho rừng đước và mặt nước là cách Long Sơn tạo sức hút riêng giữa làn sóng đô thị hóa ven biển.",
+      "moments": [
+        "17:30 · Đỉnh triều lên",
+        "18:15 · Làng bè lên đèn",
+        "19:00 · Qua cầu Chà Và về phố"
+      ]
+    }
+  },
+  "tourismMetrics": [
+    {
+      "value": "15.000 – 20.000+",
+      "label": "Lượt khách mỗi kỳ lễ Vía Ông Trần (20/2 ÂL) & Trùng Cửu (9/9 ÂL)"
+    },
+    {
+      "value": "~90 ha",
+      "label": "Diện tích đồng muối mùa khô (tháng 9 – tháng 3 Âm lịch)"
+    },
+    {
+      "value": "~2 giờ",
+      "label": "Di chuyển từ TP.HCM qua QL51 & cầu Chà Và cho chuyến đi cuối tuần"
+    }
+  ],
+  "tourismTriptych": [
+    {
+      "id": "current-appeal",
+      "num": "01",
+      "tabLabel": "01 · Sức hút sẵn có",
+      "kicker": "Hiện tại · Nền tảng bản địa",
+      "title": "Từ di sản Nhà Lớn đến làng bè cửa sông",
+      "summary": "Quần thể kiến trúc gỗ Nhà Lớn (~2 ha) đón hàng vạn khách hành hương mỗi dịp lễ lớn với cơm chay và chỗ nghỉ miễn phí; bên ngoài là làng bè nuôi hàu trên sông Chà Và, ~90 ha ruộng muối mùa khô cùng không gian yên ả quanh núi Nứa và hồ Mang Cá.",
+      "highlight": "Giữ trọn nếp cộng đồng không thương mại hóa đại trà.",
+      "image": "/images/places/nha-lon-gate.webp",
+      "imageAlt": "Cổng tam quan quần thể di tích Nhà Lớn Long Sơn dưới chân núi Nứa"
+    },
+    {
+      "id": "expanding-experiences",
+      "num": "02",
+      "tabLabel": "02 · Mở rộng trải nghiệm",
+      "kicker": "Chuyển dịch · Từ \"ghé trưa\" sang \"ở lại\"",
+      "title": "Theo chân diêm dân, kéo lồng hàu và nghỉ nhà vườn",
+      "summary": "Thay vì chỉ đến ăn hải sản trên bè rồi về trong ngày, du lịch Long Sơn đang mở rộng chuỗi trải nghiệm gắn với đời sống thật: sáng thăm ruộng muối kết tinh dưới nắng, trưa kéo lồng hàu cùng chủ bè, chiều chèo xuồng qua rạch đước hoặc đi bộ sườn núi Nứa và nghỉ đêm tại homestay nhà vườn.",
+      "highlight": "Biến sinh kế ngư dân và diêm dân thành trải nghiệm tự nhiên.",
+      "image": "/images/places/be-hau.webp",
+      "imageAlt": "Nhà bè nuôi hàu dọc sông Chà Và đón khách tham quan trải nghiệm"
+    },
+    {
+      "id": "sustainable-2030",
+      "num": "03",
+      "tabLabel": "03 · Tầm nhìn 2030",
+      "kicker": "Định hướng · Văn hóa – Sinh thái – Sinh kế",
+      "title": "Cộng đồng làm chủ và giữ vùng đệm xanh",
+      "summary": "Định hướng dài hạn đặt người dân địa phương làm chủ thể cung cấp dịch vụ quy mô vừa, ưu tiên du lịch xanh ít bê tông hóa. Các dải rừng ngập mặn ven ba nhánh sông được bảo vệ nghiêm ngặt làm vùng đệm sinh thái tách bạch với khu công nghiệp, gắn bảo tồn với hấp thụ carbon.",
+      "highlight": "Giữ mảng xanh tự nhiên ven cửa biển.",
+      "image": "/images/places/rung-duoc.webp",
+      "imageAlt": "Hệ sinh thái rừng đước ngập mặn ven sông Long Sơn"
+    }
+  ],
+  "dayItinerary": [
+    {
+      "id": "khoi-hanh",
+      "time": "07:30",
+      "title": "Rời TP.HCM theo cao tốc / QL51",
+      "detail": "Qua cầu Gò Găng, cầu Chà Và vào xã đảo trong khoảng 2 giờ."
+    },
+    {
+      "id": "nha-lon",
+      "time": "09:30",
+      "title": "Nhà Lớn Long Sơn & đồng muối",
+      "detail": "Tham quan quần thể gỗ cổ dưới chân núi Nứa; ghé ruộng muối nếu đi vào mùa khô."
+    },
+    {
+      "id": "lang-be",
+      "time": "11:45",
+      "title": "Đi đò ra làng bè sông Chà Và",
+      "detail": "Xem lồng nuôi hàu và dùng bữa trưa hải sản ngay trên sàn gỗ giữa sông."
+    },
+    {
+      "id": "hoang-hon",
+      "time": "15:30",
+      "title": "Rạch đước, Hồ Mang Cá & hoàng hôn",
+      "detail": "Đi bộ hoặc chèo xuồng quanh vùng rừng ngập mặn, ngắm chiều xuống trên bến sông."
+    }
+  ],
+  "culinaryShowcase": {
+    "sectionKicker": "03 · Ẩm thực địa phương",
+    "sectionTitle": "Hương vị cửa sông Chà Và & chân núi Nứa",
+    "riverStops": [
+      "Xuôi dòng Chà Và · Nước lớn vào bè",
+      "Bãi bồi cửa sông · Cọc vẹm xanh"
+    ],
+    "seasonLabel": "Mùa vụ & Vị đặc trưng",
+    "hoverHint": "Rê ngang trên đĩa để xoay xem",
+    "bridgeStopLabel": "Cập bến Chà Và · Lên bờ chân Núi Nứa",
+    "featuredDishes": [
+      {
+        "id": "hau-sua",
+        "num": "01",
+        "origin": "Lồng bè sông Chà Và",
+        "title": "Hàu sữa nướng mỡ hành",
+        "poeticLine": "Hàu nuôi tự nhiên bằng phù sa cửa sông, vừa kéo từ lồng lên là tách vỏ ngay tại chỗ. Đặt lên vỉ than hoa cho mép hàu vừa săn lại, rưới mỡ hành sôi lăn tăn, rắc hành phi vàng giòn, đậu phộng giã dập và lát ớt đỏ dùng nóng giữa gió sông.",
+        "marginalNote": "Mùa khô từ tháng 11 đến tháng 4 âm lịch là lúc hàu chắc thịt và béo ngọt nhất.",
+        "frames": [
+          {
+            "image": "/images/culinary/oyster-step-1.webp",
+            "alt": "Hàu sữa Long Sơn vừa tách vỏ tươi sống"
+          },
+          {
+            "image": "/images/culinary/oyster-step-2.webp",
+            "alt": "Hàu sữa trên vỉ than với lớp mỡ hành đầu tiên"
+          },
+          {
+            "image": "/images/culinary/oyster-step-3.webp",
+            "alt": "Hàu sữa sôi mỡ hành và hành phi vàng giòn"
+          },
+          {
+            "image": "/images/culinary/oyster-step-4.webp",
+            "alt": "Hàu sữa nướng mỡ hành đậu phộng ăn kèm rau răm và chanh"
+          }
+        ],
+        "watermark": "HÀU SỮA SÔNG CHÀ VÀ · NƯỚC LỢ PHÙ SA · HÀU SỮA SÔNG CHÀ VÀ · ",
+        "fieldPrints": [
+          {
+            "src": "/images/places/be-hau.webp",
+            "alt": "Làng bè nuôi hàu trên sông Chà Và, Long Sơn",
+            "caption": "Lồng bè sông Chà Và"
+          },
+          {
+            "src": "/images/culinary/oyster-dish.webp",
+            "alt": "Hàu sữa Long Sơn tươi vừa tách vỏ",
+            "caption": "Hàu tươi tại bè"
+          }
+        ]
+      },
+      {
+        "id": "so-huyet",
+        "num": "02",
+        "origin": "Bãi bồi cửa sông",
+        "title": "Sò huyết nướng sốt me",
+        "poeticLine": "Sò huyết bãi bồi Long Sơn con to và dày thịt. Người trên bè chỉ nướng vừa chín tới để giữ nguyên phần huyết đỏ ngọt, rồi áo qua lớp nước cốt me rim tỏi sánh mịn, thêm hành phi giòn, đậu phộng và rau răm chấm muối tiêu chanh.",
+        "marginalNote": "Thịt sò giòn ngọt tự nhiên, cân bằng giữa vị chua thanh của me và hương thơm hành phi.",
+        "frames": [
+          {
+            "image": "/images/culinary/cockle-step-1.webp",
+            "alt": "Sò huyết Chà Và tươi tách nửa vỏ"
+          },
+          {
+            "image": "/images/culinary/cockle-step-2.webp",
+            "alt": "Sò huyết nướng sơ trên bếp than hoa"
+          },
+          {
+            "image": "/images/culinary/cockle-step-3.webp",
+            "alt": "Sò huyết áo sốt me tỏi sánh mịn và hành phi"
+          },
+          {
+            "image": "/images/culinary/cockle-step-4.webp",
+            "alt": "Sò huyết nướng sốt me hoàn thiện với đậu phộng và rau răm"
+          }
+        ],
+        "watermark": "SÒ HUYẾT BÃI BỒI · SỐT ME HÀNH PHI · SÒ HUYẾT BÃI BỒI · ",
+        "fieldPrints": [
+          {
+            "src": "/images/places/sunset-rafts.webp",
+            "alt": "Bãi bồi và dãy nhà bè Long Sơn lúc nước lên",
+            "caption": "Nhà bè cửa sông"
+          },
+          {
+            "src": "/images/places/hero-river.webp",
+            "alt": "Dòng nước lợ cửa sông Chà Và",
+            "caption": "Nước lớn Chà Và"
+          }
+        ]
+      },
+      {
+        "id": "vem-xanh",
+        "num": "03",
+        "origin": "Cọc gỗ quanh nhà bè",
+        "title": "Vẹm xanh nướng sả mỡ hành",
+        "poeticLine": "Vẹm xanh bám tự nhiên quanh những dãy cọc gỗ vùng nước lợ, phần thịt vàng cam dai giòn đặc trưng. Khi lên vỉ than ấm cùng vài lát sả thái mỏng, tinh dầu sả quyện với mỡ hành và đậu phộng rang tạo nên hương thơm rất riêng của mâm cơm sàn bè.",
+        "marginalNote": "Thớ thịt săn chắc, hậu vị thanh ngọt và thoảng hương sả tươi cùng lá húng quế.",
+        "frames": [
+          {
+            "image": "/images/culinary/mussel-step-1.webp",
+            "alt": "Vẹm xanh Long Sơn tách nửa vỏ lộ thịt vàng cam"
+          },
+          {
+            "image": "/images/culinary/mussel-step-2.webp",
+            "alt": "Vẹm xanh làm nóng cùng lát sả tươi và mỡ hành"
+          },
+          {
+            "image": "/images/culinary/mussel-step-3.webp",
+            "alt": "Vẹm xanh sôi mỡ hành và hành phi giòn"
+          },
+          {
+            "image": "/images/culinary/mussel-step-4.webp",
+            "alt": "Vẹm xanh nướng sả mỡ hành rắc đậu phộng và húng quế"
+          }
+        ],
+        "watermark": "VẸM XANH CỌC BÈ · SẢ TƯƠI MỠ HÀNH · VẸM XANH CỌC BÈ · ",
+        "fieldPrints": [
+          {
+            "src": "/images/places/mangrove-roots.webp",
+            "alt": "Rễ đước ngập mặn và vùng nước lợ Long Sơn",
+            "caption": "Rễ đước nước lợ"
+          },
+          {
+            "src": "/images/places/rung-duoc.webp",
+            "alt": "Hệ sinh thái rừng đước ven sông Long Sơn",
+            "caption": "Rạch đước Long Sơn"
+          }
+        ]
+      }
+    ],
+    "landSpread": {
+      "riverTitle": "Mâm cơm bên dòng nước lợ",
+      "riverLead": "Ngoài hải sản nướng trên vỉ than, bữa ăn ở Long Sơn nối tiếp bằng những món mộc mạc của cửa sông Chà Và và sông Dinh.",
+      "wheelWatermark": "GÀ NƯỚNG CƠM LAM · GỎI CÁ ĐỐI · LẨU CÁ BỚP · CHÁO HÀU NỒI ĐẤT · CÁ DỨA MỘT NẮNG · ",
+      "dishes": [
+        {
+          "id": "ga-nuong",
+          "tag": "Chân Núi Nứa",
+          "name": "Gà nướng Long Sơn & cơm lam ống tre",
+          "image": "/images/culinary/grilled-chicken.webp",
+          "imageAlt": "Gà nướng Long Sơn da vàng giòn ăn cùng cơm lam ống tre",
+          "detail": "Rời mặt nước bước lên triền đất dưới chân núi Nứa, mùi khói bếp lại chuyển sang hương gà thả vườn nướng than hoa. Da gà vàng rộm, thịt chắc, ăn cùng cơm lam dẻo thơm trong ống tre tươi và chén muối ớt chanh giã tay.",
+          "callouts": [
+            {
+              "side": "left-top",
+              "label": "Gà thả vườn chân Núi Nứa",
+              "sub": "Nướng than hoa cho lớp da vàng giòn"
+            },
+            {
+              "side": "right-bottom",
+              "label": "Cơm lam ống tre tươi",
+              "sub": "Gạo nếp dẻo thơm quyện mùi tre non"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/com-lam.svg",
+            "right": "/images/sketches/chen-muoi-ot.svg"
+          }
+        },
+        {
+          "id": "goi-ca-doi",
+          "tag": "Khai vị bè nổi",
+          "name": "Gỏi cá đối trộn thính rau rừng",
+          "image": "/images/culinary/goi-ca-doi.webp",
+          "imageAlt": "Gỏi cá đối trộn thính ăn kèm rau rừng và nước mắm nhĩ",
+          "detail": "Cá đối tươi lọc phi lê tái chanh, trộn thính gạo rang thơm, cuốn bánh tráng cùng lá đinh lăng, cóc non và chén nước mắm nhĩ pha ớt tỏi.",
+          "callouts": [
+            {
+              "side": "left-mid",
+              "label": "Cá đối cửa sông tái chanh",
+              "sub": "Lọc phi lê giữ độ ngọt thanh"
+            },
+            {
+              "side": "right-top",
+              "label": "Thính gạo & lá đinh lăng",
+              "sub": "Cuốn bánh tráng cùng cóc non"
+            },
+            {
+              "side": "right-bottom",
+              "label": "Nước mắm nhĩ miền biển",
+              "sub": "Vị mặn dịu dậy hương thính"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/dinh-lang-coc.svg",
+            "right": "/images/sketches/mam-nhi-toi-ot.svg"
+          }
+        },
+        {
+          "id": "lau-ca-bop",
+          "tag": "Nồi nóng giữa bè",
+          "name": "Lẩu cá bớp măng chua",
+          "image": "/images/culinary/lau-ca-bop.webp",
+          "imageAlt": "Nồi lẩu cá bớp nấu măng chua nóng hổi trên bàn gỗ",
+          "detail": "Cá bớp nuôi lồng bè trên dòng nước chảy nên thịt dày, da giòn và không tanh; nấu ngót với cà chua, thơm hoặc măng chua cùng rau muống đồng.",
+          "callouts": [
+            {
+              "side": "left-top",
+              "label": "Cá bớp nuôi lồng dòng chảy",
+              "sub": "Thịt dày chắc, lớp da giòn béo"
+            },
+            {
+              "side": "right-mid",
+              "label": "Nước dùng măng chua & thơm",
+              "sub": "Chua thanh dịu hẳn độ béo cá"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/ca-bop-thom.svg",
+            "right": "/images/sketches/ca-chua-keo-neo.svg"
+          }
+        },
+        {
+          "id": "chao-hau",
+          "tag": "Chiều gió cửa sông",
+          "name": "Cháo hàu đậu xanh nồi đất",
+          "image": "/images/culinary/chao-hau.webp",
+          "imageAlt": "Cháo hàu đậu xanh nấu trong nồi đất rắc tiêu và hành lá",
+          "detail": "Nồi cháo gạo rang nấu cùng đậu xanh vỡ và thịt hàu sữa tươi, rắc nhiều tiêu sọ và hành lá, rất hợp ăn nóng vào những buổi chiều gió lớn trên bè.",
+          "callouts": [
+            {
+              "side": "left-mid",
+              "label": "Hàu sữa béo kéo tại lồng",
+              "sub": "Giữ nguyên độ mập ngọt trong cháo"
+            },
+            {
+              "side": "right-bottom",
+              "label": "Gạo rang đậu xanh nồi đất",
+              "sub": "Giữ nóng lâu giữa chiều gió sông"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/nieu-dat-chao-hau.svg",
+            "right": "/images/sketches/dua-tieu-hanh.svg"
+          }
+        },
+        {
+          "id": "ca-dua",
+          "tag": "Cơm nhà Long Sơn",
+          "name": "Cá dứa một nắng & kho tộ",
+          "image": "/images/culinary/ca-dua.webp",
+          "imageAlt": "Cá dứa kho tộ đất và cá dứa một nắng chiên vàng",
+          "detail": "Loài cá da trơn sống ở vùng nước lợ giàu trái bần và mắm; thịt trắng béo thanh, kho tiêu nóng ăn cơm hay phơi một nắng đem về đều giữ vị ngọt riêng.",
+          "callouts": [
+            {
+              "side": "left-top",
+              "label": "Cá dứa nước lợ ăn trái bần",
+              "sub": "Thịt trắng mịn, lớp mỡ thanh"
+            },
+            {
+              "side": "left-bottom",
+              "label": "Phơi một nắng gió biển",
+              "sub": "Săn dẻo, hợp mua làm quà"
+            },
+            {
+              "side": "right-mid",
+              "label": "Kho tộ nước màu dừa",
+              "sub": "Thấm đẫm ăn cùng cơm nóng"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/ca-dua-phoi.svg",
+            "right": "/images/sketches/muoi-hot-gung.svg"
+          }
+        }
+      ]
+    }
+  },
+  "customsSection": {
+    "kicker": "04 · Phong tục tập quán",
+    "heading": "Nếp sống Đạo Ông Trần dưới mái ngói âm dương 1910",
+    "caption": "Di tích kiến trúc nghệ thuật Quốc gia · Nhà Lớn Long Sơn (Đền Ông Trần)",
+    "quoteSource": "Đạo Ông Trần · Xã đảo Long Sơn"
+  },
+  "customsRitual": {
+    "threshold": {
+      "image": "/images/places/nha-lon-gate.webp",
+      "imageAlt": "Cổng Nhà Lớn Long Sơn với mái ngói, hai cột câu đối đỏ và cánh cửa mở vào bên trong",
+      "kicker": "Trước ngưỡng cửa Nhà Lớn",
+      "script": "Đầu đội trời, chân đạp đất.",
+      "note": "Người theo Đạo Ông Trần để đầu trần, búi tóc, đi chân không. Như họ, ta để đôi guốc lại phía sau rồi mới bước vào.",
+      "clogsNote": "đôi guốc ở lại"
+    },
+    "hall": {
+      "kicker": "Bên trong Nhà Lớn",
+      "title": "Bốn nếp sống, soi bằng một ngọn nến",
+      "silence": "Không chuông mõ, không kinh kệ. Người ta chỉ lặng lẽ dâng cơm chay."
+    },
+    "casket": {
+      "kicker": "Chiếc áo quan dùng chung",
+      "title": "Một chiếc áo quan cho cả làng",
+      "steps": [
+        {
+          "tag": "Tre lồ ô",
+          "text": "Nắp đan bằng tre lồ ô, viền tre, đáy là một phiến gỗ. Hơn trăm năm nay, người theo Đạo Ông Trần ở Long Sơn dùng chung chiếc áo quan này."
+        },
+        {
+          "tag": "Sáp đèn cầy",
+          "text": "Màu đỏ thẫm của nó không phải nước sơn. Người ta kể màu đỏ ấy đến từ sáp đèn cầy tan chảy."
+        },
+        {
+          "tag": "Đi và về",
+          "text": "Nhà có tang đến Nhà Lớn thỉnh áo quan về khâm liệm. Ra tới huyệt, thi hài được hạ xuống bằng dây vải trắng, còn áo quan được đưa trở về Nhà Lớn."
+        },
+        {
+          "tag": "Ngang hàng",
+          "text": "Giàu hay nghèo, thường dân hay chức sắc, lúc về với đất đều ngang hàng. Nhà có tang đỡ tốn kém, tang lễ bớt rườm rà, rừng cũng không phải đốn thêm cây."
+        }
+      ],
+      "loopOut": "thỉnh về khâm liệm",
+      "loopBack": "trả về Nhà Lớn",
+      "stat": "Hơn 100 năm · cả ngàn lần đưa tiễn"
+    },
+    "farewell": {
+      "note": "xỏ lại đôi guốc, ra về"
+    }
+  },
+  "customsPillars": [
+    {
+      "num": "01",
+      "title": "Áo bà ba đen, búi tóc & đi chân trần",
+      "detail": "Người theo Đạo Ông Trần giữ lối ăn mặc giản dị, đi chân đất trong khuôn viên Nhà Lớn để giữ sự thanh sạch và hòa đồng."
+    },
+    {
+      "num": "02",
+      "title": "Đãi cơm chay & không thương mại hóa",
+      "detail": "Nhà Lớn mở cửa tự do quanh năm, không bán vé, không hàng rong bên trong và sẵn sàng mời khách phương xa dùng bữa cơm nghĩa tình."
+    },
+    {
+      "num": "03",
+      "title": "Chiếc quan tài tre dùng chung",
+      "detail": "Nét nhân văn độc đáo: người mất được đưa tiễn bằng một chiếc bao quan bằng tre dùng chung rồi an táng gọn giản, xóa nhòa ranh giới giàu nghèo."
+    },
+    {
+      "num": "04",
+      "title": "Lễ Vía Ông Trần (20/2) & Trùng Cửu (9/9 Âm lịch)",
+      "detail": "Hai ngày hội lớn nhất năm quy tụ hàng vạn người dân và du khách thập phương về tưởng niệm tiền nhân khai phá đảo."
+    }
+  ],
+  "heritageQuote": "Giữa những đổi thay của cầu đường và công nghiệp mới, người Long Sơn vẫn giữ nguyên nếp đi chân trần vào sân Nhà Lớn, đãi khách bát cơm chay miễn phí và giữ sự bình đẳng đến tận cuối đời.",
+  "siteFooter": {
+    "colophonLeft": "Long Sơn · TP. Hồ Chí Minh",
+    "colophonRight": "Ghi chép từ vùng cửa sông",
+    "copyright": "© 2026 Thiết kế bởi Đoàn - Hội Trường Cao đẳng Công nghệ Thủ Đức",
+    "festivals": [
+      {
+        "id": "via-ong-tran",
+        "name": "lễ Vía Ông Trần",
+        "lunarDay": 20,
+        "lunarMonth": 2
+      },
+      {
+        "id": "trung-cuu",
+        "name": "lễ Trùng Cửu",
+        "lunarDay": 9,
+        "lunarMonth": 9
+      }
+    ],
+    "shipMessage": [
+      "Hẹn một ngày ghé đảo,",
+      "nghe gió sông qua cầu Chà Và."
+    ],
+    "seal": {
+      "ringText": "XÃ ĐẢO LONG SƠN • CỬA SÔNG CHÀ VÀ •",
+      "centerTitle": "LONG SƠN",
+      "centerSub": "TỪ NĂM 1910"
+    }
+  }
+}

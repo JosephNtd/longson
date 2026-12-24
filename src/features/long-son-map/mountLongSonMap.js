@@ -17,6 +17,7 @@ import { createWebglMap } from './engine/webglMap.js';
 import { createAtmosphereEngine } from './engine/atmosphere.js';
 import { createChronicleView } from './ui/chronicleView.js';
 import { createMapMarkup } from './ui/mapTemplate.js';
+import { esc } from './ui/escapeHtml.js';
 import { createMapTranslator, ALL_CATEGORIES } from './config/mapI18n.js';
 
 export async function mountLongSonMap(container, userConfig = {}) {
@@ -555,7 +556,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     if (storySwapTimer) { clearTimeout(storySwapTimer); storySwapTimer = null; }
 
     const applyContent = () => {
-      if (storyMeta) storyMeta.textContent = `${wp.id} · ${catLabel(wp.category) || tr('places')}`;
+      if (storyMeta) storyMeta.textContent = `${wp.num} · ${catLabel(wp.category) || tr('places')}`;
       if (storyTitle) storyTitle.textContent = wp.name;
       if (storyDesc) storyDesc.textContent = wp.desc || '';
       if (storyTip) {
@@ -717,7 +718,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     markVisited(wp.id);
     syncHash(`#fly=${wp.id}`);
     targetLight = LIGHTING_PRESETS[wp.lighting] || LIGHTING_PRESETS.noon;
-    if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${wp.id} ${wp.name}`;
+    if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${wp.num} ${wp.name}`;
     if (IS_MOBILE && timelineDock) timelineDock.classList.remove('is-open');
 
     chronicle.close(false);
@@ -1341,7 +1342,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
         <div class="cat-rail-inner">${slotsMarkup}</div>
       </div>`;
     const mobileCatsMarkup = cats.map((cat, idx) =>
-      `<button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${cat}">${catLabel(cat)}</button>`
+      `<button class="cat-btn ${idx === 0 ? 'active' : ''}" data-cat="${esc(cat)}">${esc(catLabel(cat))}</button>`
     ).join('');
     if (categoryBar) categoryBar.innerHTML = desktopCatsMarkup;
     if (mobileCategoryBar) mobileCategoryBar.innerHTML = mobileCatsMarkup;
@@ -1365,19 +1366,19 @@ export async function mountLongSonMap(container, userConfig = {}) {
         <div class="ground-shadow"></div>
         <div class="ground-ring"></div>
       </div>
-      <button class="overview-pin" type="button" data-cat="${wp.category || 'Check-in'}">
+      <button class="overview-pin" type="button" data-cat="${esc(wp.category || 'Check-in')}">
         <span class="pin-ico">${catIcon}</span>
-        <span class="pin-num">${wp.id}</span>
-        <span class="pin-mid-label">${wp.name}</span>
-        <span class="pin-tooltip">${wp.name}</span>
+        <span class="pin-num">${esc(wp.num)}</span>
+        <span class="pin-mid-label">${esc(wp.name)}</span>
+        <span class="pin-tooltip">${esc(wp.name)}</span>
       </button>
       <div class="monument-card">
         <div class="monument-shield">
-          <img class="monument-photo" src="${wp.img || ''}" alt="${wp.name}" decoding="async" />
+          <img class="monument-photo" src="${esc(wp.img)}" alt="${esc(wp.name)}" decoding="async" />
         </div>
         <div class="monument-label-plate">
-          <div class="monument-sub">${wp.sub || catLabel(wp.category) || ''}</div>
-          <div class="monument-title">${wp.name}</div>
+          <div class="monument-sub">${esc(wp.sub || catLabel(wp.category))}</div>
+          <div class="monument-title">${esc(wp.name)}</div>
         </div>
         <div class="monument-cta">
           <span>${tr('explore')}</span>
@@ -1405,7 +1406,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
       const btn = document.createElement('button');
       btn.className = 'waypoint-btn' + (visitedStore.has(wp.id) ? ' is-visited' : '');
       btn.dataset.id = wp.id;
-      btn.innerHTML = `<span class="wp-id">${wp.id} · ${catLabel(wp.category)}</span><span class="wp-name">${wp.name}</span>`;
+      btn.innerHTML = `<span class="wp-id">${esc(wp.num)} · ${esc(catLabel(wp.category))}</span><span class="wp-name">${esc(wp.name)}</span>`;
       if (visitedStore.has(wp.id)) anchor.classList.add('is-visited');
 
       btn.addEventListener('pointerenter', () => {

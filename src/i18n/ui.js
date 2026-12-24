@@ -1,5 +1,6 @@
 // Chữ giao diện viết cứng trong component (nút, nhãn, aria-label, câu dẫn...).
-// Nội dung bài viết nằm ở src/data/longSonStory.js (tiếng Việt) và longSonStory.en.js (tiếng Anh).
+// Nội dung bài viết nằm ở src/content/ (story.vi.json, story.en.json) và sửa được ở trang quản trị;
+// file này chỉ giữ chữ của giao diện, không sửa qua trang quản trị.
 // Bản đồ có từ điển riêng: src/features/long-son-map/config/mapI18n.js.
 //
 // Quy ước dịch (chi tiết: docs/phan-tich-chi-tiet.md, mục Song ngữ):
@@ -24,15 +25,6 @@ export const UI_STRINGS = {
     'nav.sheetLabel': 'Mục lục xã đảo Long Sơn',
 
     'hero.label': 'Xã đảo Long Sơn',
-    'hero.kicker': 'KHÁM PHÁ · TRẢI NGHIỆM · CẢM NHẬN',
-    'hero.scriptSub': 'Hành trình giữa miền sông nước',
-    'hero.desc': 'Nơi thiên nhiên, lịch sử và văn hóa hòa quyện, tạo nên một Long Sơn bình dị mà đầy sức sống.',
-    'hero.ctaStart': 'Bắt đầu hành trình',
-    'hero.ctaItineraryLine1': 'Gợi ý lịch trình',
-    'hero.ctaItineraryLine2': '1 ngày trên đảo',
-    'hero.polaroidTop': 'Nhà Lớn Long Sơn',
-    'hero.polaroidBottom': 'Ghe buồm cửa biển',
-    'hero.sealBottom': 'MIỀN SÔNG NƯỚC',
     'hero.scrollDesktop': 'Cuộn xuống để khám phá',
     'hero.scrollMobile': 'Vuốt lên để khám phá',
     'hero.bandKickerFallback': 'CHUYÊN MỤC',
@@ -174,15 +166,6 @@ export const UI_STRINGS = {
     'nav.sheetLabel': 'Long Sơn contents',
 
     'hero.label': 'Long Sơn island commune',
-    'hero.kicker': 'DISCOVER · EXPERIENCE · FEEL',
-    'hero.scriptSub': 'A journey through a land of rivers',
-    'hero.desc': 'Where nature, history and culture blend into a Long Sơn that is unhurried yet full of life.',
-    'hero.ctaStart': 'Begin the journey',
-    'hero.ctaItineraryLine1': 'Suggested itinerary',
-    'hero.ctaItineraryLine2': 'One day on the island',
-    'hero.polaroidTop': 'Nhà Lớn Long Sơn',
-    'hero.polaroidBottom': 'Sailboat at the estuary',
-    'hero.sealBottom': 'LAND OF RIVERS',
     'hero.scrollDesktop': 'Scroll down to explore',
     'hero.scrollMobile': 'Swipe up to explore',
     'hero.bandKickerFallback': 'SECTION',

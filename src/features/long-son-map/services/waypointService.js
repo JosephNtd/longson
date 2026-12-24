@@ -47,21 +47,26 @@ function rewriteWaypointAssets(wp, assetsBase) {
   return next;
 }
 
-// lang = 'en' thì trộn khối "en" của từng điểm vào bản tiếng Việt (chỉ phần chữ) và đổi
-// ký hiệu toạ độ sang N/S/E/W. Khoá category giữ nguyên tiếng Việt.
+// lang = 'en' thì trộn khối "en" của từng điểm vào bản tiếng Việt (chỉ phần chữ). Khoá category giữ
+// nguyên tiếng Việt. Toạ độ hiện trên màn hình luôn tính từ lat/lng, không ghi sẵn trong dữ liệu.
+// num là số hiện trên bản đồ, theo thứ tự trong file; id là mã cố định của điểm (điểm 03 gắn với
+// mô hình 3D Nhà Lớn), nên thêm, xoá, đổi thứ tự điểm thì số chạy lại mà mã không đổi.
 export async function fetchWaypoints(apiUrl, assetsBase = '', lang = 'vi') {
   const res = await fetch(apiUrl);
   if (!res.ok) throw new Error(`Failed to load waypoints from ${apiUrl}: ${res.status}`);
   const raw = await res.json();
-  return raw.map((item) => {
-    const w = rewriteWaypointAssets(localizeWaypoint(item, lang), assetsBase);
+  return raw.map((item, idx) => {
+    const w = {
+      ...rewriteWaypointAssets(localizeWaypoint(item, lang), assetsBase),
+      num: String(idx + 1).padStart(2, '0')
+    };
     if (typeof w.lat === 'number' && typeof w.lng === 'number') {
       const pt = latLngToMapXY(w.lat, w.lng);
       return {
         ...w,
         x: pt.x,
         y: pt.y,
-        coord: w.coord || formatDMS(w.lat, w.lng, lang)
+        coord: formatDMS(w.lat, w.lng, lang)
       };
     }
     return w;

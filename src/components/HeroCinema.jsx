@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { createTiltController } from './diorama/tiltController';
 import '../styles/hero-journal.css';
 
-// Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của HERO_DATA.highlights.
+// Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của hero.highlights.
 const BAND_BADGES = {
   overview: () => (
     <img
@@ -182,7 +182,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
         <div className="hero-cinema-enter">
           <div className="hj-bg-motion-wrap" aria-hidden="true">
             <img
-              src="/images/hero-assets/hero-river.webp"
+              src={hero.image}
               alt={hero.bgAlt}
               className="hero-photo hero-photo-bg"
               fetchpriority="high"
@@ -213,7 +213,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
             <div className="hero-title-par hj-copy-col">
               <div className="hj-kicker">
                 <span className="hj-kicker-line" aria-hidden="true" />
-                <span>{t('hero.kicker')}</span>
+                <span>{hero.kicker}</span>
                 <span className="hj-kicker-line" aria-hidden="true" />
               </div>
 
@@ -235,12 +235,12 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                 </span>
               </h1>
 
-              <p className="hj-script-sub">{t('hero.scriptSub')}</p>
-              <p className="hj-desc">{t('hero.desc')}</p>
+              <p className="hj-script-sub">{hero.scriptSub}</p>
+              <p className="hj-desc">{hero.desc}</p>
 
               <div className="hj-cta-row">
                 <button type="button" className="hj-btn-primary" onClick={onExplore}>
-                  <span>{t('hero.ctaStart')}</span>
+                  <span>{hero.ctaStart}</span>
                   <span aria-hidden="true">→</span>
                 </button>
 
@@ -257,9 +257,9 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                     </svg>
                   </span>
                   <span className="hj-btn-sec-text">
-                    {t('hero.ctaItineraryLine1')}
+                    {hero.ctaItineraryLine1}
                     <br />
-                    {t('hero.ctaItineraryLine2')}
+                    {hero.ctaItineraryLine2}
                   </span>
                 </button>
               </div>
@@ -307,14 +307,12 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
               </div>
 
               <div className="hj-polaroids">
-                <figure className="hj-polaroid hj-polaroid--top">
-                  <img src="/images/places/nha-lon-gate.webp" alt="" decoding="async" />
-                  <figcaption className="hj-polaroid-cap">{t('hero.polaroidTop')}</figcaption>
-                </figure>
-                <figure className="hj-polaroid hj-polaroid--bottom">
-                  <img src="/images/history/history-02-ghesam.webp" alt="" decoding="async" />
-                  <figcaption className="hj-polaroid-cap">{t('hero.polaroidBottom')}</figcaption>
-                </figure>
+                {hero.polaroids.map((photo, idx) => (
+                  <figure key={idx} className={`hj-polaroid hj-polaroid--${idx === 0 ? 'top' : 'bottom'}`}>
+                    <img src={photo.image} alt="" decoding="async" />
+                    <figcaption className="hj-polaroid-cap">{photo.caption}</figcaption>
+                  </figure>
+                ))}
 
                 <svg viewBox="0 0 140 140" className="hj-postmark">
                   <defs>
@@ -331,7 +329,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                   </text>
                   <text fontSize="8.5" letterSpacing="1.8" fill="currentColor">
                     <textPath href="#hjSealBot" startOffset="50%" textAnchor="middle">
-                      {t('hero.sealBottom')}
+                      {hero.sealBottom}
                     </textPath>
                   </text>
                   <path

@@ -1,0 +1,29 @@
+/* Khung cỡ điện thoại: điện thoại thật không có thanh cuộn chiếm bề ngang. */
+@media (max-width: 480px) {
+  html,
+  html * {
+    scrollbar-width: none;
+  }
+}
+
+.ls-pick-frame {
+  position: fixed;
+  z-index: 2147483000;
+  border: 2px solid #a44226;
+  border-radius: 6px;
+  background: rgba(164, 66, 38, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.ls-pick-frame.is-on {
+  opacity: 1;
+}
+
+.ls-preview-failed {
+  max-width: 34ch;
+  margin: 30vh auto;
+  text-align: center;
+  line-height: 1.6;
+}

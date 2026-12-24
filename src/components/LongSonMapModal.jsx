@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { mountLongSonMap } from '../features/long-son-map/mountLongSonMap.js';
 import { translate } from '../i18n/ui';
+import waypointsUrl from '../content/waypoints.json?url';
 import '../features/long-son-map/styles.css';
 
 // lang truyền thẳng qua prop (không dùng context) vì bản build chỉ-bản-đồ (VITE_MAP_ONLY) không có I18nProvider.
-export default function LongSonMapModal({ onClose, standalone = false, lang = 'vi' }) {
+// config và onReady dành cho khung xem thử của trang quản trị (điểm đang sửa, bỏ màn mở đầu);
+// chỉ đọc lúc dựng, muốn đổi thì dựng lại bằng key mới.
+export default function LongSonMapModal({ onClose, standalone = false, lang = 'vi', config = null, onReady = null }) {
   const t = (key) => translate(lang, key);
   const containerRef = useRef(null);
 
@@ -31,7 +34,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
       mountTimerId = window.setTimeout(() => {
         if (cancelled) return;
         mountLongSonMap(mountNode, {
-          waypointsUrl: '/long-son-map/waypoints.json',
+          waypointsUrl,
           tilesBase: '/long-son-map/tiles',
           assetsBase: '/long-son-map/assets',
           syncHash: standalone,
@@ -39,6 +42,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
           showIntro: true,
           alwaysShowIntro: true,
           fullscreen: true,
+          ...config,
         })
           .then((api) => {
             if (cancelled) {
@@ -46,6 +50,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
               mountNode.remove();
             } else {
               mapApi = api;
+              onReady?.(api);
             }
           })
           .catch((err) => {

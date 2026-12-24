@@ -240,11 +240,11 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
       </svg>
 
       <div className="platter-callouts" aria-hidden="true">
-        {callouts.map((item) => {
+        {callouts.map((item, cIdx) => {
           const geom = TRAIL_GEOMETRY[item.side];
 
           return (
-            <div key={item.label} className={`platter-callout platter-callout--${item.side}`}>
+            <div key={cIdx} className={`platter-callout platter-callout--${item.side}`}>
               <svg className="platter-callout-svg" viewBox="0 0 92 28" fill="none">
                 {geom.dots.map(([cx, cy], dIdx) => (
                   <circle
