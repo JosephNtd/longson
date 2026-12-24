@@ -146,6 +146,10 @@
   animation: culinaryBoatFloatMirrored 3.6s ease-in-out infinite;
 }
 
+.culinary-section.is-offscreen .culinary-river-boat.is-active .culinary-river-boat-svg {
+  animation-play-state: paused;
+}
+
 .culinary-boat-hull {
   fill: rgba(156, 66, 43, 0.08);
   stroke: rgba(74, 66, 56, 0.78);

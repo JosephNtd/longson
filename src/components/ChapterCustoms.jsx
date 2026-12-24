@@ -53,7 +53,7 @@ const ChapterCustoms = memo(function ChapterCustoms({
       />
 
       <footer className="monograph-footer">
-        <LongSonNow festivals={siteFooter?.festivals} />
+        <LongSonNow festivals={siteFooter?.festivals} message={siteFooter?.shipMessage} />
 
         <div className="monograph-footer__inner monograph-footer__base">
           <div className="monograph-colophon">

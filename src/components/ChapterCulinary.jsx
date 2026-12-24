@@ -772,11 +772,12 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
+        sectionEl.classList.toggle('is-offscreen', !isVisible); // cuộn qua rồi thì con thuyền thôi bập bềnh
         if (isVisible) ensureTick();
       },
       { rootMargin: '80px 0px' }
     );
-    if (interactive) io.observe(sectionEl);
+    io.observe(sectionEl);
 
     return () => {
       isVisible = false;

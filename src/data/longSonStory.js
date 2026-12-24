@@ -759,6 +759,11 @@ export const SITE_FOOTER = {
     { "name": "lễ Vía Ông Trần", "lunarDay": 20, "lunarMonth": 2 },
     { "name": "lễ Trùng Cửu", "lunarDay": 9, "lunarMonth": 9 }
   ],
+  // Lời hẹn con tàu viết lên mặt sông: đúng hai dòng (màn hẹp xếp hai dòng, màn rộng nối thành một).
+  "shipMessage": [
+    "Hẹn một ngày ghé đảo,",
+    "nghe gió sông qua cầu Chà Và."
+  ],
   "postcards": [
     {
       "src": "/images/places/hero-river.webp",

@@ -212,6 +212,7 @@ const CustomsCandleHall = memo(function CustomsCandleHall({ hall, pillars = [], 
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
+        candle.classList.toggle('is-offscreen', !inView); // cuộn qua rồi thì ngọn nến thôi lay
         if (inView) {
           measure();
           start();

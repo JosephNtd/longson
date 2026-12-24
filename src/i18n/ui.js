@@ -112,6 +112,7 @@ export const UI_STRINGS = {
     'now.scrubLabel': 'Giờ trong ngày ở Long Sơn: kéo để xem đảo vào giờ khác',
     'now.scrubHint': 'kéo để xem các giờ khác trong ngày',
     'now.valueText': '{time}, giờ Long Sơn',
+    'now.panHint': 'vuốt ngang để ngắm cả đảo',
     'now.backToNow': 'Về lúc này',
     'now.sunTimes': 'Hôm nay mặt trời mọc lúc {rise}, lặn lúc {set}.',
 
@@ -260,6 +261,7 @@ export const UI_STRINGS = {
     'now.scrubLabel': 'Time of day on Long Sơn: drag to see the island at another hour',
     'now.scrubHint': 'drag to see other hours of the day',
     'now.valueText': '{time}, Long Sơn time',
+    'now.panHint': 'swipe to see the whole island',
     'now.backToNow': 'Back to now',
     'now.sunTimes': 'Today the sun rises at {rise} and sets at {set}.',
 
