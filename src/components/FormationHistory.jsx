@@ -9,6 +9,16 @@ gsap.registerPlugin(ScrollTrigger);
 
 const REST_ANGLES = [-2.2, 3.4, -3.1, 2.8, -2.5, 2.2];
 const REST_X_OFFSETS = [0, 18, -16, 15, -14, 12];
+
+// Nhịp đổi mốc: ảnh, chữ và thước năm cùng bắt đầu, cùng xong trong BEAT_S giây.
+// Trước 24/12/2026 ảnh bay theo tay cuộn, năm đổi ở giữa chặng, chữ viết thêm 1,6–1,9 giây nữa,
+// nên ảnh mới lộ ra trong khi chữ vẫn là của mốc cũ.
+// Phần CSS của nhịp này (chữ, dòng năm, ghi chú lề) nằm ở formation-history.css.
+const BEAT_S = 0.8;
+const INK_CAPTION_S = 0.24; // khớp transition của .fhx-ink-word
+// Giữa hai mốc, tấm ảnh trên cùng nhấc nhẹ và thước năm nhích dần theo tay cuộn, báo sắp sang mốc mới.
+const CARD_LEAD = 0.022;
+const RAIL_LEAD = 0.7;
 // Chú thích viết tay bên lề từng trang sổ (song ngữ, thứ tự trang = thứ tự beats).
 const JOURNAL_PAGES = [
   {
@@ -342,15 +352,17 @@ const formatDatelineYear = (era, lang) => {
 const noteText = (note, lang) =>
   typeof note.text === 'string' ? note.text : note.text?.[lang] || note.text?.vi || '';
 
-const renderHandwrittenWords = (text, baseDelay = 0, step = 0.045) =>
+// Chữ hiện lần lượt như đang viết: từ đầu bắt đầu ở giây `from`, từ cuối bắt đầu ở giây `to`.
+// Bước giữa hai từ tự co theo số từ, nên câu dài hay ngắn đều viết xong đúng nhịp.
+const renderHandwrittenWords = (text, from, to) =>
   String(text || '')
     .split(/\s+/)
     .filter(Boolean)
-    .map((word, idx) => (
+    .map((word, idx, words) => (
       <span
         key={`${word}-${idx}`}
         className="fhx-ink-word"
-        style={{ '--ink-delay': `${(baseDelay + idx * step).toFixed(3)}s` }}
+        style={{ '--ink-delay': `${(from + ((to - from) * idx) / Math.max(1, words.length - 1)).toFixed(3)}s` }}
       >
         {word}
       </span>
@@ -409,23 +421,30 @@ const FormationHistory = memo(function FormationHistory({
     const railAxis = isDesktop ? 'scaleY' : 'scaleX';
     const spread = isDesktop ? 1 : 0.5;
     const depthStep = isDesktop ? 12 : 9;
+    const lastStep = Math.max(1, count - 1);
 
-    const updateStack = (progress) => {
-      const exactStep = progress * Math.max(1, count - 1);
-      const nextActive = Math.min(count - 1, Math.round(exactStep));
-      setActive((prev) => (prev === nextActive ? prev : nextActive));
+    // Đang hiện tới đâu (số thực, đơn vị là mốc): shown do GSAP đưa tới mốc mới, lead nhích theo tay cuộn.
+    const shown = { card: 0, rail: 0 };
+    const lead = { card: 0, rail: 0 };
+    let target = 0;
+    let beatTween = null;
+    // Đổi khổ màn thì dựng lại từ mốc đầu; onRefresh bên dưới đưa về đúng mốc đang xem.
+    setActive(0);
 
+    const draw = () => {
+      const cardStep = shown.card + lead.card;
+      const railRatio = (shown.rail + lead.rail) / lastStep;
       if (progressRailRef.current) {
-        progressRailRef.current.style.transform = `${railAxis}(${Math.max(0.02, Math.min(1, progress)).toFixed(4)})`;
+        progressRailRef.current.style.transform = `${railAxis}(${Math.max(0.02, Math.min(1, railRatio)).toFixed(4)})`;
       }
 
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
         const baseRot = REST_ANGLES[i % REST_ANGLES.length];
-        const delta = exactStep - i;
+        const delta = cardStep - i;
 
         if (prefersReduced) {
-          el.style.opacity = i === nextActive ? '1' : '0';
+          el.style.opacity = i === target ? '1' : '0';
           el.style.transform = `translate3d(0, 0, 0) rotate(${baseRot}deg)`;
           el.style.zIndex = String(count - i);
           return;
@@ -442,30 +461,67 @@ const FormationHistory = memo(function FormationHistory({
         } else {
           const t = Math.min(1, delta);
           const ease = 1 - Math.pow(1 - t, 2.2);
-          const liftY = -ease * 165;
-          const driftX = (i % 2 === 0 ? -1 : 1) * ease * 42 * spread;
-          const rot = baseRot + (i % 2 === 0 ? -1 : 1) * ease * 7;
+          const dir = i % 2 === 0 ? -1 : 1;
+          // Desktop: ảnh cũ bay lên. Mobile: rút sang ngang, vì dòng năm và thước năm nằm ngay
+          // trên chồng ảnh, bay lên sẽ che mất.
+          const move = isDesktop
+            ? `${(dir * ease * 42).toFixed(1)}px, ${(-ease * 165).toFixed(1)}%`
+            : `${(dir * ease * 128).toFixed(1)}%, ${(-ease * 9).toFixed(1)}%`;
+          const rot = baseRot + dir * ease * (isDesktop ? 7 : 11);
           el.style.opacity = t >= 0.995 ? '0' : '1';
-          el.style.transform = `translate3d(${driftX.toFixed(1)}px, ${liftY.toFixed(1)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${(1 - ease * 0.04).toFixed(3)})`;
+          el.style.transform = `translate3d(${move}, 0) rotate(${rot.toFixed(2)}deg) scale(${(1 - ease * 0.04).toFixed(3)})`;
           el.style.zIndex = String(count + 2 - i);
         }
       });
     };
 
-    updateStack(0);
+    const onScroll = (progress) => {
+      const exact = progress * lastStep;
+      const next = Math.min(count - 1, Math.round(exact));
+      const ahead = Math.max(0, exact - next); // 0 → 0.5: đã cuộn quá mốc hiện tại bao nhiêu
+      const changed = next !== target;
+      const nextLead = { card: ahead * CARD_LEAD, rail: ahead * RAIL_LEAD };
+
+      if (prefersReduced) {
+        target = next;
+        shown.card = next;
+        shown.rail = exact;
+      } else {
+        if (changed) {
+          target = next;
+          // Bù phần nhích để ảnh và thước chạy tiếp từ đúng chỗ đang đứng, không giật.
+          shown.card += lead.card - nextLead.card;
+          shown.rail += lead.rail - nextLead.rail;
+          beatTween?.kill();
+          beatTween = gsap.to(shown, {
+            card: next,
+            rail: next,
+            duration: BEAT_S,
+            ease: 'power1.inOut',
+            onUpdate: draw,
+          });
+        }
+        Object.assign(lead, nextLead);
+      }
+
+      if (changed) setActive(next);
+      draw();
+    };
+
+    draw();
 
     const st = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: true,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => updateStack(self.progress),
+      onUpdate: (self) => onScroll(self.progress),
+      onRefresh: (self) => onScroll(self.progress),
     });
 
     triggerRef.current = st;
     return () => {
       st.kill();
+      beatTween?.kill();
       triggerRef.current = null;
     };
   }, [isDesktop, useDeck, count]);
@@ -697,42 +753,36 @@ const FormationHistory = memo(function FormationHistory({
 
           <div className="fhx-right">
             <div className="fhx-copy-stack" aria-live="polite">
-              {beats.map((b, i) => {
-                const titleWordsCount = String(b.title || '').split(/\s+/).filter(Boolean).length;
-                const underlineDelay = 0.05 + titleWordsCount * 0.055;
-                const captionBaseDelay = underlineDelay + 0.14;
-                return (
-                  <div
-                    key={b.id}
-                    className={`fhx-copy ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
-                    aria-hidden={i !== active}
-                  >
-                    <h3 className="fhx-title">
-                      <span className="fhx-title-words">
-                        {renderHandwrittenWords(b.title, 0.04, 0.055)}
-                      </span>
-                      <svg
-                        className="fhx-title-underline"
-                        style={{ '--underline-delay': `${underlineDelay.toFixed(2)}s` }}
-                        viewBox="0 0 220 12"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M3 8.5 C 58 3.2, 138 10.5, 217 5.2"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          pathLength="100"
-                        />
-                      </svg>
-                    </h3>
-                    <p className="fhx-caption">
-                      {renderHandwrittenWords(b.caption, captionBaseDelay, 0.024)}
-                    </p>
-                  </div>
-                );
-              })}
+              {beats.map((b, i) => (
+                <div
+                  key={b.id}
+                  className={`fhx-copy ${i === active ? 'is-active' : ''} ${i < active ? 'is-past' : ''}`}
+                  aria-hidden={i !== active}
+                >
+                  <h3 className="fhx-title">
+                    <span className="fhx-title-words">
+                      {renderHandwrittenWords(b.title, 0, BEAT_S * 0.3)}
+                    </span>
+                    <svg
+                      className="fhx-title-underline"
+                      viewBox="0 0 220 12"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 8.5 C 58 3.2, 138 10.5, 217 5.2"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        pathLength="100"
+                      />
+                    </svg>
+                  </h3>
+                  <p className="fhx-caption">
+                    {renderHandwrittenWords(b.caption, 0.04, BEAT_S - INK_CAPTION_S)}
+                  </p>
+                </div>
+              ))}
             </div>
 
             {actions}

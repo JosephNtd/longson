@@ -21,8 +21,10 @@ const LongSonMapModal = lazy(loadMapModal);
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-// skipIntro/restorePointRef/onLangReady do LanguageRoot truyền vào khi App được dựng lại
-// vì đổi ngôn ngữ: bỏ qua preloader, đưa người dùng về đoạn đang đọc rồi báo xong để gỡ màn che.
+// LanguageRoot dựng lại App mỗi khi đổi ngôn ngữ. Khi đó màn chờ vòng la bàn chạy lại như lúc vừa
+// mở trang; restorePointRef giữ đoạn đang đọc, được khôi phục ngay trước khi màn chờ tan.
+// onLangReady báo màn chờ mới đã che kín trang để LanguageRoot gỡ màn giấy chuyển tiếp.
+// skipIntro (chỉ khi giảm chuyển động): không có màn chờ, khôi phục vị trí đọc ngay.
 export default function App({ skipIntro = false, restorePointRef = null, onLangReady = null }) {
   const { lang, t } = useI18n();
   const rootRef = useRef(null);
@@ -352,6 +354,8 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
         hasStartedBloom = true;
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
+        // Vừa đổi ngôn ngữ: về đoạn đang đọc lúc màn chờ còn che kín. Mở trang lần đầu thì không có mốc.
+        restoreReadingPosition(restorePointRef?.current, lenisRef.current);
         setIsSiteReady(true);
 
         window.requestAnimationFrame(() => {
@@ -371,7 +375,7 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
       };
 
       if (skipIntro) {
-        // Dựng lại vì đổi ngôn ngữ: hero vào thẳng trạng thái cuối, không chạy vòng tròn nở.
+        // Hero vào thẳng trạng thái cuối, không chạy vòng tròn nở.
         hasStartedBloom = true;
         stageEl?.classList.add('is-settled');
       } else {
@@ -654,6 +658,12 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
           onLangReady?.();
         });
       });
+    } else {
+      // Màn chờ đã vẽ và che kín trang: gỡ màn giấy chuyển tiếp để lộ vòng la bàn.
+      restoreRaf = window.requestAnimationFrame(() => {
+        restoreRaf = 0;
+        onLangReady?.();
+      });
     }
 
     if (rootRef.current && typeof ResizeObserver !== 'undefined') {
@@ -767,8 +777,6 @@ export default function App({ skipIntro = false, restorePointRef = null, onLangR
         customsPillars={story.customsPillars}
         customsRitual={story.customsRitual}
         siteFooter={story.siteFooter}
-        navChapters={story.navChapters}
-        onNavigate={scrollToSection}
       />
 
       <ChapterDrawer dossier={activeDossier} onClose={() => setActiveDossierId(null)} />

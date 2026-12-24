@@ -8,10 +8,15 @@ import './styles/language-switch.css';
 const VEIL_IN_MS = 210;
 const VEIL_SAFETY_MS = 2200;
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Lớp ngoài cùng của trang: giữ ngôn ngữ đang chọn.
 // Đổi ngôn ngữ = dựng lại toàn bộ App (key={lang}). Mọi ScrollTrigger, chữ tách từng từ,
 // odometer... được tạo lại sạch với nội dung mới thay vì bám vào DOM cũ.
-// Lần dựng lại không chạy preloader (skipIntro) và đưa người dùng về đúng đoạn đang đọc.
+// App mới chạy lại màn chờ vòng la bàn như lúc vừa mở trang (chủ repo chốt 24/12/2026), rồi đưa
+// người dùng về đúng đoạn đang đọc trong lúc màn chờ còn che. Màn giấy .ls-lang-veil chỉ nối
+// khoảnh khắc trang cũ → màn chờ. Giảm chuyển động: bỏ màn chờ (skipIntro), đổi ngay.
 export default function LanguageRoot() {
   const [lang, setLangState] = useState(readInitialLang);
   const hasMountedRef = useRef(false);
@@ -52,8 +57,7 @@ export default function LanguageRoot() {
       restorePointRef.current = captureReadingPosition();
       persistLang(next);
 
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduceMotion) {
+      if (prefersReducedMotion()) {
         setLangState(next);
         return;
       }
@@ -80,7 +84,7 @@ export default function LanguageRoot() {
     <I18nProvider lang={lang} setLang={changeLang}>
       <App
         key={lang}
-        skipIntro={hasMountedRef.current}
+        skipIntro={hasMountedRef.current && prefersReducedMotion()}
         restorePointRef={restorePointRef}
         onLangReady={handleLangReady}
       />

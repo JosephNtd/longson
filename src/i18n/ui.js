@@ -62,8 +62,6 @@ export const UI_STRINGS = {
     'customs.label': 'Phong tục tập quán Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'Giá trị tinh thần xã đảo',
     'customs.pillarsLabel': 'Bốn nếp sống đặc trưng tại Long Sơn',
-    'customs.tocLabel': 'Các phần trong bài',
-    'customs.tocTitle': 'Các phần nội dung',
     'customs.thresholdLabel': 'Ngưỡng cửa Nhà Lớn',
     'customs.hallHintPointer': 'Rê chuột để soi nến lên từng tấm bảng',
     'customs.hallHintTouch': 'Cuộn chậm, hoặc chạm vào từng tấm bảng để soi',
@@ -119,6 +117,8 @@ export const UI_STRINGS = {
 
     'social.railLabel': 'Mạng xã hội và khảo sát ý kiến',
     'social.newTab': '{label} (mở thẻ mới)',
+    'social.open': 'Mở kênh mạng xã hội và khảo sát',
+    'social.close': 'Thu gọn kênh mạng xã hội',
 
     'drawer.closeLabel': 'Đóng hồ sơ chi tiết',
     'drawer.close': 'Đóng ×',
@@ -211,8 +211,6 @@ export const UI_STRINGS = {
     'customs.label': 'Customs and traditions of Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'The spiritual values of the island',
     'customs.pillarsLabel': 'Four distinctive customs of Long Sơn',
-    'customs.tocLabel': 'Sections of this page',
-    'customs.tocTitle': 'Contents',
     'customs.thresholdLabel': 'The threshold of Nhà Lớn',
     'customs.hallHintPointer': 'Move your cursor to carry the candle to each board',
     'customs.hallHintTouch': 'Scroll slowly, or tap each board to light it',
@@ -267,6 +265,8 @@ export const UI_STRINGS = {
 
     'social.railLabel': 'Social media and feedback survey',
     'social.newTab': '{label} (opens in a new tab)',
+    'social.open': 'Open social links and survey',
+    'social.close': 'Close social links',
 
     'drawer.closeLabel': 'Close the detailed dossier',
     'drawer.close': 'Close ×',

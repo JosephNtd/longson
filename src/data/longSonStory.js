@@ -4,26 +4,22 @@ export const NAV_CHAPTERS = [
   {
     "id": "chapter-01",
     "num": "01",
-    "label": "Thông tin",
-    "fullTitle": "Thông tin chung"
+    "label": "Thông tin"
   },
   {
     "id": "chapter-03",
     "num": "02",
-    "label": "Du lịch",
-    "fullTitle": "Phát triển du lịch"
+    "label": "Du lịch"
   },
   {
     "id": "chapter-04",
     "num": "03",
-    "label": "Ẩm thực",
-    "fullTitle": "Ẩm thực địa phương"
+    "label": "Ẩm thực"
   },
   {
     "id": "chapter-05",
     "num": "04",
-    "label": "Phong tục",
-    "fullTitle": "Phong tục tập quán"
+    "label": "Phong tục"
   }
 ];
 
@@ -704,7 +700,7 @@ export const CUSTOMS_PILLARS = [
 ];
 
 // Mạch nghi lễ của chương 04 (id chapter-05): A ngưỡng cửa → B chánh điện tối → C áo quan tre,
-// rồi câu trích cuối chương (farewell: xỏ lại đôi dép bỏ ở ngưỡng cửa, ra về).
+// rồi câu trích cuối chương (farewell: xỏ lại đôi guốc bỏ ở ngưỡng cửa, ra về).
 // Tư liệu áo quan: VTC News (01/12/2011), Tiền Phong (27/06/2011), VnExpress International (13/11/2018).
 export const CUSTOMS_RITUAL = {
   "threshold": {
@@ -712,8 +708,8 @@ export const CUSTOMS_RITUAL = {
     "imageAlt": "Cổng Nhà Lớn Long Sơn với mái ngói, hai cột câu đối đỏ và cánh cửa mở vào bên trong",
     "kicker": "Trước ngưỡng cửa Nhà Lớn",
     "script": "Đầu đội trời, chân đạp đất.",
-    "note": "Người theo Đạo Ông Trần để đầu trần, búi tóc, đi chân không. Như họ, ta để đôi dép lại phía sau rồi mới bước vào.",
-    "sandalsNote": "đôi dép ở lại"
+    "note": "Người theo Đạo Ông Trần để đầu trần, búi tóc, đi chân không. Như họ, ta để đôi guốc lại phía sau rồi mới bước vào.",
+    "clogsNote": "đôi guốc ở lại"
   },
   "hall": {
     "kicker": "Bên trong Nhà Lớn",
@@ -746,17 +742,11 @@ export const CUSTOMS_RITUAL = {
     "stat": "Hơn 100 năm · cả ngàn lần đưa tiễn"
   },
   "farewell": {
-    "note": "xỏ lại đôi dép, ra về"
+    "note": "xỏ lại đôi guốc, ra về"
   }
 };
 
 export const SITE_FOOTER = {
-  "kicker": "Xã đảo Long Sơn · Cửa sông Chà Và",
-  "headlineLines": [
-    "Hẹn một ngày ghé đảo,",
-    "nghe gió sông qua cầu Chà Và."
-  ],
-  "prose": "Cách TP.HCM khoảng 2 giờ chạy xe theo QL51, Long Sơn đủ gần cho một chuyến đi trong ngày: ăn hàu bè nổi, viếng Nhà Lớn và chờ nắng tắt trên mặt nước.",
   "mapCtaLabel": "Xem bản đồ điểm đến",
   "mapHref": "/test/",
   "backToTopLabel": "Về đầu trang",

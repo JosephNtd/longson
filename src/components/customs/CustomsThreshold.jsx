@@ -6,9 +6,9 @@ import {
   BAREFOOT_TOES,
 } from '../../shared/barefootGeometry.js';
 import { bindScrubbedProgress, createWriter, ease, lerp, seg } from './scrollScene.js';
-import Sandal from './Sandal.jsx';
+import Clog from './Clog.jsx';
 
-// Cảnh A · "Ngưỡng cửa": khung ảnh cổng Nhà Lớn mở ra, đôi dép rơi xuống mép dưới khung
+// Cảnh A · "Ngưỡng cửa": khung ảnh cổng Nhà Lớn mở ra, đôi guốc rơi xuống mép dưới khung
 // (ngưỡng cửa), chữ viết tay hiện ra, dấu chân trần bước lên bậc thềm vào cửa,
 // rồi máy quay tiến vào ô cửa và chìm vào bóng tối của cảnh B.
 // Markup mặc định là trạng thái "đã bày xong" (dùng cho reduced motion); khi có chuyển động,
@@ -45,11 +45,11 @@ const FORESHORTEN = 0.7;
 // Mốc tiến độ của từng nhịp (p ∈ [0, 1] trên cả đoạn cuộn của cảnh).
 const T = {
   open: [0, 0.16],
-  sandalL: [0.13, 0.22],
-  sandalR: [0.18, 0.27],
+  clogL: [0.13, 0.22],
+  clogR: [0.18, 0.27],
   thudIn: [0.205, 0.23],
   thudOut: [0.245, 0.285],
-  sandalsNote: [0.26, 0.31],
+  clogsNote: [0.26, 0.31],
   wordsAt: 0.28,
   wordStep: 0.022,
   wordDur: 0.035,
@@ -150,11 +150,11 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       tag: q('.cr-gate__tag'),
       caption: q('.cr-gate__caption'),
       ledge: q('.cr-gate__ledge'),
-      sandalL: q('.cr-sandal--left'),
-      sandalR: q('.cr-sandal--right'),
+      clogL: q('.cr-clog--left'),
+      clogR: q('.cr-clog--right'),
       thud: q('.cr-gate__thud'),
-      sandalsNote: q('.cr-gate__sandals-note'),
-      arrows: qa('.cr-gate__sandals-arrow path'),
+      clogsNote: q('.cr-gate__clogs-note'),
+      arrows: qa('.cr-gate__clogs-arrow path'),
       words: qa('.cr-gate__word'),
       underline: q('.cr-gate__underline path'),
       note: q('.cr-gate__note'),
@@ -197,18 +197,18 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       );
       w.style(els.caption, 'opacity', (seg(p, 0.1, 0.15) * (1 - seg(p, 0.68, 0.74))).toFixed(3));
 
-      // đôi dép rơi xuống ngưỡng, nảy nhẹ rồi nằm yên
-      const tl = seg(p, ...T.sandalL);
-      w.style(els.sandalL, 'opacity', seg(p, T.sandalL[0], T.sandalL[0] + 0.02).toFixed(3));
+      // đôi guốc rơi xuống ngưỡng, nảy nhẹ rồi nằm yên
+      const tl = seg(p, ...T.clogL);
+      w.style(els.clogL, 'opacity', seg(p, T.clogL[0], T.clogL[0] + 0.02).toFixed(3));
       w.style(
-        els.sandalL,
+        els.clogL,
         'transform',
         `translate3d(0, ${(-fall * (1 - ease.bounce(tl))).toFixed(1)}px, 0) rotate(${lerp(-34, -8, ease.out2(tl)).toFixed(2)}deg)`
       );
-      const tr = seg(p, ...T.sandalR);
-      w.style(els.sandalR, 'opacity', seg(p, T.sandalR[0], T.sandalR[0] + 0.02).toFixed(3));
+      const tr = seg(p, ...T.clogR);
+      w.style(els.clogR, 'opacity', seg(p, T.clogR[0], T.clogR[0] + 0.02).toFixed(3));
       w.style(
-        els.sandalR,
+        els.clogR,
         'transform',
         `translate3d(0, ${(-fall * 1.12 * (1 - ease.bounce(tr))).toFixed(1)}px, 0) rotate(${lerp(30, 6, ease.out2(tr)).toFixed(2)}deg)`
       );
@@ -216,9 +216,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
       w.style(els.thud, 'opacity', (thudIn * (1 - seg(p, ...T.thudOut))).toFixed(3));
       w.style(els.thud, 'transform', `scale(${lerp(0.7, 1, thudIn).toFixed(3)})`);
 
-      const noteIn = seg(p, ...T.sandalsNote);
-      w.style(els.sandalsNote, 'opacity', noteIn.toFixed(3));
-      w.style(els.sandalsNote, 'transform', `translate3d(${lerp(-8, 0, noteIn).toFixed(1)}px, 0, 0)`);
+      const noteIn = seg(p, ...T.clogsNote);
+      w.style(els.clogsNote, 'opacity', noteIn.toFixed(3));
+      w.style(els.clogsNote, 'transform', `translate3d(${lerp(-8, 0, noteIn).toFixed(1)}px, 0, 0)`);
       const arrowT = seg(p, 0.27, 0.32);
       els.arrows.forEach((el) => w.style(el, 'stroke-dashoffset', (1 - arrowT).toFixed(3)));
 
@@ -354,9 +354,9 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
         <div className="cr-gate__ledge">
           <p className="cr-gate__note">{threshold?.note}</p>
 
-          <div className="cr-gate__sandals">
-            <Sandal side="left" />
-            <Sandal side="right" />
+          <div className="cr-gate__clogs">
+            <Clog side="left" />
+            <Clog side="right" />
             <svg className="cr-gate__thud" viewBox="0 0 160 140" aria-hidden="true">
               <path d="M14 112 L2 118" />
               <path d="M16 96 L3 94" />
@@ -365,12 +365,12 @@ const CustomsThreshold = memo(function CustomsThreshold({ threshold, caption, la
               <path d="M144 96 L157 94" />
               <path d="M140 126 L150 136" />
             </svg>
-            <span className="cr-gate__sandals-note" aria-hidden="true">
-              <svg className="cr-gate__sandals-arrow" viewBox="0 0 60 40">
+            <span className="cr-gate__clogs-note" aria-hidden="true">
+              <svg className="cr-gate__clogs-arrow" viewBox="0 0 60 40">
                 <path pathLength="1" d="M56 30 C42 34 22 30 8 14" />
                 <path pathLength="1" d="M8 14 L10 25 M8 14 L18 18" />
               </svg>
-              {threshold?.sandalsNote}
+              {threshold?.clogsNote}
             </span>
           </div>
 

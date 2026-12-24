@@ -1,4 +1,7 @@
-/* lịch sử dạng sổ tay */
+/* lịch sử dạng sổ tay
+   Đổi mốc năm: ảnh, chữ, thước năm dùng chung một nhịp 0,8 giây (BEAT_S trong FormationHistory.jsx).
+   Mọi transition ở trạng thái .is-active trong file này phải xong quanh 0,8 giây; chỉ mũi tên và nét
+   phác hoạ trang trí bên lề được trễ hơn một chút. */
 
 .fhx {
   position: relative;
@@ -124,14 +127,14 @@
 .fhx-era-big.is-active .fhx-dateline-place {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition-delay: 0.06s;
+  transition-duration: 0.4s, 0.72s;
 }
 
 .fhx-era-big.is-active .fhx-dateline-year {
   opacity: 1;
   filter: blur(0);
   transform: translate3d(0, 0, 0);
-  transition-delay: 0.12s;
+  transition-duration: 0.4s, 0.5s, 0.78s;
 }
 
 .fhx-timeline-wrap {
@@ -157,7 +160,6 @@
   transform-origin: top center;
   transform: scaleY(0.02);
   will-change: transform;
-  transition: transform 0.14s linear;
 }
 
 .fhx-index {
@@ -330,8 +332,8 @@
   -webkit-mask-position: 0% 0;
   mask-position: 0% 0;
   transition:
-    -webkit-mask-position 1.08s cubic-bezier(0.28, 0.04, 0.22, 1) 0.72s,
-    mask-position 1.08s cubic-bezier(0.28, 0.04, 0.22, 1) 0.72s;
+    -webkit-mask-position 0.76s cubic-bezier(0.28, 0.04, 0.22, 1) 0.06s,
+    mask-position 0.76s cubic-bezier(0.28, 0.04, 0.22, 1) 0.06s;
 }
 
 .fhx-margin-note.is-past .fhx-margin-note__text {
@@ -372,12 +374,12 @@
 
 .fhx-margin-note.is-active .fhx-arrow-shaft {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.68s cubic-bezier(0.28, 0.04, 0.22, 1) 1.08s;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.28, 0.04, 0.22, 1) 0.4s;
 }
 
 .fhx-margin-note.is-active .fhx-arrow-head {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.3s ease 1.62s;
+  transition: stroke-dashoffset 0.22s ease 0.8s;
 }
 
 .fhx-margin-note.is-past .fhx-arrow-shaft {
@@ -417,7 +419,7 @@
 
 .fhx-doodle.is-active .fhx-zigzag-path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.35s cubic-bezier(0.32, 0.04, 0.2, 1) 0.76s;
+  transition: stroke-dashoffset 0.95s cubic-bezier(0.32, 0.04, 0.2, 1) 0.06s;
 }
 
 .fhx-doodle.is-past .fhx-zigzag-path {
@@ -568,16 +570,12 @@
 
 .fhx-sketch-item.is-active::before {
   opacity: 1;
-  transition: opacity 0.78s ease 0.82s;
+  transition: opacity 0.7s ease 0.15s;
 }
 
 .fhx-sketch-item.is-active .fhx-zigzag-path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.42s cubic-bezier(0.32, 0.04, 0.2, 1) 0.72s;
-}
-
-.fhx-sketch-inline--right .fhx-sketch-item.is-active .fhx-zigzag-path {
-  transition-delay: 0.88s;
+  transition: stroke-dashoffset 1s cubic-bezier(0.32, 0.04, 0.2, 1) 0.06s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -588,6 +586,14 @@
   .fhx-sketch-item::before {
     opacity: 1;
     transition: none;
+  }
+
+  /* Bình thường ghi chú và hình phác của mốc khác được giấu bằng nét vẽ dần. Ở đây mọi nét đều
+     hiện sẵn, nên phải ẩn hẳn các mốc không xem, không thì chữ chồng lên nhau. */
+  .fhx-margin-note:not(.is-active),
+  .fhx-doodle:not(.is-active),
+  .fhx-sketch-item:not(.is-active) {
+    visibility: hidden;
   }
 }
 
@@ -728,7 +734,7 @@
   grid-area: 1 / 1;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.2s ease;
 }
 
 .fhx-copy.is-past {
@@ -770,7 +776,7 @@
 .fhx-title-underline path {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--underline-delay, 0.35s);
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
 }
 
 .fhx-copy.is-active .fhx-title-underline path {
@@ -826,9 +832,11 @@
     mask-position 0.32s linear var(--ink-delay, 0s);
 }
 
-.fhx-copy:not(.is-active) .fhx-ink-word {
+/* chữ của mốc cũ mờ đi hết (0,2 giây) rồi mới xoá mực để lần sau viết lại từ đầu */
+.fhx-copy:not(.is-active) .fhx-ink-word,
+.fhx-copy:not(.is-active) .fhx-title-underline path {
   transition-duration: 0s;
-  transition-delay: 0s;
+  transition-delay: 0.2s;
 }
 
 .fhx-copy.is-active .fhx-ink-word {
@@ -1259,7 +1267,7 @@
   }
 }
 
-/* Social rail cố định ở mép phải: phần chữ chừa lề cho khỏi bị che. */
+/* Chữ nằm sát đáy sân khấu, ngang tầm hai nút tròn cố định ở góc phải: chừa lề cho khỏi bị che. */
 @media (max-width: 640px) {
   .fhx-right {
     padding-right: 50px;

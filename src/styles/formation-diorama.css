@@ -205,7 +205,7 @@
   }
 }
 
-/* Social rail cố định ở mép phải: khung chú thích chừa lề. */
+/* Khung chú thích nằm ngang tầm hai nút tròn cố định ở góc phải: chừa lề. */
 @media (max-width: 640px) {
   .fd-hud-bottom {
     padding-right: 52px;

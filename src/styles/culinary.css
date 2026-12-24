@@ -907,7 +907,7 @@
     white-space: normal;
   }
 
-  /* Nhãn dài (nhất là bản tiếng Anh) xuống dòng, chừa chỗ cho social rail ở mép phải. */
+  /* Nhãn dài (nhất là bản tiếng Anh) xuống dòng, chừa chỗ cho hai nút tròn ở góc phải. */
   .culinary-bridge-stop-text {
     max-width: min(300px, calc(100vw - 200px));
     font-size: 14px;
@@ -933,7 +933,7 @@
     top: calc(100% - 8px); /* khung đĩa có padding 20px: chữ cách mép dưới đĩa 12px */
     left: 50%;
     width: max-content;
-    /* 100vw - 172px: chữ kết thúc trước social rail (cố định ở mép phải) trên màn hẹp. */
+    /* 100vw - 172px: chữ kết thúc trước hai nút tròn cố định ở góc phải trên màn hẹp. */
     max-width: min(100%, calc(100vw - 172px));
     transform: translate(-50%, var(--plate-y, 0px));
     font-family: var(--font-serif);

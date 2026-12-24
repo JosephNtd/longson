@@ -8,18 +8,16 @@ import { useI18n } from '../i18n/I18nContext';
 import '../styles/customs-ritual.css';
 
 // Chương 04 (id chapter-05) kể theo một mạch nghi lễ:
-// A ngưỡng cửa (để dép lại) → B chánh điện tối (soi nến bốn nếp sống)
-// → C áo quan tre dùng chung → hừng sáng → câu trích "đọc theo bước chân" (xỏ lại dép ra về,
+// A ngưỡng cửa (để guốc lại) → B chánh điện tối (soi nến bốn nếp sống)
+// → C áo quan tre dùng chung → hừng sáng → câu trích "đọc theo bước chân" (xỏ lại guốc ra về,
 // con dấu đóng xuống) → footer. Nút mở hồ sơ chương đã bỏ: hồ sơ lặp lại nội dung ba cảnh.
-// Footer: lời hẹn + mục lục → "Long Sơn lúc này" (ô cửa nhìn về đảo đúng giờ thật) → dòng bản quyền.
+// Footer: "Long Sơn lúc này" (ô cửa nhìn về đảo đúng giờ thật) → dòng bản quyền.
 const ChapterCustoms = memo(function ChapterCustoms({
   customsSection,
   heritageQuote,
   customsPillars,
   customsRitual,
   siteFooter,
-  navChapters,
-  onNavigate,
 }) {
   const { t } = useI18n();
 
@@ -55,42 +53,6 @@ const ChapterCustoms = memo(function ChapterCustoms({
       />
 
       <footer className="monograph-footer">
-        <div className="monograph-footer__inner">
-          <div className="monograph-spread">
-            <div className="monograph-closing">
-              <span className="chapter-time">{siteFooter?.kicker}</span>
-              <h2 className="monograph-closing__headline">
-                {(siteFooter?.headlineLines || []).map((line, idx) => (
-                  <span key={line}>
-                    {idx > 0 && <br />}
-                    {line}
-                  </span>
-                ))}
-              </h2>
-              <p className="monograph-closing__prose">{siteFooter?.prose}</p>
-            </div>
-
-            <nav className="monograph-toc" aria-label={t('customs.tocLabel')}>
-              <span className="monograph-toc__label">{t('customs.tocTitle')}</span>
-              <ul className="monograph-toc__list">
-                {navChapters.map((chap) => (
-                  <li key={chap.id}>
-                    <button
-                      type="button"
-                      className="monograph-toc__btn"
-                      onClick={() => onNavigate(chap.id)}
-                    >
-                      <span className="monograph-toc__num">{chap.num}</span>
-                      <span className="monograph-toc__title">{chap.fullTitle}</span>
-                      <span className="monograph-toc__arrow" aria-hidden="true">→</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        </div>
-
         <LongSonNow festivals={siteFooter?.festivals} />
 
         <div className="monograph-footer__inner monograph-footer__base">
