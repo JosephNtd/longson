@@ -1188,6 +1188,12 @@
   visibility: hidden;
 }
 
+/* Hiệu ứng lặp vô hạn vẫn bắt trình duyệt làm việc dù đã khuất: ra khỏi màn hình thì dừng. */
+.cr-candle.is-offscreen :is(.cr-candle__halo, .cr-candle__flame),
+.cr-wax.is-offscreen :is(.cr-wax__halo, .cr-wax__flame-wrap) {
+  animation-play-state: paused;
+}
+
 /* ---------- keyframes ---------- */
 
 @keyframes crFlame {

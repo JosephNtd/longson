@@ -188,7 +188,13 @@ const CustomsBambooWax = memo(function CustomsBambooWax({ casket, label }) {
     };
 
     const binding = bindScrubbedProgress(root, render);
-    return () => binding.kill();
+    // cuộn qua rồi thì mấy ngọn đèn cầy thôi lay
+    const io = new IntersectionObserver(([entry]) => root.classList.toggle('is-offscreen', !entry.isIntersecting));
+    io.observe(root);
+    return () => {
+      io.disconnect();
+      binding.kill();
+    };
   }, []);
 
   return (

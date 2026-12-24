@@ -553,6 +553,10 @@ export const SITE_FOOTER = {
     { "name": "Vía Ông Trần" },
     { "name": "Trùng Cửu, the Double Ninth festival" }
   ],
+  "shipMessage": [
+    "Come to the island one day,",
+    "and hear the river wind over the Chà Và Bridge."
+  ],
   "postcards": [
     { "caption": "Chà Và River · Morning ebb tide" },
     { "caption": "Nhà Lớn · Foot of Nứa Mountain" }

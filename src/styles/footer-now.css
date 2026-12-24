@@ -1,8 +1,13 @@
 /* ---------- Footer · Long Sơn lúc này ----------
    .now-note    ghi chú viết tay: giờ ở đảo, ngày âm lịch, số ngày tới lễ gần nhất
    .now-ruler   thước 24 giờ: dải ngày (mọc → lặn), mốc "bây giờ", kéo để xem giờ khác
-   .now-window  ô cửa phong cảnh cắt giấy (SVG). Màu mỗi lớp lấy từ biến --now-* do
-                LongSonNow.jsx ghi theo độ cao mặt trời; giá trị dự phòng dưới đây là cảnh ban ngày. */
+   .now-window  ô cửa phong cảnh cắt giấy (SVG). Màu mỗi lớp lấy từ biến --now-* do nowStage.js ghi
+                theo độ cao mặt trời và ánh trăng; giá trị dự phòng dưới đây là cảnh ban ngày.
+                --now-glow (0 → 1) trời tối dần, đèn sáng dần; --now-lit đèn rọi Nhà Lớn;
+                --now-home nhà dân còn thức. Đèn có --on thì chỉ bật khi biến vượt ngưỡng riêng của nó.
+   .now-ship    con tàu, .now-message lời hẹn nổi trên mặt nước sau lái
+   Chuyển động trong tranh không viết @keyframes ở đây mà nằm trong nowMotion.js, nowStage.js (lý do ghi
+   ở đầu nowMotion.js). */
 
 .now {
   position: relative;
@@ -337,18 +342,58 @@
 
 .now-window {
   position: relative;
-  height: clamp(250px, 27vw, 470px);
+  /* 24vw: màn rộng trên 2160px vẫn còn đủ trời cho mặt trời, mặt trăng đứng trên sống núi */
+  height: clamp(276px, 28.75vw, max(520px, 24vw));
   margin-top: clamp(22px, 3.6vh, 38px);
   overflow: hidden;
+  isolation: isolate; /* lớp vân giấy chỉ hoà màu trong ô tranh, không kéo theo cả trang */
   background: var(--now-sky1, #D2E2E6);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Tranh gồm nhiều tấm SVG chồng khít nhau. Tấm --move và .now-ground dịch ngang theo khung nhìn nên
+   vẽ tràn ra ngoài khung; will-change để trình duyệt chỉ dịch tấm đã vẽ, không vẽ lại. */
+.now-scene,
+.now-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .now-scene {
-  position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
+  pointer-events: none;
+}
+
+.now-scene--move { overflow: visible; }
+
+.now.is-sailing .now-ground,
+.now.is-sailing > .now-window > .now-scene--move,
+.now.is-sailing .now-ship {
+  will-change: transform;
+}
+
+/* đang tắt hẳn (sao ban ngày, đèn ban ngày, chim ban đêm) thì khỏi chạy */
+.now:not(.has-stars) .now-stars,
+.now:not(.has-lamps) :is(.now-reflect, .now-streaks, .now-strings, .now-ship__bulbs, .now-ship__glints),
+.now:not(.has-birds) .now-birds-track {
+  display: none;
+}
+
+/* màn hẹp: tranh rộng hơn khung, kéo ngang để ngắm (kéo dọc vẫn là cuộn trang) */
+.now.is-pan .now-window {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.now.is-pan.is-grabbing .now-window {
+  cursor: grabbing;
+}
+
+.now-pan-hint {
+  display: none;
 }
 
 /* vân giấy phủ lên cả tranh */
@@ -427,39 +472,66 @@
 }
 
 .now-shimmer {
+  fill: none;
   stroke: var(--now-glitter, #FFFFFF);
   stroke-linecap: round;
-  animation: now-shimmer 7s ease-in-out infinite alternate;
 }
 
-.now-glitter rect {
-  fill: var(--now-glitter, #FFFFFF);
-  opacity: var(--now-glint, 1);
-  animation: now-glint 2.6s ease-in-out infinite alternate;
-}
+.now-shimmer--0 { stroke-width: 0.8; opacity: 0.17; }
+.now-shimmer--1 { stroke-width: 1.15; opacity: 0.2; }
+.now-shimmer--2 { stroke-width: 1.5; opacity: 0.23; }
+
+.now-glitter { fill: var(--now-glitter, #FFFFFF); }
 
 .now-lights { opacity: var(--now-glow, 0); }
 .now-light { fill: #FFD27E; }
+.now-lamp { fill: #FFE9BA; }
 
-/* bóng đèn chỉ sáng khi trời tối; ban ngày chỉ còn cột đèn */
-.now-lamp {
-  fill: #FFE9BA;
-  opacity: var(--now-glow, 0);
+/* Nhà Lớn lên đèn */
+.now-lit { opacity: var(--now-lit, 0); }
+
+/* Đèn đường, đèn cầu: bật lần lượt từ Nhà Lớn ra hai phía khi trời sập tối (opacity tự kẹp về 0–1).
+   Cửa sổ nhà dân: khuya thì tắt dần, mỗi nhà một giờ. */
+.now-lamp-on { opacity: calc((var(--now-glow, 0) - var(--on, 0.5)) * 14); }
+.now-window-on { opacity: calc((var(--now-home, 1) - var(--on, 0.5)) * 10); }
+
+.now-trim-fill { fill: var(--now-trim, #EADFC6); }
+.now-trim { fill: none; stroke: var(--now-trim, #EADFC6); stroke-width: 1.5; }
+.now-panel { fill: var(--now-roof, #A8553A); }
+.now-house { fill: var(--now-house, #B5B195); }
+.now-house-roof { fill: var(--now-houseRoof, #93654B); }
+
+.now-strings,
+.now-strings-haze {
+  fill: none;
+  stroke-linecap: round;
 }
-.now-lamp-glow { opacity: var(--now-glow, 0); }
-.now-streaks { opacity: calc(var(--now-glow, 0) * 0.7); }
 
-.now-streak {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: now-streak 2.8s ease-in-out infinite;
+.now-strings-haze { stroke: #FFB75E; stroke-width: 5; opacity: 0.16; }
+
+.now-strings {
+  stroke: #FFEDBE;
+  stroke-width: 1.9;
+  stroke-dasharray: 0.01 7.4;
 }
 
-.now-stars { opacity: var(--now-stars, 0); }
+.now-strings--alt {
+  stroke: #FFC870;
+  stroke-dashoffset: 3.7;
+}
 
-.now-star {
+.now-lantern__cord { stroke: #7C2E1F; stroke-width: 0.7; }
+.now-lantern__body { fill: #CF3F27; }
+
+/* vệt đèn trên mặt nước: co giãn từ mép nước (y = 307) xuống */
+.now-streaks {
+  transform-origin: 0 307px;
+  opacity: 0.7;
+}
+
+.now-stars {
   fill: #F7F1DE;
-  animation: now-twinkle 4s ease-in-out infinite;
+  opacity: var(--now-stars, 0);
 }
 
 .now-sun__disc { fill: var(--now-sun, #FFE7B0); }
@@ -467,10 +539,10 @@
 .now-moon__dark { fill: #C9CFDE; }
 .now-hglow { opacity: var(--now-hglow, 0); }
 
+/* transform của chim, ghe, thuyền buồm: chỗ đậu khi tranh đứng yên; lúc chạy thì animation ghi đè */
 .now-birds-track {
   opacity: var(--now-birds, 0);
-  animation: now-fly 95s linear infinite;
-  animation-delay: -40s;
+  transform: translateX(560px);
 }
 
 .now-bird {
@@ -480,79 +552,162 @@
   stroke-linecap: round;
   transform-box: fill-box;
   transform-origin: center;
-  animation: now-flap 0.9s ease-in-out infinite alternate;
 }
 
-.now-boat-track {
-  animation: now-drift 170s linear infinite;
-  animation-delay: -64s;
-}
+.now-boat-track { transform: translateX(520px); }
+.now-sail-track { transform: translateX(380px); }
 
 .now-boat-bob {
   transform-box: fill-box;
   transform-origin: 50% 80%;
-  animation: now-bob 4.6s ease-in-out infinite;
 }
 
-.now-sail-track {
-  animation: now-sail 280s linear infinite;
-  animation-delay: -150s;
+/* ---------- con tàu ---------- */
+
+.now-ship {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
 }
 
-/* chuyển động dừng khi footer ở xa màn hình */
-.now.is-offscreen .now-window *,
-.now.is-offscreen .now-note__dot::after {
-  animation-play-state: paused;
+.now-ship__hull { fill: var(--now-ship, #8497A3); }
+.now-ship__shade { fill: var(--now-shipLo, #6C7C86); }
+.now-ship__house { fill: var(--now-shipHi, #B4C2C8); }
+.now-ship__dome { fill: var(--now-shipTop, #D1E1E8); }
+.now-ship__mast { fill: var(--now-ship, #8497A3); }
+.now-ship__gap { fill: var(--now-shipHi, #B4C2C8); opacity: 0.7; }
+.now-ship__boot { fill: #8C3A2C; opacity: 0.85; }
+.now-ship__glass { fill: var(--now-near, #737570); }
+.now-ship__lit { fill: #FFD27E; opacity: var(--now-glow, 0); }
+.now-ship__mullion { fill: none; stroke: var(--now-shipHi, #B4C2C8); stroke-width: 0.9; }
+.now-ship__rail { fill: none; stroke: var(--now-ship, #8497A3); stroke-width: 0.5; }
+.now-ship__anchor { fill: none; stroke: var(--now-near, #737570); stroke-width: 0.9; }
+.now-ship__line { fill: none; stroke: var(--now-near, #737570); stroke-width: 0.6; }
+
+.now-ship__crew { fill: var(--now-foam, #FFFFFF); }
+.now-ship__face { fill: #C98F68; }
+
+.now-ship__wave {
+  fill: none;
+  stroke: var(--now-foam, #FFFFFF);
+  stroke-width: 0.95;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
 }
+
+/* ngày treo cờ hoa, đêm thắp đèn dọc cùng những sợi dây đó */
+.now-ship__bunting { opacity: calc(1 - var(--now-glow, 0) * 0.78); }
+.now-ship__night { opacity: var(--now-glow, 0); }
+
+.now-ship__haze,
+.now-ship__bulbs {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.now-ship__haze { stroke: #FFB75E; stroke-width: 5; opacity: 0.13; }
+
+.now-ship__bulbs {
+  stroke: #FFEDBE;
+  stroke-width: 2;
+  stroke-dasharray: 0.01 11.4;
+}
+
+.now-ship__bulbs--alt {
+  stroke: #FFC870;
+  stroke-dashoffset: 5.7;
+}
+
+/* đèn mạn: tàu chạy sang phải thấy mạn phải (xanh), chạy sang trái thấy mạn trái (đỏ) */
+.now-ship__side { fill: #7CF0B4; }
+.now-ship__side-glow { fill: #3FD98E; opacity: 0.35; }
+.now-ship.is-port .now-ship__side { fill: #FF9A86; }
+.now-ship.is-port .now-ship__side-glow { fill: #FF4B34; }
+
+.now-ship__mirror path { fill: var(--now-ship, #8497A3); opacity: 0.2; }
+
+.now-ship__glints {
+  fill: none;
+  stroke: #FFD28A;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 9 7 3 11 15 8;
+  opacity: calc(var(--now-glow, 0) * 0.5);
+}
+
+.now-ship__foam { fill: var(--now-foam, #FFFFFF); opacity: 0.92; }
+
+.now-ship__foam-line {
+  fill: none;
+  stroke: var(--now-foam, #FFFFFF);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+/* vệt sóng: tàu vừa qua thì hiện, đi xa thì tan dần */
+.now-wake {
+  fill: none;
+  stroke: var(--now-foam, #FFFFFF);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.now-wake path {
+  opacity: 0;
+  transition: opacity 3.8s ease-out;
+}
+
+.now-wake path.is-on {
+  opacity: 0.5;
+  transition-duration: 0.35s;
+}
+
+/* ---------- lời hẹn trên mặt nước ---------- */
+
+.now-message {
+  font-family: 'Charm', var(--font-serif);
+  font-size: 32px;
+}
+
+.now-message__probe { visibility: hidden; }
+
+/* Chỉ dịch và mờ, không co giãn: chữ đang co giãn thì trình duyệt phải dàn lại nét ở từng khung hình. */
+.now-letter {
+  opacity: 0;
+  transform: translateY(11px);
+  transition: opacity 0.5s ease, transform 0.85s cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+
+.now-letter.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.now-letter text {
+  fill: var(--now-script, #FFFFFF);
+  stroke: var(--now-water1, #7FA6A7);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.now.is-offscreen .now-note__dot::after { animation-play-state: paused; }
 
 @keyframes now-pulse {
   from { transform: scale(0.6); opacity: 1; }
   to { transform: scale(1.8); opacity: 0; }
 }
 
-@keyframes now-twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-@keyframes now-shimmer {
-  from { transform: translateX(-8px); }
-  to { transform: translateX(8px); }
-}
-
-@keyframes now-glint {
-  from { opacity: var(--now-glint, 1); }
-  to { opacity: calc(var(--now-glint, 1) * 0.3); }
-}
-
-@keyframes now-streak {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.8); }
-}
-
-@keyframes now-drift {
-  from { transform: translateX(1700px); }
-  to { transform: translateX(-140px); }
-}
-
-@keyframes now-sail {
-  from { transform: translateX(-80px); }
-  to { transform: translateX(1680px); }
-}
-
-@keyframes now-fly {
-  from { transform: translateX(-120px); }
-  to { transform: translateX(1720px); }
-}
-
-@keyframes now-flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.45); }
-}
-
-@keyframes now-bob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(1.6px) rotate(-1.2deg); }
+@keyframes now-hint {
+  0% { opacity: 0; transform: translateX(0); }
+  8%, 88% { opacity: 1; }
+  30% { transform: translateX(-9px); }
+  50% { transform: translateX(9px); }
+  70% { transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
 }
 
 @media (max-width: 959px) {
@@ -566,9 +721,38 @@
     padding-right: 0;
   }
 
+  /* vế sau: điện thoại xoay ngang thì tranh không cao quá màn hình */
   .now-window {
-    height: clamp(230px, 64vw, 360px);
+    height: min(clamp(264px, 74vw, 420px), max(240px, 88svh));
   }
+
+  .now.is-pan .now-pan-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: clamp(26px, 6.4vw, 38px);
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 3px 13px 5px;
+    border-radius: 999px;
+    background: rgba(250, 246, 236, 0.9);
+    color: var(--ink);
+    font-family: 'Charm', var(--font-serif);
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* hiện khi ô tranh vào màn hình, vuốt thử một lần rồi thì thôi */
+  .now.is-pan.is-sailing:not(.has-panned) .now-pan-hint {
+    animation: now-hint 7s ease 1.2s both;
+  }
+
+  .now-pan-hint::before { content: '‹\00A0\00A0'; color: var(--accent); }
+  .now-pan-hint::after { content: '\00A0\00A0›'; color: var(--accent); }
 }
 
 @media (max-width: 540px) {
@@ -604,9 +788,10 @@
     animation: none !important;
   }
 
-  .now-boat-track { transform: translateX(860px); }
-  .now-sail-track { transform: translateX(380px); }
-  .now-birds-track { transform: translateX(560px); }
+  .now-letter,
+  .now-wake path { transition: none; }
+
+  .now.is-pan:not(.has-panned) .now-pan-hint { opacity: 1; }
 
   .now-ruler__reset,
   .now-ruler__hint {
