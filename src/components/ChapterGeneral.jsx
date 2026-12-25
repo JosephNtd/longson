@@ -1,4 +1,5 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BarefootTrail from './BarefootTrail';
@@ -7,8 +8,28 @@ import FormationHistory from './FormationHistory';
 import { useI18n } from '../i18n/I18nContext';
 import '../styles/formation-lowpoly-3d.css';
 
-const FormationDiorama = lazy(() => import('./FormationDiorama'));
 const FormationLowPoly3D = lazy(() => import('./FormationLowPoly3D'));
+const FormationPaperTheater = lazy(() => import('./FormationPaperTheater'));
+
+const UNLOCK_2D_KEY = 'ls-2d-unlocked';
+const UNLOCK_2D_SHA256 = '771a093862052568969fe530d59ffa0137211244d7fdf43f1a180611ee56dca3';
+
+function readUnlocked2D() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(UNLOCK_2D_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,9 +39,90 @@ const ChapterGeneral = memo(function ChapterGeneral({
   onOpenDossier,
 }) {
   const { t } = useI18n();
-  const [historyMode, setHistoryMode] = useState('editorial'); // 'editorial' | 'ink2d'
-  const [isImmersiveOpen, setIsImmersiveOpen] = useState(false);
+  const [is2DUnlocked, setIs2DUnlocked] = useState(() => readUnlocked2D());
+  const [isImmersiveOpen, setIsImmersiveOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const mode = new URLSearchParams(window.location.search).get('history');
+    return mode === '2d' || mode === '3d';
+  });
+  const [immersiveMode, setImmersiveMode] = useState(() => {
+    if (typeof window === 'undefined') return '3d';
+    const mode = new URLSearchParams(window.location.search).get('history');
+    return mode === '2d' && readUnlocked2D() ? '2d' : '3d';
+  });
+  const [show2DGate, setShow2DGate] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const mode = new URLSearchParams(window.location.search).get('history');
+    return mode === '2d' && !readUnlocked2D();
+  });
+  const [gatePwd, setGatePwd] = useState('');
+  const [gateError, setGateError] = useState('');
+  const [gateChecking, setGateChecking] = useState(false);
+  const gateInputRef = useRef(null);
   const portalStageRef = useRef(null);
+
+  useEffect(() => {
+    if (!show2DGate) return undefined;
+    const timer = window.setTimeout(() => gateInputRef.current?.focus(), 40);
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setShow2DGate(false);
+        setGateError('');
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [show2DGate]);
+
+  const request2DMode = useCallback(() => {
+    if (is2DUnlocked) {
+      setImmersiveMode('2d');
+      return;
+    }
+    setGatePwd('');
+    setGateError('');
+    setShow2DGate(true);
+  }, [is2DUnlocked]);
+
+  const handleGateSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (gateChecking) return;
+      const normalized = gatePwd.trim().toLowerCase();
+      if (!normalized) {
+        setGateError('Vui lòng nhập mật khẩu.');
+        return;
+      }
+      setGateChecking(true);
+      try {
+        const hash = await sha256Hex(normalized);
+        if (hash === UNLOCK_2D_SHA256) {
+          try {
+            window.sessionStorage.setItem(UNLOCK_2D_KEY, '1');
+          } catch {
+            // Ignore storage errors
+          }
+          setIs2DUnlocked(true);
+          setShow2DGate(false);
+          setGatePwd('');
+          setGateError('');
+          setImmersiveMode('2d');
+        } else {
+          setGateError('Mật khẩu chưa đúng, thử lại nhé.');
+          gateInputRef.current?.select();
+        }
+      } catch {
+        setGateError('Trình duyệt không hỗ trợ xác thực. Hãy thử HTTPS.');
+      } finally {
+        setGateChecking(false);
+      }
+    },
+    [gatePwd, gateChecking]
+  );
 
   useEffect(() => {
     const portalEl = portalStageRef.current;
@@ -81,6 +183,29 @@ const ChapterGeneral = memo(function ChapterGeneral({
     return () => mm.revert();
   }, []);
 
+  const immersiveModeSwitch = (
+    <div className="pt-mode-switch" role="tablist" aria-label="Chế độ xem lịch sử">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={immersiveMode === '3d'}
+        className={`pt-mode-pill ${immersiveMode === '3d' ? 'is-active' : ''}`}
+        onClick={() => setImmersiveMode('3d')}
+      >
+        3D
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={immersiveMode === '2d'}
+        className={`pt-mode-pill ${immersiveMode === '2d' ? 'is-active' : ''}`}
+        onClick={request2DMode}
+      >
+        2D
+      </button>
+    </div>
+  );
+
   return (
     <div className="journey-walk-stage">
       <BarefootTrail variant="journey" stageSelector=".journey-walk-stage" />
@@ -134,56 +259,26 @@ const ChapterGeneral = memo(function ChapterGeneral({
         </div>
 
         <div className="ch1-history-shell">
-          <div className="flp-view-switcher-bar" role="region" aria-label={t('general.historyLabel')}>
-            <span className="flp-view-switcher-label">{t('general.historyLabel')}</span>
-            <div className="flp-view-switcher-pills" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={historyMode === 'editorial'}
-                className={`flp-view-pill ${historyMode === 'editorial' ? 'is-active' : ''}`}
-                onClick={() => setHistoryMode('editorial')}
-              >
-                1
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={historyMode === 'ink2d'}
-                className={`flp-view-pill ${historyMode === 'ink2d' ? 'is-active' : ''}`}
-                onClick={() => setHistoryMode('ink2d')}
-              >
-                2
-              </button>
-            </div>
-          </div>
-
-          {historyMode === 'editorial' ? (
-            <FormationHistory
-              beats={generalInfo.formationLowPoly?.beats}
-              onOpenAltView={() => {
-                try {
-                  if (
-                    typeof window !== 'undefined' &&
-                    typeof window.DeviceMotionEvent !== 'undefined' &&
-                    typeof window.DeviceMotionEvent.requestPermission === 'function'
-                  ) {
-                    window.DeviceMotionEvent.requestPermission()
-                      .then((res) => {
-                        if (res === 'granted') window.__lsTiltPermGranted = true;
-                      })
-                      .catch(() => {});
-                  }
-                } catch {
+          <FormationHistory
+            beats={generalInfo.formationLowPoly?.beats}
+            onOpenAltView={() => {
+              try {
+                if (
+                  typeof window !== 'undefined' &&
+                  typeof window.DeviceMotionEvent !== 'undefined' &&
+                  typeof window.DeviceMotionEvent.requestPermission === 'function'
+                ) {
+                  window.DeviceMotionEvent.requestPermission()
+                    .then((res) => {
+                      if (res === 'granted') window.__lsTiltPermGranted = true;
+                    })
+                    .catch(() => {});
                 }
-                setIsImmersiveOpen(true);
-              }}
-            />
-          ) : (
-            <Suspense fallback={<div style={{ minHeight: '60vh', background: '#F5F1E8' }} />}>
-              <FormationDiorama diorama={generalInfo.formationDiorama} />
-            </Suspense>
-          )}
+              } catch {
+              }
+              setIsImmersiveOpen(true);
+            }}
+          />
         </div>
 
         {isImmersiveOpen && (
@@ -198,14 +293,84 @@ const ChapterGeneral = memo(function ChapterGeneral({
               </div>
             }
           >
-            <FormationLowPoly3D
-              storyData={generalInfo.formationLowPoly}
-              mobileDiorama={generalInfo.formationDiorama}
-              isModal
-              onClose={() => setIsImmersiveOpen(false)}
-            />
+            {immersiveMode === '3d' ? (
+              <FormationLowPoly3D
+                storyData={generalInfo.formationLowPoly}
+                mobileDiorama={generalInfo.formationDiorama}
+                isModal
+                modeSwitch={immersiveModeSwitch}
+                onClose={() => setIsImmersiveOpen(false)}
+              />
+            ) : (
+              <FormationPaperTheater
+                storyData={generalInfo.formationLowPoly}
+                modeSwitch={immersiveModeSwitch}
+                onClose={() => setIsImmersiveOpen(false)}
+              />
+            )}
           </Suspense>
         )}
+        {show2DGate &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              className="ls-gate-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ls-gate-title"
+              onClick={() => {
+                setShow2DGate(false);
+                setGateError('');
+              }}
+            >
+              <form
+                className="ls-gate-card"
+                onSubmit={handleGateSubmit}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span className="ls-gate-kicker">Chế độ 2D · Bản thử nghiệm</span>
+                <h3 id="ls-gate-title" className="ls-gate-title">
+                  Nhập mật khẩu để mở 2D
+                </h3>
+                <p className="ls-gate-desc">
+                  Không gian tranh giấy 2D đang được hoàn thiện. Mặc định hiển thị bản 3D ổn định.
+                </p>
+                <input
+                  ref={gateInputRef}
+                  type="password"
+                  className="ls-gate-input"
+                  placeholder="Nhập mật khẩu..."
+                  value={gatePwd}
+                  onChange={(e) => {
+                    setGatePwd(e.target.value);
+                    if (gateError) setGateError('');
+                  }}
+                  autoComplete="off"
+                />
+                {gateError && <p className="ls-gate-error">{gateError}</p>}
+                <div className="ls-gate-actions">
+                  <button
+                    type="button"
+                    className="ls-gate-btn ls-gate-btn--ghost"
+                    onClick={() => {
+                      setShow2DGate(false);
+                      setGateError('');
+                    }}
+                  >
+                    Ở lại 3D
+                  </button>
+                  <button
+                    type="submit"
+                    className="ls-gate-btn ls-gate-btn--primary"
+                    disabled={gateChecking}
+                  >
+                    {gateChecking ? 'Đang kiểm tra...' : 'Mở 2D'}
+                  </button>
+                </div>
+              </form>
+            </div>,
+            document.body
+          )}
       </section>
     </div>
   );
