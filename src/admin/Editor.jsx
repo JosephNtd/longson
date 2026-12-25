@@ -107,6 +107,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
   const [lang, setLang] = useState('vi');
   const [device, setDevice] = useRemembered('device', 'phone');
   const [beside, setBeside] = useRemembered('preview', 'on'); // màn rộng: khung xem thử đang bày hay đã cất
+  const [picking, setPicking] = useRemembered('pick', 'on');
   const [previewOpen, setPreviewOpen] = useState(false); // màn hẹp: khung xem thử đang mở đè lên trang
   const openPreview = useCallback(() => (isWide ? setBeside('on') : setPreviewOpen(true)), [isWide]);
   const [target, setTarget] = useState({ at: (section || SECTIONS[0]).blocks[0].at });
@@ -146,16 +147,16 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
     setTarget((now) => (now?.path === path ? now : { path, at: anchorFor(docRef.current, path), mark, still }));
   }, []);
 
-  // Nhảy tới một ô: đổi mục, mở các lớp bên ngoài, cuộn tới, đặt con trỏ vào.
+  // Nhảy tới một ô: đổi mục, mở các lớp bên ngoài, cuộn tới, đặt con trỏ vào. line: dòng thứ mấy của ô nhiều dòng.
   const jump = useCallback(
-    ({ path, lang: where }) => {
+    ({ path, lang: where, line }) => {
       const { section: to } = locate(path);
       openSection(to.id);
       setOpened((now) => new Set([...now, ...openKeysFor(docRef.current, path)]));
       setPreviewOpen(false);
       setDialog(null);
       setSearching(false);
-      jumpRef.current = { path, lang: where || 'vi' };
+      jumpRef.current = { path, box: `${where || 'vi'}${line ? `-${line}` : ''}` };
       redraw(); // ô có thể đang hiện sẵn, không có gì đổi: vẫn phải vẽ lại để effect dưới chạy
     },
     [openSection]
@@ -177,7 +178,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
     if (!field) return;
     jumpRef.current = null;
     field.scrollIntoView({ block: 'center' });
-    const input = document.getElementById(`${fieldId(to.path)}-${to.lang}`) || field.querySelector('textarea, input') || field.querySelector('button');
+    const input = document.getElementById(`${fieldId(to.path)}-${to.box}`) || field.querySelector('textarea, input') || field.querySelector('button');
     input?.focus({ preventScroll: true });
     field.classList.remove('is-found');
     void field.offsetWidth; // chạy lại hiệu ứng nhấp nháy
@@ -390,6 +391,8 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
           setLang={setLang}
           device={device}
           setDevice={setDevice}
+          picking={picking === 'on'}
+          setPicking={(on) => setPicking(on ? 'on' : 'off')}
           target={target}
           onPick={onPick}
           isOver={!isWide}

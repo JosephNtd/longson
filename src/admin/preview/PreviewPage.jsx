@@ -61,9 +61,12 @@ export default function PreviewPage() {
     events.forEach((type) => window.addEventListener(type, cancel, { capture: true, passive: true }));
 
     window.preview = {
-      // { kind: 'page' | 'map', story: { vi, en, waypoints }, lang, fields, onPick, onLang, onShown }
+      // Bấm vào chữ, ảnh thì gọi hàm này; null: trang chạy như thật.
+      setPick: picker.setPick,
+
+      // { kind: 'page' | 'map', story: { vi, en, waypoints }, lang, fields, onLang, onShown }
       render(next) {
-        picker.update(next.fields, next.onPick);
+        picker.setFields(next.fields);
         shownRef.current = next.onShown;
         const key = JSON.stringify([next.kind, next.lang, next.kind === 'map' ? next.story.waypoints : [next.story.vi, next.story.en]]);
         if (key === current) return void next.onShown();

@@ -1366,7 +1366,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
         <div class="ground-shadow"></div>
         <div class="ground-ring"></div>
       </div>
-      <button class="overview-pin" type="button" data-cat="${esc(wp.category || 'Check-in')}">
+      <button class="overview-pin" type="button" data-cat="${esc(wp.category || 'Check-in')}" data-words="${esc(wp.name)}">
         <span class="pin-ico">${catIcon}</span>
         <span class="pin-num">${esc(wp.num)}</span>
         <span class="pin-mid-label">${esc(wp.name)}</span>

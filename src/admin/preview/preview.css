@@ -21,6 +21,11 @@
   opacity: 1;
 }
 
+/* Nhãn, ảnh trang trí có ô sửa: nhận chuột trong lúc bật "Bấm để sửa" (pick.js). */
+.is-picking [data-ls-pick] {
+  pointer-events: auto !important;
+}
+
 .ls-preview-failed {
   max-width: 34ch;
   margin: 30vh auto;

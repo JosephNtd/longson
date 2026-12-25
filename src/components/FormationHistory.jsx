@@ -536,7 +536,7 @@ const FormationHistory = memo(function FormationHistory({
                   aria-hidden={i !== active}
                 >
                   <span className="fhx-dateline-place">{b.place},</span>
-                  <span className="fhx-dateline-year">{formatDatelineYear(b.era, lang)}</span>
+                  <span className="fhx-dateline-year" data-words={b.era}>{formatDatelineYear(b.era, lang)}</span>
                 </div>
               ))}
             </div>

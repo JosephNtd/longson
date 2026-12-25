@@ -33,7 +33,7 @@ export function previewFields(doc, urls, lang) {
     const own = value?.[lang];
     const shown = lang === 'en' && (Array.isArray(own) ? !own.every(Boolean) : !own) ? value?.vi : own;
     fields.push({ path, lang, text: Array.isArray(shown) ? shown.join(' ') : shown });
-    if (Array.isArray(shown)) shown.forEach((text) => fields.push({ path, lang, text }));
+    if (Array.isArray(shown)) shown.forEach((text, line) => fields.push({ path, lang, text, line }));
   });
   return fields.filter((f) => (f.src || f.text) && locate(f.path));
 }
