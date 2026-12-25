@@ -50,6 +50,7 @@ const FS_SRC = `
   uniform float uTime;
   uniform float uTiltShift;
   uniform float uViewH;
+  uniform float uNight;
 
   vec3 sampleHighResMap(vec2 uv, float lodBias) {
     vec3 ov = texture2D(uOverviewTex, clamp(uv, 0.001, 0.999), lodBias).rgb;
@@ -72,7 +73,7 @@ const FS_SRC = `
   void main() {
     vec2 uv = vec2(vWorldXZ.x / ${MAP_W.toFixed(1)}, vWorldXZ.y / ${MAP_H.toFixed(1)});
 
-    vec3 outerCol = vec3(0.969, 0.953, 0.914);
+    vec3 outerCol = mix(vec3(0.969, 0.953, 0.914), uSkyCol, uNight * 0.92);
 
     float inX = smoothstep(-0.02, 0.06, uv.x) * (1.0 - smoothstep(0.94, 1.02, uv.x));
     float inY = smoothstep(-0.02, 0.07, uv.y) * (1.0 - smoothstep(0.93, 1.02, uv.y));
@@ -154,14 +155,17 @@ const FS_SRC = `
       vec3 halfV = normalize(viewDir + sunL);
       float sunSheen = pow(max(halfV.y, 0.0), 16.0) * 0.12 * isWaterTex;
 
-      texCol = texCol * (1.0 - shoreShadow * 0.14) * uSunCol + vec3(1.0, 0.96, 0.88) * (glint + shorePulse + sunSheen);
+      texCol = texCol * (1.0 - shoreShadow * 0.14) * uSunCol + vec3(1.0, 0.96, 0.88) * (glint + shorePulse + sunSheen) * (1.0 - uNight * 0.45);
+      // Mặt nước đêm ánh chàm dịu giống bản vẽ footer "Long Sơn lúc này"
+      vec3 moonWater = vec3(0.18, 0.28, 0.44) + vec3(0.14, 0.20, 0.30) * (glint + sunSheen);
+      texCol = mix(texCol, moonWater, isWaterTex * uNight * 0.52);
       baseCol = mix(outerCol, texCol, inMapMask);
     }
 
     float dist = length(vec3(vWorldXZ.x, vElev * uDemScale, vWorldXZ.y) - uEyePos);
     float rawFog = 1.0 - exp(-max(0.0, dist - 560.0) * uFogStrength);
     float fog = smoothstep(0.0, 0.95, clamp(rawFog, 0.0, 1.0));
-    vec3 horizonSky = mix(uSkyCol, vec3(0.96, 0.91, 0.80), uTiltShift * 0.38);
+    vec3 horizonSky = mix(uSkyCol, vec3(0.96, 0.91, 0.80), uTiltShift * 0.38 * (1.0 - uNight));
     gl_FragColor = vec4(mix(baseCol, horizonSky, fog), 1.0);
   }
 `;
@@ -195,6 +199,9 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   const hasWebGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
   const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
 
+  let disposed = false;
+  const pendingImageCancels = new Set();
+
   function compileShader(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -202,9 +209,11 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     return sh;
   }
 
+  const vs = compileShader(gl.VERTEX_SHADER, VS_SRC);
+  const fs = compileShader(gl.FRAGMENT_SHADER, FS_SRC);
   const prog = gl.createProgram();
-  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
-  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
   gl.linkProgram(prog);
   gl.useProgram(prog);
 
@@ -244,7 +253,7 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
 
   const paperTrees = createPaperTreeLayer(gl, compileShader, isMobile, tilesBase, isSoftwareRenderer);
-  const nhaLonGlb = createGlbLandmarkLayer(gl, compileShader, isSoftwareRenderer, tilesBase);
+  const nhaLonGlb = createGlbLandmarkLayer(gl, compileShader, isSoftwareRenderer, tilesBase, { nightGlow: true });
   const chaVaAnchor = latLngToMapXY(10.44925, 107.12130);
   const langBeChaVaGlb = createGlbLandmarkLayer(gl, compileShader, isSoftwareRenderer, tilesBase, {
     originX: chaVaAnchor.x,
@@ -278,7 +287,8 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     uSunDir: gl.getUniformLocation(prog, 'uSunDir'),
     uTime: gl.getUniformLocation(prog, 'uTime'),
     uTiltShift: gl.getUniformLocation(prog, 'uTiltShift'),
-    uViewH: gl.getUniformLocation(prog, 'uViewH')
+    uViewH: gl.getUniformLocation(prog, 'uViewH'),
+    uNight: gl.getUniformLocation(prog, 'uNight')
   };
 
   function makePlaceholderTex(r, g, b) {
@@ -305,6 +315,8 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   }
 
   function rebindTextures() {
+    if (!gl || gl.isContextLost()) return;
+    gl.useProgram(prog);
     bindTexUnit(0, locs.uOverviewTex, overviewTex);
     bindTexUnit(1, locs.uDemTex, demTex);
     bindTexUnit(2, locs.uQuad00, quadTex['0_0']);
@@ -316,8 +328,24 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
 
   function loadImageTexture(url, tex, isDem = false) {
     return new Promise((resolve) => {
+      if (disposed || !gl || gl.isContextLost()) return resolve(null);
       const img = new Image();
+      let settled = false;
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        pendingImageCancels.delete(cancel);
+        img.onload = null;
+        img.onerror = null;
+        resolve(val);
+      };
+      const cancel = () => {
+        img.src = '';
+        finish(null);
+      };
+      pendingImageCancels.add(cancel);
       img.onload = () => {
+        if (disposed || !gl || gl.isContextLost()) return finish(null);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -335,9 +363,9 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
           gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(isMobile ? 4 : 16, maxA));
         }
         rebindTextures();
-        resolve(img);
+        finish(img);
       };
-      img.onerror = () => resolve(null);
+      img.onerror = () => finish(null);
       img.src = url;
     });
   }
@@ -369,7 +397,7 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     const shiftFwd = (tiltDeg / 58) * (145 / Math.max(1, zoom * 0.42));
     const tx = cx + sinY * shiftFwd;
     const tz = cz - cosY * shiftFwd;
-    const targetY = (activeWp ? activeWp.elev : 0) * DEM_HEIGHT_SCALE * Math.min(1, tiltDeg / 45);
+    const targetY = (Number(activeWp?.elev) || 0) * DEM_HEIGHT_SCALE * Math.min(1, tiltDeg / 45);
 
     const eye = _basis.eye;
     eye[0] = tx + dist * Zc[0];
@@ -433,11 +461,21 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   }
 
   function drawTerrain(basis, cam, light, fogTilt, now) {
+    if (disposed || !gl || gl.isContextLost()) return;
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
     gl.clearColor(light.sky[0], light.sky[1], light.sky[2], 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
+    gl.colorMask(true, true, true, true);
+    gl.disable(gl.BLEND);
 
-    gl.useProgram(prog);
+    for (let i = 0; i < 8; i++) {
+      if (i !== aPosLoc) gl.disableVertexAttribArray(i);
+    }
+
+    rebindTextures();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.enableVertexAttribArray(aPosLoc);
     gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
@@ -455,6 +493,7 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     gl.uniform1f(locs.uTime, now * 0.001);
     gl.uniform1f(locs.uTiltShift, Math.max(0, Math.min(1, (cam.tilt - 16) / 36)));
     gl.uniform1f(locs.uViewH, glCanvas.height);
+    gl.uniform1f(locs.uNight, light.night ?? 0);
 
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
@@ -466,10 +505,12 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   }
 
   async function loadBaseTextures(onExtraReady = null) {
+    if (disposed) return;
     const [ovImg] = await Promise.all([
       loadImageTexture(`${tilesBase}/overview.webp`, overviewTex, false),
       loadImageTexture(`${tilesBase}/dem.png`, demTex, true)
     ]);
+    if (disposed) return;
     if (ovImg) paperTrees.buildFromOverviewImage(ovImg);
     nhaLonGlb.load(undefined, onExtraReady);
     langBeChaVaGlb.load(`${tilesBase}/lang_be_cha_va.glb?v=2`, onExtraReady);
@@ -477,12 +518,45 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
   }
 
   function loadQuadTexturesLazy(onQuadReady) {
+    if (disposed) return;
     ['0_0', '0_1', '1_0', '1_1'].forEach((key) => {
-      loadImageTexture(`${tilesBase}/tile_${key}.webp`, quadTex[key], false).then(() => {
+      loadImageTexture(`${tilesBase}/tile_${key}.webp`, quadTex[key], false).then((img) => {
+        if (disposed || !img) return;
         quadsLoaded++;
         if (onQuadReady) onQuadReady();
       });
     });
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    pendingImageCancels.forEach((cancel) => cancel());
+    pendingImageCancels.clear();
+
+    paperTrees.dispose?.();
+    nhaLonGlb.dispose?.();
+    langBeChaVaGlb.dispose?.();
+    floatingRafts.dispose?.();
+    chaVaBridge.dispose?.();
+
+    if (gl && !gl.isContextLost()) {
+      gl.deleteBuffer(vbo);
+      gl.deleteBuffer(ibo);
+      gl.deleteTexture(demTex);
+      gl.deleteTexture(overviewTex);
+      Object.values(quadTex).forEach((t) => gl.deleteTexture(t));
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    }
+    try {
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch (_) {}
+    if (glCanvas) {
+      glCanvas.width = 0;
+      glCanvas.height = 0;
+    }
   }
 
   return {
@@ -493,6 +567,7 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     screenToWorldXZ,
     drawTerrain,
     loadBaseTextures,
-    loadQuadTexturesLazy
+    loadQuadTexturesLazy,
+    dispose
   };
 }

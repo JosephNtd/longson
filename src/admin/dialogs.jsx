@@ -1,8 +1,8 @@
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2, Search } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { eachField, fromFiles, isTranslated, locate, nodeAt, unknownKeys, validate } from '../content/model.js';
 import { api } from './api.js';
-import { wordDiff } from './editing.js';
+import { fold, wordDiff } from './editing.js';
 import { cls, Dialog, formatDate, Notice } from './ui.jsx';
 
 const LANG_NAME = { vi: 'tiếng Việt', en: 'tiếng Anh' };
@@ -44,7 +44,7 @@ function ChangeBody({ change, photos }) {
   );
 }
 
-function Changes({ changes, photos }) {
+function Changes({ changes, photos, onJump }) {
   const sections = new Map();
   for (const change of changes) {
     const title = locate(change.path)?.section.title || '';
@@ -54,15 +54,33 @@ function Changes({ changes, photos }) {
     <section key={title} className="adm-changes">
       <h3>{title}</h3>
       <ul>
-        {list.map((change, i) => (
-          <li key={i} className="adm-change">
-            <span className="adm-change__where">
-              {change.trail.join(' › ')}
-              {change.lang && ` · ${LANG_NAME[change.lang]}`}
-            </span>
-            <ChangeBody change={change} photos={photos} />
-          </li>
-        ))}
+        {list.map((change, i) => {
+          const canJump = Boolean(onJump) && change.type !== 'remove';
+          return (
+            <li key={i} className="adm-change">
+              {canJump ? (
+                <button
+                  type="button"
+                  className="adm-change__jump"
+                  title="Bấm để quay lại sửa mục này"
+                  onClick={() => onJump({ path: change.path, lang: change.lang || 'vi' })}
+                >
+                  <span className="adm-change__where">
+                    {change.trail.join(' › ')}
+                    {change.lang && ` · ${LANG_NAME[change.lang]}`}
+                  </span>
+                  <span className="adm-change__edit">Sửa lại</span>
+                </button>
+              ) : (
+                <span className="adm-change__where">
+                  {change.trail.join(' › ')}
+                  {change.lang && ` · ${LANG_NAME[change.lang]}`}
+                </span>
+              )}
+              <ChangeBody change={change} photos={photos} />
+            </li>
+          );
+        })}
       </ul>
     </section>
   ));
@@ -177,7 +195,7 @@ export function PublishDialog({ draft, mode, onJump, onDone, onClose }) {
           </ul>
         </details>
       )}
-      {changes.length > 0 ? <Changes changes={changes} photos={photos} /> : <p>Chưa có gì thay đổi so với nội dung đang dùng.</p>}
+      {changes.length > 0 ? <Changes changes={changes} photos={photos} onJump={onJump} /> : <p>Chưa có gì thay đổi so với nội dung đang dùng.</p>}
       {changes.length > 0 && (
         <p className="adm-field__hint">
           {mode === 'local' ? 'Bản chạy ở máy: nội dung ghi thẳng vào thư mục dự án.' : 'Xuất bản xong, trang được dựng lại nên sau ít phút khách mới thấy nội dung mới.'}
@@ -300,28 +318,50 @@ export function HistoryDialog({ draft, onRestored, onClose }) {
 }
 
 // ---------- Chọn ảnh có sẵn ----------
-const HIDDEN = /^\/images\/(diorama|brand|sketches|hero-assets)/; // mảnh ghép của cảnh vẽ, không phải ảnh nội dung
+const HIDDEN = /^\/images\/(paper-theater|diorama|diorama-v2|diorama-v3|brand|sketches|hero-assets|culinary\/frames)/; // mảnh ghép của cảnh vẽ, không phải ảnh nội dung
 
 export function ImagePicker({ draft, current, onPick, onClose }) {
+  const [filter, setFilter] = useState('');
   const used = new Set();
   eachField(draft.doc, ({ node, value }) => node.kind === 'image' && used.add(value));
   const all = new Set([...draft.photos.keys(), ...draft.base.images.map((i) => i.path)]);
-  const paths = [...all].filter((path) => used.has(path) || !HIDDEN.test(path)).sort((a, b) => b.includes('/uploads/') - a.includes('/uploads/') || a.localeCompare(b));
+  const query = fold(filter.trim());
+  const paths = [...all]
+    .filter((path) => used.has(path) || !HIDDEN.test(path))
+    .filter((path) => !query || fold(path.split('/').pop()).includes(query))
+    .sort((a, b) => b.includes('/uploads/') - a.includes('/uploads/') || a.localeCompare(b));
   return (
     <Dialog title="Chọn ảnh có sẵn" size="large" onClose={onClose}>
-      <ul className="adm-gallery">
-        {paths.map((path) => {
-          const name = path.split('/').pop();
-          return (
-            <li key={path}>
-              <button type="button" className={cls('adm-gallery__pick', path === current && 'is-on')} aria-pressed={path === current} onClick={() => onPick(path)}>
-                <img src={draft.photos.get(path)?.url || path} alt="" loading="lazy" />
-                <span>{name.replace(/(-[0-9a-f]{8})?\.\w+$/, '')}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="adm-gallery-head">
+        <div className="adm-gallery-search">
+          <Search size={15} aria-hidden />
+          <input
+            type="search"
+            value={filter}
+            placeholder="Tìm theo tên ảnh…"
+            aria-label="Tìm theo tên ảnh"
+            onChange={(event) => setFilter(event.target.value)}
+          />
+        </div>
+        <span className="adm-field__hint">{paths.length} ảnh</span>
+      </div>
+      {paths.length === 0 ? (
+        <p className="adm-field__hint">Không tìm thấy ảnh nào khớp “{filter.trim()}”.</p>
+      ) : (
+        <ul className="adm-gallery">
+          {paths.map((path) => {
+            const name = path.split('/').pop();
+            return (
+              <li key={path}>
+                <button type="button" className={cls('adm-gallery__pick', path === current && 'is-on')} aria-pressed={path === current} onClick={() => onPick(path)}>
+                  <img src={draft.photos.get(path)?.url || path} alt="" loading="lazy" />
+                  <span>{name.replace(/(-[0-9a-f]{8})?\.\w+$/, '')}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Dialog>
   );
 }

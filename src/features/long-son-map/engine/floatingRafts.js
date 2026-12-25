@@ -347,6 +347,9 @@ function buildVillageGeometry() {
 }
 
 export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
+  let disposed = false;
+  let pendingImg = null;
+
   function compile(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -354,9 +357,11 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
     return sh;
   }
 
+  const vs = compile(gl.VERTEX_SHADER, RAFT_VS);
+  const fs = compile(gl.FRAGMENT_SHADER, RAFT_FS);
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, RAFT_VS));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, RAFT_FS));
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
   gl.linkProgram(prog);
 
   const locs = {
@@ -404,10 +409,13 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
   let ready = false;
 
   function load(onReady = null) {
-    if (isLowPerf) return;
+    if (isLowPerf || disposed) return;
     const img = new Image();
+    pendingImg = img;
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      pendingImg = null;
+      if (disposed || !gl || gl.isContextLost()) return;
       tex = gl.createTexture();
       gl.activeTexture(gl.TEXTURE9);
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -418,7 +426,10 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.generateMipmap(gl.TEXTURE_2D);
       ready = true;
-      if (onReady) onReady();
+      if (onReady && !disposed) onReady();
+    };
+    img.onerror = () => {
+      pendingImg = null;
     };
     img.src = `${tilesBase}/raft_atlas.webp`;
   }
@@ -448,7 +459,7 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
   }
 
   function draw(basis, cam, light, now) {
-    if (isLowPerf || !ready) return;
+    if (disposed || isLowPerf || !ready) return;
     const tiltFactor = Math.max(0, Math.min(1, (cam.tilt - 28) / 16));
     const zoomFactor = Math.max(0, Math.min(1, (cam.zoom - 1.45) / 0.85));
     const rawPop = tiltFactor * zoomFactor;
@@ -473,7 +484,7 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
     gl.uniform3fv(locs.uEyePos, basis.eye);
     const fogTilt = Math.max(0, (cam.tilt - 10) / 50);
     gl.uniform1f(locs.uFogStrength, 0.00011 + fogTilt * 0.00072);
-    const hT = Math.max(0, Math.min(1, fogTilt * 0.38));
+    const hT = Math.max(0, Math.min(1, fogTilt * 0.38)) * (1 - (light.night ?? 0));
     gl.uniform3f(
       locs.uSkyCol,
       light.sky[0] + (0.96 - light.sky[0]) * hT,
@@ -514,11 +525,39 @@ export function createFloatingRaftsLayer(gl, isLowPerf, tilesBase = './tiles') {
       gl.drawElements(gl.TRIANGLES, meshBuf.count, gl.UNSIGNED_SHORT, 0);
     }
 
+    gl.disableVertexAttribArray(locs.aPos);
     gl.disableVertexAttribArray(locs.aUv);
     gl.disableVertexAttribArray(locs.aNormal);
     gl.disableVertexAttribArray(locs.aTint);
     gl.disableVertexAttribArray(locs.aMeta);
   }
 
-  return { load, draw };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    ready = false;
+    if (pendingImg) {
+      pendingImg.onload = null;
+      pendingImg.onerror = null;
+      pendingImg.src = '';
+      pendingImg = null;
+    }
+    if (gl && !gl.isContextLost()) {
+      if (tex) gl.deleteTexture(tex);
+      for (const b of [meshBuf, shadowBuf]) {
+        gl.deleteBuffer(b.pos);
+        gl.deleteBuffer(b.uv);
+        gl.deleteBuffer(b.norm);
+        gl.deleteBuffer(b.tint);
+        gl.deleteBuffer(b.meta);
+        gl.deleteBuffer(b.ibo);
+      }
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    }
+    tex = null;
+  }
+
+  return { load, draw, dispose };
 }

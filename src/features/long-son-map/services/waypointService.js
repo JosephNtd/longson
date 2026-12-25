@@ -51,8 +51,8 @@ function rewriteWaypointAssets(wp, assetsBase) {
 // nguyên tiếng Việt. Toạ độ hiện trên màn hình luôn tính từ lat/lng, không ghi sẵn trong dữ liệu.
 // num là số hiện trên bản đồ, theo thứ tự trong file; id là mã cố định của điểm (điểm 03 gắn với
 // mô hình 3D Nhà Lớn), nên thêm, xoá, đổi thứ tự điểm thì số chạy lại mà mã không đổi.
-export async function fetchWaypoints(apiUrl, assetsBase = '', lang = 'vi') {
-  const res = await fetch(apiUrl);
+export async function fetchWaypoints(apiUrl, assetsBase = '', lang = 'vi', signal = undefined) {
+  const res = await fetch(apiUrl, signal ? { signal } : undefined);
   if (!res.ok) throw new Error(`Failed to load waypoints from ${apiUrl}: ${res.status}`);
   const raw = await res.json();
   return raw.map((item, idx) => {

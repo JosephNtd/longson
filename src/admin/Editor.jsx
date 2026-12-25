@@ -1,6 +1,6 @@
-import { Clock, ExternalLink, Eye, Loader2, LogOut } from 'lucide-react';
+import { ChevronDown, Clock, ExternalLink, Eye, Hand, Layers, Loader2, LogOut, Monitor, MoreHorizontal, MousePointerClick, RotateCcw, Smartphone } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { getAt, isTranslated, locate, nodeAt, setAt } from '../content/model.js';
+import { eachField, getAt, isTranslated, locate, nodeAt, setAt } from '../content/model.js';
 import { SECTIONS } from '../content/schema.js';
 import { ConflictDialog, HistoryDialog, ImagePicker, PublishDialog } from './dialogs.jsx';
 import { editText, insertItem, markReviewed, moveItem, removeItem, revert, setMany } from './editing.js';
@@ -8,10 +8,15 @@ import { fieldId } from './fields.jsx';
 import { Block, openKeysFor } from './forms.jsx';
 import Preview from './Preview.jsx';
 import SearchBox from './SearchBox.jsx';
-import { cls, formatDate } from './ui.jsx';
+import { cls, formatDate, Segmented } from './ui.jsx';
 import { useDeploy, useDraft } from './useDraft.js';
 
 const WIDE = '(min-width: 1120px)';
+const DEFAULT_PANEL_W = 420;
+const clampPanelW = (w) => {
+  const max = Math.max(360, Math.min(820, window.innerWidth - 380));
+  return Math.round(Math.max(340, Math.min(max, w)));
+};
 // Nhớ lựa chọn giữa các lần mở.
 const useRemembered = (key, fallback) => {
   const [value, set] = useState(() => localStorage.getItem(`ls_admin_${key}`) || fallback);
@@ -55,26 +60,68 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
 
   const [sectionId, setSectionId] = useState(() => window.location.hash.slice(1) || SECTIONS[0].id);
   const section = SECTIONS.find((s) => s.id === sectionId) || SECTIONS[0];
+  const [blockTitle, setBlockTitle] = useState(() => section.blocks[0].title);
+  const [navOpen, setNavOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [opened, setOpened] = useState(() => new Set());
-  const [lang, setLang] = useState('vi');
-  const [device, setDevice] = useRemembered('device', 'phone');
+  const [rawEditMode, setEditMode] = useRemembered('edit_mode', 'vi'); // 'vi' | 'en'
+  const editMode = rawEditMode === 'en' ? 'en' : 'vi';
+  const [lang, setLang] = useState(() => (localStorage.getItem('ls_admin_edit_mode') === 'en' ? 'en' : 'vi'));
+  const [device, setDevice] = useRemembered('device', 'desktop');
+  const [picking, setPicking] = useState(true);
+  const [previewBusy, setPreviewBusy] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [target, setTarget] = useState({ at: section.blocks[0].at });
   const [dialog, setDialog] = useState(null); // { kind: 'publish' | 'history' | 'images', ... }
   const [toast, setToast] = useState(null);
   const [showMissing, setShowMissing] = useState(false);
   const [published, setPublished] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('ls_admin_panel_w'));
+    return Number.isFinite(saved) && saved >= 340 ? saved : null;
+  });
+  const [resizing, setResizing] = useState(false);
   const jumpRef = useRef(null);
-  const navRef = useRef(null);
+  const navDropRef = useRef(null);
+  const moreDropRef = useRef(null);
+  const mainRef = useRef(null);
+  const lastWarnedCountRef = useRef(0);
+  const changesCountRef = useRef(0);
+  changesCountRef.current = changes.length;
   const [, redraw] = useReducer((n) => n + 1, 0);
   const docRef = useRef(doc);
   docRef.current = doc;
   const isLoaded = Boolean(doc);
 
-  const openSection = useCallback((id) => {
-    setSectionId(id);
-    window.history.replaceState(null, '', `#${id}`);
+  const warnUnpublished = useCallback(() => {
+    const n = changesCountRef.current;
+    if (n > 0 && n !== lastWarnedCountRef.current) {
+      lastWarnedCountRef.current = n;
+      setToast({
+        text: `Bạn có ${n} thay đổi chưa xuất bản (đã giữ tạm trên máy).`,
+        label: 'Xem lại & Xuất bản',
+        run: () => {
+          setShowMissing(true);
+          setDialog({ kind: 'publish' });
+        },
+      });
+    }
   }, []);
+
+  const openSection = useCallback(
+    (id, nextBlockTitle, keepOpened = false) => {
+      const nextSec = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
+      if (!keepOpened) {
+        if (nextSec.id !== section.id || (nextBlockTitle && nextBlockTitle !== blockTitle)) warnUnpublished();
+        setOpened(new Set());
+      }
+      setSectionId(nextSec.id);
+      setBlockTitle(nextBlockTitle || nextSec.blocks[0].title);
+      setNavOpen(false);
+      window.history.replaceState(null, '', `#${nextSec.id}`);
+    },
+    [section.id, blockTitle, warnUnpublished]
+  );
 
   // still: ô này vừa được bấm ngay trong khung xem thử, chỗ cần xem đang ở trước mắt nên khung không cuộn.
   const look = useCallback((path, still = false) => {
@@ -85,26 +132,51 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
     setTarget((now) => (now?.path === path ? now : { path, at: anchorFor(docRef.current, path), mark, still }));
   }, []);
 
-  // Nhảy tới một ô: đổi mục, mở các lớp bên ngoài, cuộn tới, đặt con trỏ vào.
+  // Nhảy tới một ô: đổi mục, chuyển đúng khối, chỉ mở đúng đường dẫn tới ô đó (tự đóng các mục cũ).
   const jump = useCallback(
     ({ path, lang: where }) => {
-      const { section: to } = locate(path);
-      openSection(to.id);
-      setOpened((now) => new Set([...now, ...openKeysFor(docRef.current, path)]));
+      const hit = locate(path);
+      if (!hit) return;
+      if (hit.section.id !== section.id || hit.block?.title !== blockTitle) warnUnpublished();
+      openSection(hit.section.id, hit.block?.title, true);
+      if (where === 'en' && editMode === 'vi') setEditMode('both');
+      if (where === 'vi' && editMode === 'en') setEditMode('vi');
+      setOpened(new Set(openKeysFor(docRef.current, path)));
       setPreviewOpen(false);
       setDialog(null);
       jumpRef.current = { path, lang: where || 'vi' };
       redraw(); // ô có thể đang hiện sẵn, không có gì đổi: vẫn phải vẽ lại để effect dưới chạy
     },
-    [openSection]
+    [openSection, editMode, setEditMode, section.id, blockTitle, warnUnpublished]
   );
 
-  // Màn nhỏ thì dãy mục nằm ngang và cả trang cuộn chứ không riêng cột giữa: đổi mục thì kéo dãy tới
-  // mục đó, trang về đầu.
+  // Đóng menu chọn mục khi bấm ra ngoài hoặc nhấn Escape.
   useEffect(() => {
-    navRef.current?.querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
-    if (!jumpRef.current) window.scrollTo(0, 0);
-  }, [section.id, isLoaded]);
+    if (!navOpen) return undefined;
+    const onDown = (event) => {
+      if (navOpen && !navDropRef.current?.contains(event.target)) setNavOpen(false);
+      if (moreOpen && !moreDropRef.current?.contains(event.target)) setMoreOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        setNavOpen(false);
+        setMoreOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [navOpen, moreOpen]);
+
+  // Đổi khối hoặc đổi mục thì cuộn bảng sửa về đầu (trừ lúc đang nhảy tới 1 ô cụ thể).
+  useEffect(() => {
+    if (jumpRef.current) return;
+    if (wide) mainRef.current?.scrollTo({ top: 0 });
+    else window.scrollTo(0, 0);
+  }, [section.id, blockTitle, isLoaded, wide]);
 
   useEffect(() => {
     const to = jumpRef.current;
@@ -121,9 +193,46 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
 
   useEffect(() => {
     if (!toast) return undefined;
-    const timer = setTimeout(() => setToast(null), 8000);
+    const timer = setTimeout(() => setToast(null), 6500);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  // Chặn Ctrl+S / Cmd+S của trình duyệt để người quen tay gõ Word không bị bật cửa sổ "Lưu trang HTML".
+  useEffect(() => {
+    const onSaveKey = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+      event.preventDefault();
+      const n = changesCountRef.current;
+      if (n > 0) {
+        setToast({
+          text: `Đã tự lưu nháp ${n} thay đổi trên máy — bấm Xuất bản để đưa lên web thật.`,
+          label: 'Xem lại & Xuất bản',
+          run: () => {
+            setShowMissing(true);
+            setDialog({ kind: 'publish' });
+          },
+        });
+      } else {
+        setToast({ text: 'Mọi nội dung đã khớp với trang chính (hệ thống luôn tự lưu nháp).' });
+      }
+    };
+    window.addEventListener('keydown', onSaveKey);
+    return () => window.removeEventListener('keydown', onSaveKey);
+  }, []);
+
+  // Cảnh báo nếu người dùng đóng hoặc tải lại tab khi còn thay đổi chưa xuất bản.
+  useEffect(() => {
+    if (!changes.length) {
+      lastWarnedCountRef.current = 0;
+      return undefined;
+    }
+    const onBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [changes.length]);
 
   const actions = useMemo(
     () => ({
@@ -134,8 +243,23 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
       },
       toggle: (key, path) => {
         setOpened((now) => {
-          const next = new Set(now);
-          if (!next.delete(key)) next.add(key);
+          const next = new Set();
+          const parent = key.slice(0, key.lastIndexOf('/'));
+          const prefix = `${parent}/`;
+          const wasOpen = now.has(key);
+          for (const k of now) {
+            if (wasOpen) {
+              // Đóng mục này và các mục con bên trong nó.
+              if (k !== key && !k.startsWith(`${key}/`)) next.add(k);
+            } else {
+              // Accordion: mở mục mới thì tự đóng toàn bộ mục anh em cùng cấp (và mục con của chúng).
+              if (!k.startsWith(prefix)) next.add(k);
+            }
+          }
+          if (!wasOpen) {
+            next.add(key);
+            if ([...now].some((k) => k.startsWith(prefix))) warnUnpublished();
+          }
           return next;
         });
         look(path);
@@ -148,7 +272,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
       add: (path, node) => {
         const items = getAt(docRef.current, path) || [];
         const first = Object.keys(node.item.fields).find((key) => node.item.fields[key].kind === 'text');
-        update((d) => insertItem(d, path, items.length, node.blank(items)));
+        update((d) => insertItem(d, path, items.length, node.blank(items, path, docRef.current)));
         requestAnimationFrame(() => jump({ path: `${path}.${items.length}.${first}` })); // đợi vẽ xong phần tử mới
       },
       move: (path, from, to) => update((d) => moveItem(d, path, from, to)),
@@ -170,7 +294,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
         update((d) => (hasSize ? setMany(d, parent, { [key]: src, ...size }) : setAt(d, path, src)));
       },
     }),
-    [base, update, look, jump, draft.addPhoto]
+    [base, update, look, jump, draft.addPhoto, warnUnpublished]
   );
 
   // Ô còn trống của phần tử vừa thêm chỉ báo đỏ sau khi đã bấm Xuất bản, để không la mắng khi đang nhập dở.
@@ -189,6 +313,68 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
       jump(hit);
     },
     [look, jump]
+  );
+
+  const changeEditMode = useCallback(
+    (next) => {
+      const normalized = next === 'en' ? 'en' : 'vi';
+      setEditMode(normalized);
+      setLang(normalized);
+    },
+    [setEditMode]
+  );
+
+  const effectivePanelW = clampPanelW(panelWidth ?? DEFAULT_PANEL_W);
+
+  const startResize = useCallback(
+    (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const handle = event.currentTarget;
+      handle.setPointerCapture?.(event.pointerId);
+      const startX = event.clientX;
+      const startW = effectivePanelW;
+      setResizing(true);
+
+      const onMove = (e) => {
+        const next = clampPanelW(startW + (startX - e.clientX));
+        setPanelWidth(next);
+      };
+      const onUp = (e) => {
+        const next = clampPanelW(startW + (startX - e.clientX));
+        setPanelWidth(next);
+        localStorage.setItem('ls_admin_panel_w', String(next));
+        setResizing(false);
+        handle.releasePointerCapture?.(e.pointerId);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    },
+    [effectivePanelW]
+  );
+
+  const resetPanelWidth = useCallback(() => {
+    localStorage.removeItem('ls_admin_panel_w');
+    setPanelWidth(null);
+  }, []);
+
+  const onSplitKeyDown = useCallback(
+    (event) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const next = clampPanelW(effectivePanelW + (event.key === 'ArrowLeft' ? 28 : -28));
+        setPanelWidth(next);
+        localStorage.setItem('ls_admin_panel_w', String(next));
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        resetPanelWidth();
+      }
+    },
+    [effectivePanelW, resetPanelWidth]
   );
 
   if (draft.error && !doc) {
@@ -210,103 +396,260 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
     );
   }
 
-  const ctx = { doc, base, problems, actions, photos, opened };
+  const ctx = { doc, base, problems, actions, photos, opened, editMode, onSwitchLang: changeEditMode };
+  const activeBlock = section.blocks.find((b) => b.title === blockTitle) || section.blocks[0];
+  let blockStaleEn = 0;
+  eachField(doc, ({ path, node, value }) => {
+    if ((node.kind === 'text' || node.kind === 'lines') && isTranslated(node) && value?.stale) {
+      const hit = locate(path);
+      if (hit?.section.id === section.id && hit?.block.title === activeBlock.title) blockStaleEn += 1;
+    }
+  });
   const count = (id) => changes.filter((c) => locate(c.path)?.section.id === id).length;
+  const blockCount = (secId, title) =>
+    changes.filter((c) => {
+      const hit = locate(c.path);
+      return hit?.section.id === secId && hit?.block.title === title;
+    }).length;
   const status = !draft.canSave
     ? ['wrong', 'Trình duyệt không cho lưu nháp. Đừng đóng trang trước khi xuất bản.']
     : deploy === 'late'
-      ? ['wrong', 'Bản mới nhất vẫn chưa lên trang. Vào Vercel xem bản dựng gần đây có lỗi không.']
+      ? ['wrong', 'Quá 10 phút trang chính chưa đổi nội dung. Hãy báo người phụ trách kỹ thuật kiểm tra.']
       : deploy === 'waiting'
-        ? ['busy', 'Đang đưa lên trang']
+        ? ['busy', 'Đang cập nhật trang chính (~1–2 phút)']
         : published && deploy === 'live' && !changes.length
-          ? ['done', 'Đã lên trang']
-          : ['', changes.length ? 'Bản nháp đã lưu trên máy này' : `Cập nhật gần nhất: ${formatDate(base.date)}`];
+          ? ['done', 'Đã lên trang chính']
+          : changes.length
+            ? ['draft', `Nháp: ${changes.length} chỗ chưa đăng`]
+            : ['', `Cập nhật ${formatDate(base.date)}`];
+
+  const discardAllChanges = () => {
+    setMoreOpen(false);
+    if (!changes.length) return;
+    if (!window.confirm(`Bỏ toàn bộ ${changes.length} thay đổi nháp chưa xuất bản và quay về bản đang hiển thị trên web?`)) return;
+    update(base.doc);
+    setOpened(new Set());
+    setToast({ text: 'Đã bỏ bản nháp và khôi phục về nội dung đang hiển thị trên trang chính.' });
+  };
 
   const publishButton = (
     <button
       type="button"
       className="adm-btn adm-btn--main"
       disabled={!changes.length}
+      title={changes.length ? 'Xem lại danh sách thay đổi trước khi đăng lên trang chính' : 'Chưa có thay đổi mới nào để xuất bản'}
       onClick={() => {
         setShowMissing(true);
         setDialog({ kind: 'publish' });
       }}
     >
-      Xuất bản{changes.length > 0 && <span className="adm-count">{changes.length}</span>}
+      Xuất bản
+      {changes.length > 0 && <span className="adm-count">{changes.length}</span>}
     </button>
   );
   const showPreview = wide || previewOpen;
   const search = <SearchBox doc={doc} onPick={jump} />;
 
   return (
-    <div className={cls('adm', `has-${device}`)}>
+    <div
+      className={cls('adm', `has-${device}`, resizing && 'is-resizing')}
+      style={wide ? { '--panel-w': `${effectivePanelW}px` } : undefined}
+    >
       <header className="adm-top">
-        <div className="adm-top__brand">
-          <img src="/images/brand/logo-doan-tncs-hcm.webp" alt="" width="26" height="29" />
-          <span>
-            Long Sơn <small>Quản lý nội dung</small>
-          </span>
-        </div>
-        {wide && search}
-        <p className={cls('adm-status', `is-${status[0]}`)} role="status">
-          {status[0] === 'busy' && <Loader2 className="adm-spin" size={14} aria-hidden />}
-          {status[1]}
-        </p>
-        {!wide && (
-          <button type="button" className="adm-btn" onClick={() => setPreviewOpen(true)}>
-            <Eye size={16} aria-hidden /> Xem thử
-          </button>
-        )}
-        {publishButton}
-      </header>
+        <div className="adm-top__left">
+          <div className="adm-top__brand">
+            <img src="/images/brand/logo-doan-tncs-hcm.webp" alt="" width="24" height="27" />
+            <span>Long Sơn</span>
+          </div>
 
-      <nav ref={navRef} className="adm-nav" aria-label="Các phần của trang">
-        {!wide && search}
-        <ul>
-          {SECTIONS.map(({ id, title }) => (
-            <li key={id}>
-              <button
-                type="button"
-                className={cls('adm-nav__item', id === section.id && 'is-on')}
-                aria-current={id === section.id ? 'true' : undefined}
-                onClick={() => {
-                  openSection(id);
-                  setTarget({ at: SECTIONS.find((s) => s.id === id).blocks[0].at });
-                }}
-              >
-                {title}
-                {count(id) > 0 && (
-                  <span className="adm-count" title={`${count(id)} thay đổi`}>
-                    {count(id)}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="adm-nav__foot">
-          <button type="button" className="adm-link" onClick={() => setDialog({ kind: 'history' })}>
-            <Clock size={15} aria-hidden /> Các lần xuất bản
-          </button>
-          <a className="adm-link" href="/" target="_blank" rel="noreferrer">
-            <ExternalLink size={15} aria-hidden /> Mở trang
-          </a>
-          {mode === 'local' ? (
-            <span className="adm-nav__user">{user.name}</span>
+          <span className="adm-top__sep" aria-hidden />
+
+          <div className="adm-nav-drop" ref={navDropRef}>
+            <button
+              type="button"
+              className={cls('adm-sec-btn', navOpen && 'is-open')}
+              aria-expanded={navOpen}
+              aria-haspopup="menu"
+              title="Chuyển sang phần khác của trang web"
+              onClick={() => setNavOpen((v) => !v)}
+            >
+              <Layers size={14} aria-hidden />
+              <span>{section.title}</span>
+              {count(section.id) > 0 && <span className="adm-count">{count(section.id)}</span>}
+              <ChevronDown size={14} className="adm-sec-btn__arrow" aria-hidden />
+            </button>
+
+            {navOpen && (
+              <nav className="adm-nav-menu" aria-label="Các phần của trang">
+                {[
+                  ['page', 'Nội dung trang (từ trên xuống)'],
+                  ['system', 'Bản đồ & Cài đặt chung'],
+                ].map(([grp, heading], gi) => (
+                  <div key={grp} className={cls('adm-nav-group', gi > 0 && 'is-sep')}>
+                    <p className="adm-nav-menu__title">{heading}</p>
+                    <ul>
+                      {SECTIONS.filter((s) => (s.group || 'page') === grp).map(({ id, title, sub, blocks }) => (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            className={cls('adm-nav__item', id === section.id && 'is-on')}
+                            aria-current={id === section.id ? 'true' : undefined}
+                            onClick={() => {
+                              openSection(id);
+                              setTarget({ at: blocks[0].at });
+                            }}
+                          >
+                            <span className="adm-nav__text">
+                              <span>{title}</span>
+                              {sub && <small className="adm-nav__sub">{sub}</small>}
+                            </span>
+                            {count(id) > 0 && (
+                              <span className="adm-count" title={`${count(id)} thay đổi`}>
+                                {count(id)}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+            )}
+          </div>
+
+          {wide && search}
+        </div>
+
+        {wide && (
+          <div className="adm-top__canvas">
+            <Segmented
+              label="Cỡ màn hình"
+              value={device}
+              onChange={setDevice}
+              options={[
+                ['phone', <Smartphone key="phone" size={14} aria-hidden />, 'Xem cỡ điện thoại'],
+                ['desktop', <Monitor key="desktop" size={14} aria-hidden />, 'Xem cỡ máy tính'],
+              ]}
+            />
+            <span className="adm-top__sep" aria-hidden />
+            <Segmented
+              label="Cách tương tác khung xem thử"
+              value={picking ? 'pick' : 'play'}
+              onChange={(m) => setPicking(m === 'pick')}
+              options={[
+                [
+                  'pick',
+                  <span key="pick" className="adm-seg-label">
+                    <MousePointerClick size={14} aria-hidden /> Chạm sửa
+                  </span>,
+                  'Bấm trực tiếp vào chữ hoặc ảnh trên trang để sửa',
+                ],
+                [
+                  'play',
+                  <span key="play" className="adm-seg-label">
+                    <Hand size={14} aria-hidden /> Dùng thử
+                  </span>,
+                  'Lướt và bấm nút như khách xem thật',
+                ],
+              ]}
+            />
+            <span className={cls('adm-top__spin-slot', previewBusy && 'is-busy')} aria-hidden={!previewBusy}>
+              {previewBusy && <Loader2 className="adm-spin adm-top__spin" size={14} aria-label="Đang cập nhật xem thử" />}
+            </span>
+          </div>
+        )}
+
+        <div className="adm-top__right">
+          {status[0] === 'draft' ? (
+            <button
+              type="button"
+              className="adm-status-pill"
+              title="Các sửa đổi đã tự lưu nháp trên máy, bấm để xem lại và đăng lên trang chính"
+              onClick={() => {
+                setShowMissing(true);
+                setDialog({ kind: 'publish' });
+              }}
+            >
+              <span className="adm-status-pill__dot" aria-hidden />
+              {status[1]}
+            </button>
           ) : (
-            <button type="button" className="adm-link" onClick={onLogout} title={user.email}>
-              <LogOut size={15} aria-hidden /> Đăng xuất ({user.name})
+            <p className={cls('adm-status', `is-${status[0]}`)} role="status" title={status[1]}>
+              {status[0] === 'busy' && <Loader2 className="adm-spin" size={13} aria-hidden />}
+              {status[1]}
+            </p>
+          )}
+
+          {!wide && (
+            <button type="button" className="adm-btn" onClick={() => setPreviewOpen(true)}>
+              <Eye size={15} aria-hidden /> Xem thử
             </button>
           )}
-        </div>
-      </nav>
 
-      <main className="adm-main" key={section.id}>
-        <h1>{section.title}</h1>
-        {section.blocks.map((block) => (
-          <Block key={block.title} block={block} ctx={ctx} />
-        ))}
-      </main>
+          {publishButton}
+
+          <div className="adm-more-drop" ref={moreDropRef}>
+            <button
+              type="button"
+              className={cls('adm-icon', moreOpen && 'is-open')}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              aria-label="Lịch sử, trang thật và tài khoản"
+              title="Lịch sử xuất bản, mở trang thật và tài khoản"
+              onClick={() => setMoreOpen((v) => !v)}
+            >
+              <MoreHorizontal size={17} aria-hidden />
+            </button>
+
+            {moreOpen && (
+              <div className="adm-more-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="adm-more-menu__item"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setDialog({ kind: 'history' });
+                  }}
+                >
+                  <Clock size={15} aria-hidden />
+                  <span>Các lần xuất bản (khôi phục)</span>
+                </button>
+                <a className="adm-more-menu__item" role="menuitem" href="/" target="_blank" rel="noreferrer" onClick={() => setMoreOpen(false)}>
+                  <ExternalLink size={15} aria-hidden />
+                  <span>Mở trang web thật</span>
+                </a>
+                {changes.length > 0 && (
+                  <button type="button" role="menuitem" className="adm-more-menu__item is-danger" onClick={discardAllChanges}>
+                    <RotateCcw size={15} aria-hidden />
+                    <span>Bỏ tất cả {changes.length} sửa đổi nháp</span>
+                  </button>
+                )}
+                <div className="adm-more-menu__foot">
+                  {mode === 'local' ? (
+                    <span className="adm-nav__user">{user.name}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="adm-more-menu__item"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        onLogout();
+                      }}
+                      title={user.email}
+                    >
+                      <LogOut size={15} aria-hidden />
+                      <span>Đăng xuất ({user.name})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
 
       {showPreview && (
         <Preview
@@ -315,13 +658,93 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
           kind={section.view || 'page'}
           lang={lang}
           setLang={setLang}
+          showLangToggle={false}
           device={device}
           setDevice={setDevice}
+          picking={picking}
+          setPicking={setPicking}
+          onBusyChange={setPreviewBusy}
+          hideBar={wide}
           target={target}
           onPick={onPick}
           onClose={wide ? null : () => setPreviewOpen(false)}
         />
       )}
+
+      {wide && (
+        <div
+          className={cls('adm-split', resizing && 'is-on')}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Kéo sang trái hoặc phải để chỉnh độ rộng bảng sửa (nhấp đúp để đặt lại)"
+          title="Kéo để chỉnh độ rộng · Nhấp đúp để đặt lại mặc định"
+          tabIndex={0}
+          onPointerDown={startResize}
+          onDoubleClick={resetPanelWidth}
+          onKeyDown={onSplitKeyDown}
+        />
+      )}
+
+      <main className="adm-main" key={`${section.id}:${activeBlock.title}`}>
+        <div className="adm-main__head">
+          {!wide && <div className="adm-main__search">{search}</div>}
+          <div className="adm-main__bar">
+            {section.blocks.length > 1 ? (
+              <div className="adm-block-pills" role="tablist" aria-label={`Các khối trong ${section.title}`}>
+                {section.blocks.map((block) => {
+                  const active = block.title === activeBlock.title;
+                  const changedCount = blockCount(section.id, block.title);
+                  return (
+                    <button
+                      key={block.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={cls('adm-pill', active && 'is-on')}
+                      onClick={() => {
+                        if (block.title !== activeBlock.title) {
+                          warnUnpublished();
+                          setOpened(new Set());
+                        }
+                        setBlockTitle(block.title);
+                        setTarget({ at: block.at });
+                      }}
+                    >
+                      <span>{block.title}</span>
+                      {changedCount > 0 && <span className="adm-pill__dot" aria-label={`${changedCount} thay đổi`} />}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <span className="adm-main__single-title">{activeBlock.title}</span>
+            )}
+            <div className="adm-lang-wrap">
+              <span className="adm-lang-label">Nội dung</span>
+              <Segmented
+                label="Ngôn ngữ nội dung đang sửa"
+                value={editMode}
+                onChange={changeEditMode}
+                options={[
+                  ['vi', 'Việt', 'Soạn Tiếng Việt (tự mở ô Tiếng Anh bên dưới câu vừa sửa)'],
+                  [
+                    'en',
+                    <span key="en" className="adm-seg-label">
+                      Anh
+                      {blockStaleEn > 0 && <span className="adm-en-dot" aria-label={`${blockStaleEn} câu tiếng Anh cần xem lại`} />}
+                    </span>,
+                    blockStaleEn > 0 ? `Có ${blockStaleEn} câu tiếng Anh cần cập nhật theo bản Việt mới sửa` : 'Soạn Tiếng Anh (kèm dòng Tiếng Việt để đối chiếu)',
+                  ],
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="adm-main__body" ref={mainRef}>
+          <Block block={activeBlock} ctx={ctx} hidePreviewLink={wide} />
+        </div>
+      </main>
 
       {draft.conflicts.length > 0 && <ConflictDialog key={draft.conflicts[0].path + draft.conflicts[0].lang} draft={draft} />}
       {dialog?.kind === 'publish' && !draft.conflicts.length && (
@@ -334,6 +757,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
             setDialog(null);
             setShowMissing(false);
             setPublished(true);
+            setToast({ text: 'Đã gửi xuất bản! Trang chính sẽ tự cập nhật sau khoảng 1–2 phút.' });
           }}
         />
       )}

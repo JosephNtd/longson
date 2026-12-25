@@ -4,6 +4,7 @@ import {
   OVERVIEW_CAM,
   REGION_LABELS,
   LIGHTING_PRESETS,
+  computeLightingForHour,
   CATEGORY_ICONS,
   FOV_Y,
   BASE_DIST,
@@ -19,9 +20,11 @@ import { createChronicleView } from './ui/chronicleView.js';
 import { createMapMarkup } from './ui/mapTemplate.js';
 import { esc } from './ui/escapeHtml.js';
 import { createMapTranslator, ALL_CATEGORIES } from './config/mapI18n.js';
+import { vnParts, fmtClock } from '../../shared/skyClock.js';
 
 export async function mountLongSonMap(container, userConfig = {}) {
   if (!container) throw new Error('mountLongSonMap: container element is required');
+  if (userConfig.signal?.aborted) return { destroy: () => {} };
 
   const rootEl = container;
   rootEl.classList.add('ls-map-root');
@@ -35,6 +38,42 @@ export async function mountLongSonMap(container, userConfig = {}) {
   const $$ = (sel) => rootEl.querySelectorAll(sel);
   const ac = new AbortController();
   const { signal } = ac;
+  const externalSignal = userConfig.signal || null;
+  let isDestroyed = Boolean(externalSignal?.aborted);
+  const cleanupTimers = new Set();
+
+  function scheduleCleanupTimer(fn, ms) {
+    const id = setTimeout(() => {
+      cleanupTimers.delete(id);
+      if (!isDestroyed) fn();
+    }, ms);
+    cleanupTimers.add(id);
+    return id;
+  }
+
+  function clearCleanupTimer(id) {
+    if (!id) return;
+    clearTimeout(id);
+    cleanupTimers.delete(id);
+  }
+
+  function abortableSleep(ms) {
+    if (isDestroyed || signal.aborted) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const onAbort = () => {
+        clearTimeout(id);
+        cleanupTimers.delete(id);
+        resolve(false);
+      };
+      const id = setTimeout(() => {
+        cleanupTimers.delete(id);
+        signal.removeEventListener('abort', onAbort);
+        resolve(!isDestroyed && !signal.aborted);
+      }, ms);
+      cleanupTimers.add(id);
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
 
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IS_MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
@@ -75,6 +114,13 @@ export async function mountLongSonMap(container, userConfig = {}) {
   const btnExplorer = $('#btnExplorer');
   const btnTour = $('#btnTour');
   const btnAudio = $('#btnAudio');
+  const skyTimeControl = $('#skyTimeControl');
+  const btnSkyTime = $('#btnSkyTime');
+  const skyTimeDrawer = $('#skyTimeDrawer');
+  const skyTimeClock = $('#skyTimeClock');
+  const skyTimePeriod = $('#skyTimePeriod');
+  const btnSkyTimeAuto = $('#btnSkyTimeAuto');
+  const skyTimeSlider = $('#skyTimeSlider');
   const tourBtnLabel = $('#tourBtnLabel');
   const mapStoryCard = $('#mapStoryCard');
   const storyMeta = $('#storyMeta');
@@ -102,7 +148,6 @@ export async function mountLongSonMap(container, userConfig = {}) {
   let storySwapTimer = null;
   let resizeObserver = null;
   let intersectionObserver = null;
-  const cleanupTimers = new Set();
 
   const visitedStore = createVisitedStore('ls_visited');
   const cam = { ...OVERVIEW_CAM };
@@ -110,9 +155,45 @@ export async function mountLongSonMap(container, userConfig = {}) {
   const currentLight = {
     sky: [...LIGHTING_PRESETS.noon.sky],
     sun: [...LIGHTING_PRESETS.noon.sun],
-    dir: [...LIGHTING_PRESETS.noon.dir]
+    dir: [...LIGHTING_PRESETS.noon.dir],
+    night: LIGHTING_PRESETS.noon.night ?? 0
   };
   let targetLight = LIGHTING_PRESETS.noon;
+  let manualSkyMinute = null; // null = tự động theo điểm dừng; 0..1435 = giờ người dùng gạt
+
+  function periodLabelForMinute(min) {
+    const h = min / 60;
+    const periods = tr('timePeriods');
+    if (h < 5.0 || h >= 19.2) return periods.night;
+    if (h < 7.2) return periods.dawn;
+    if (h < 11.2) return periods.morning;
+    if (h < 16.3) return periods.noon;
+    return periods.sunset;
+  }
+
+  function applyManualSkyMinute(min) {
+    const clamped = Math.max(0, Math.min(1435, Math.round(min / 5) * 5));
+    manualSkyMinute = clamped;
+    targetLight = computeLightingForHour(clamped / 60);
+    if (skyTimeSlider) skyTimeSlider.value = String(clamped);
+    if (skyTimeClock) skyTimeClock.textContent = fmtClock(clamped);
+    if (skyTimePeriod) skyTimePeriod.textContent = periodLabelForMinute(clamped);
+    skyTimeControl?.classList.add('is-manual');
+    wakeRender();
+  }
+
+  function setAutoSkyLighting(presetKey = null) {
+    manualSkyMinute = null;
+    skyTimeControl?.classList.remove('is-manual');
+    const wp = activeId ? WAYPOINTS.find((w) => w.id === activeId) : null;
+    const key = presetKey || wp?.lighting || 'noon';
+    targetLight = LIGHTING_PRESETS[key] || LIGHTING_PRESETS.noon;
+    const nowMin = vnParts(Date.now()).minute;
+    if (skyTimeClock) skyTimeClock.textContent = fmtClock(nowMin);
+    if (skyTimePeriod) skyTimePeriod.textContent = tr('timeAuto');
+    if (skyTimeSlider) skyTimeSlider.value = String(Math.min(1435, Math.round(nowMin / 5) * 5));
+    wakeRender();
+  }
 
   let WAYPOINTS = [];
   let flightAnim = null;
@@ -137,6 +218,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   let atmoDpr = IS_SW_RENDERER ? 0.85 : (IS_MOBILE ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25));
 
   function resizeGl() {
+    if (isDestroyed) return;
     viewW = mapFrame.clientWidth || window.innerWidth;
     viewH = mapFrame.clientHeight || window.innerHeight;
     const maxGlDpr = IS_SW_RENDERER ? 1 : (IS_MOBILE ? 1.5 : 2);
@@ -219,13 +301,14 @@ export async function mountLongSonMap(container, userConfig = {}) {
   let isHostVisible = !document.hidden;
 
   function wakeRender() {
-    if (!rafId && isHostVisible) {
+    if (!isDestroyed && !rafId && isHostVisible) {
       lastFrameTime = performance.now();
       rafId = requestAnimationFrame(renderFrame);
     }
   }
 
   document.addEventListener('visibilitychange', () => {
+    if (isDestroyed) return;
     isHostVisible = !document.hidden;
     if (isHostVisible) {
       lastFrameTime = performance.now();
@@ -239,6 +322,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
 
   if (typeof IntersectionObserver !== 'undefined') {
     intersectionObserver = new IntersectionObserver((entries) => {
+      if (isDestroyed) return;
       const visible = entries[0]?.isIntersecting ?? true;
       isHostVisible = visible && !document.hidden;
       if (isHostVisible) {
@@ -254,7 +338,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   }
 
   function renderFrame(now) {
-    if (!isHostVisible) {
+    if (isDestroyed || !isHostVisible) {
       rafId = null;
       return;
     }
@@ -305,10 +389,17 @@ export async function mountLongSonMap(container, userConfig = {}) {
     cam.yaw += shortestAngleDelta(cam.yaw, targetCam.yaw) * k;
 
     for (let i = 0; i < 3; i++) {
-      currentLight.sky[i] += (targetLight.sky[i] - currentLight.sky[i]) * 0.05;
-      currentLight.sun[i] += (targetLight.sun[i] - currentLight.sun[i]) * 0.05;
-      currentLight.dir[i] += (targetLight.dir[i] - currentLight.dir[i]) * 0.05;
+      currentLight.sky[i] += (targetLight.sky[i] - currentLight.sky[i]) * 0.08;
+      currentLight.sun[i] += (targetLight.sun[i] - currentLight.sun[i]) * 0.08;
+      currentLight.dir[i] += (targetLight.dir[i] - currentLight.dir[i]) * 0.08;
     }
+    const targetNight = targetLight.night ?? 0;
+    currentLight.night += (targetNight - currentLight.night) * 0.08;
+    rootEl.classList.toggle('is-night-sky', currentLight.night > 0.55);
+
+    const lightSettling = Math.abs(targetNight - currentLight.night) > 0.004 ||
+      Math.abs(targetLight.sky[0] - currentLight.sky[0]) > 0.004 ||
+      Math.abs(targetLight.sun[0] - currentLight.sun[0]) > 0.004;
 
     const camMoving = flightAnim !== null || justFinishedFlight ||
       Math.abs(targetCam.x - cam.x) > 0.08 ||
@@ -331,7 +422,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
       webgl.loadQuadTexturesLazy(wakeRender);
     }
 
-    const isIdle = !forceDomUpdate && !camMoving && !heroSettling && activePointers.size === 0 && !atmo.hasTransientEffects();
+    const isIdle = !forceDomUpdate && !camMoving && !heroSettling && !lightSettling && activePointers.size === 0 && !atmo.hasTransientEffects();
     if (isIdle && (now - lastIdleDraw) < IDLE_FRAME_MS) {
       const atmoActive = !REDUCED_MOTION && !chronicle.isOpen();
       rafId = atmoActive ? requestAnimationFrame(renderFrame) : null;
@@ -349,7 +440,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     ambientAudio.updateSpatial(cam);
 
     if (!chronicle.isOpen()) {
-      atmo.draw(basis, cam, w, h, atmoDpr, now);
+      atmo.draw(basis, cam, w, h, atmoDpr, now, currentLight);
     }
 
     if (forceDomUpdate || camMoving || heroSettling) {
@@ -358,7 +449,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
     }
 
     const atmoActive = !REDUCED_MOTION && !chronicle.isOpen();
-    if (atmoActive || camMoving || heroSettling || activePointers.size > 0) {
+    if (atmoActive || camMoving || heroSettling || lightSettling || activePointers.size > 0) {
       rafId = requestAnimationFrame(renderFrame);
     } else {
       rafId = null;
@@ -717,7 +808,9 @@ export async function mountLongSonMap(container, userConfig = {}) {
     activeId = wp.id;
     markVisited(wp.id);
     syncHash(`#fly=${wp.id}`);
-    targetLight = LIGHTING_PRESETS[wp.lighting] || LIGHTING_PRESETS.noon;
+    if (manualSkyMinute === null) {
+      targetLight = LIGHTING_PRESETS[wp.lighting] || LIGHTING_PRESETS.noon;
+    }
     if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${wp.num} ${wp.name}`;
     if (IS_MOBILE && timelineDock) timelineDock.classList.remove('is-open');
 
@@ -750,7 +843,9 @@ export async function mountLongSonMap(container, userConfig = {}) {
     stopTour();
     hideStoryCard();
     activeId = null;
-    targetLight = LIGHTING_PRESETS.noon;
+    if (manualSkyMinute === null) {
+      targetLight = LIGHTING_PRESETS.noon;
+    }
     if (dockToggleLabel) dockToggleLabel.textContent = `${tr('places')} · ${WAYPOINTS.length}`;
     chronicle.close(false);
     syncHash('#overview');
@@ -1153,6 +1248,32 @@ export async function mountLongSonMap(container, userConfig = {}) {
     btnAudio.classList.toggle('is-playing', playing);
     btnAudio.setAttribute('aria-pressed', playing ? 'true' : 'false');
   });
+  btnSkyTime?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = skyTimeControl?.classList.toggle('is-open');
+    btnSkyTime.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    skyTimeDrawer?.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    if (isOpen && manualSkyMinute === null) {
+      const nowMin = vnParts(Date.now()).minute;
+      if (skyTimeClock) skyTimeClock.textContent = fmtClock(nowMin);
+      if (skyTimeSlider) skyTimeSlider.value = String(Math.min(1435, Math.round(nowMin / 5) * 5));
+    }
+  });
+  skyTimeSlider?.addEventListener('input', (e) => {
+    applyManualSkyMinute(Number(e.target.value));
+  });
+  skyTimeSlider?.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btnSkyTimeAuto?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setAutoSkyLighting();
+  });
+  mapFrame.addEventListener('pointerdown', () => {
+    if (skyTimeControl?.classList.contains('is-open')) {
+      skyTimeControl.classList.remove('is-open');
+      btnSkyTime?.setAttribute('aria-expanded', 'false');
+      skyTimeDrawer?.setAttribute('aria-hidden', 'true');
+    }
+  });
   btnStoryRead?.addEventListener('click', () => {
     stopTour();
     const cur = WAYPOINTS.find(w => w.id === (storyShownId || activeId));
@@ -1203,13 +1324,12 @@ export async function mountLongSonMap(container, userConfig = {}) {
     btnTouchOrbit.classList.toggle('is-active', touchOrbitMode);
     btnTouchOrbit.setAttribute('aria-pressed', touchOrbitMode ? 'true' : 'false');
     if (onboardingHint) {
-      clearTimeout(orbitHintTimer);
+      clearCleanupTimer(orbitHintTimer);
       onboardingHint.textContent = touchOrbitMode
         ? tr('orbitModeOn')
         : tr('orbitModeOff');
       onboardingHint.classList.add('show');
-      orbitHintTimer = setTimeout(() => onboardingHint.classList.remove('show'), 1800);
-      cleanupTimers.add(orbitHintTimer);
+      orbitHintTimer = scheduleCleanupTimer(() => onboardingHint.classList.remove('show'), 1800);
     }
   });
   btnMapMenu?.addEventListener('click', (e) => {
@@ -1222,7 +1342,7 @@ export async function mountLongSonMap(container, userConfig = {}) {
   let catPendingClose = false;
   function openCategoryRail() {
     if (!categoryBar) return;
-    clearTimeout(catCloseTimer);
+    clearCleanupTimer(catCloseTimer);
     catPendingClose = false;
     categoryBar.classList.remove('is-closing');
     categoryBar.classList.add('is-open');
@@ -1230,9 +1350,8 @@ export async function mountLongSonMap(container, userConfig = {}) {
     categoryBar.classList.remove('is-unfolding');
     void categoryBar.offsetWidth;
     categoryBar.classList.add('is-unfolding');
-    clearTimeout(catUnfoldTimer);
-    catUnfoldTimer = setTimeout(() => categoryBar.classList.remove('is-unfolding'), 880);
-    cleanupTimers.add(catUnfoldTimer);
+    clearCleanupTimer(catUnfoldTimer);
+    catUnfoldTimer = scheduleCleanupTimer(() => categoryBar.classList.remove('is-unfolding'), 880);
   }
   function closeCategoryRail() {
     if (!categoryBar || !categoryBar.classList.contains('is-open') || categoryBar.classList.contains('is-closing')) return;
@@ -1240,11 +1359,10 @@ export async function mountLongSonMap(container, userConfig = {}) {
     categoryBar.classList.remove('is-unfolding');
     categoryBar.classList.add('is-closing');
     categoryBar.querySelector('.cat-helm-btn')?.setAttribute('aria-expanded', 'false');
-    clearTimeout(catCloseTimer);
-    catCloseTimer = setTimeout(() => {
+    clearCleanupTimer(catCloseTimer);
+    catCloseTimer = scheduleCleanupTimer(() => {
       categoryBar.classList.remove('is-open', 'is-closing');
     }, 480);
-    cleanupTimers.add(catCloseTimer);
   }
   categoryBar?.addEventListener('click', (e) => {
     const helm = e.target.closest('.cat-helm-btn');
@@ -1426,7 +1544,9 @@ export async function mountLongSonMap(container, userConfig = {}) {
       const targetWp = WAYPOINTS.find(w => w.id === id);
       if (targetWp) {
         activeId = targetWp.id;
-        targetLight = LIGHTING_PRESETS[targetWp.lighting] || LIGHTING_PRESETS.noon;
+        if (manualSkyMinute === null) {
+          targetLight = LIGHTING_PRESETS[targetWp.lighting] || LIGHTING_PRESETS.noon;
+        }
         Object.assign(cam, {
           x: targetWp.x,
           y: targetWp.y,
@@ -1476,8 +1596,44 @@ export async function mountLongSonMap(container, userConfig = {}) {
     bootCurtain.classList.add('is-skip');
   }
 
-  WAYPOINTS = await fetchWaypoints(HOST_CFG.waypointsUrl, HOST_CFG.assetsBase, HOST_CFG.lang);
-  buildUI();
+  function destroy() {
+    if (isDestroyed) return;
+    isDestroyed = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
+    if (tourOutroTimer) { clearTimeout(tourOutroTimer); tourOutroTimer = null; }
+    if (storySwapTimer) { clearTimeout(storySwapTimer); storySwapTimer = null; }
+    if (pendingArrivalTimer) { clearTimeout(pendingArrivalTimer); pendingArrivalTimer = null; }
+    if (zoomBadgeTimer) { clearTimeout(zoomBadgeTimer); zoomBadgeTimer = null; }
+    if (dockCloseTimer) { clearTimeout(dockCloseTimer); dockCloseTimer = null; }
+    clearCleanupTimer(orbitHintTimer); orbitHintTimer = null;
+    clearCleanupTimer(catCloseTimer); catCloseTimer = null;
+    clearCleanupTimer(catUnfoldTimer); catUnfoldTimer = null;
+    cleanupTimers.forEach(t => clearTimeout(t));
+    cleanupTimers.clear();
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    intersectionObserver?.disconnect();
+    intersectionObserver = null;
+    ac.abort();
+    ambientAudio.destroy();
+    chronicle.destroy();
+    atmo.dispose?.();
+    webgl.dispose?.();
+    markers.clear();
+    regionEls.length = 0;
+    activePointers.clear();
+    rootEl.classList.remove('is-diving');
+    rootEl.innerHTML = '';
+  }
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      destroy();
+      return { destroy };
+    }
+    externalSignal.addEventListener('abort', destroy, { once: true, signal });
+  }
 
   const api = {
     latLngToMapXY,
@@ -1488,35 +1644,31 @@ export async function mountLongSonMap(container, userConfig = {}) {
     resetOverview,
     setCategory: applyCategoryFilter,
     getWaypoints: () => WAYPOINTS,
-    destroy: () => {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
-      if (tourOutroTimer) { clearTimeout(tourOutroTimer); tourOutroTimer = null; }
-      if (storySwapTimer) { clearTimeout(storySwapTimer); storySwapTimer = null; }
-      if (pendingArrivalTimer) { clearTimeout(pendingArrivalTimer); pendingArrivalTimer = null; }
-      if (zoomBadgeTimer) { clearTimeout(zoomBadgeTimer); zoomBadgeTimer = null; }
-      if (dockCloseTimer) { clearTimeout(dockCloseTimer); dockCloseTimer = null; }
-      cleanupTimers.forEach(t => clearTimeout(t));
-      cleanupTimers.clear();
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      ac.abort();
-      ambientAudio.destroy();
-      chronicle.destroy();
-      rootEl.classList.remove('is-diving');
-      rootEl.innerHTML = '';
-    }
+    destroy
   };
+
+  try {
+    WAYPOINTS = await fetchWaypoints(HOST_CFG.waypointsUrl, HOST_CFG.assetsBase, HOST_CFG.lang, signal);
+  } catch (err) {
+    if (isDestroyed || signal.aborted) {
+      destroy();
+      return api;
+    }
+    throw err;
+  }
+  if (isDestroyed) return api;
+  buildUI();
 
   const bootStart = performance.now();
   await webgl.loadBaseTextures(wakeRender);
+  if (isDestroyed) return api;
   handleHashNavigation();
   if (skipBootScene) wakeRender();
 
   if (!skipBootScene) {
     const elapsed = performance.now() - bootStart;
     if (elapsed < 3100) {
-      await new Promise(r => setTimeout(r, 3100 - elapsed));
+      if (!(await abortableSleep(3100 - elapsed))) return api;
     }
     if (!REDUCED_MOTION) {
       Object.assign(cam, { x: OVERVIEW_CAM.x, y: OVERVIEW_CAM.y + 75, zoom: 0.78, tilt: 14, yaw: 0 });
@@ -1524,15 +1676,16 @@ export async function mountLongSonMap(container, userConfig = {}) {
       screenMarkers.style.opacity = '0';
     }
     bootCurtain.classList.add('is-exiting');
-    await new Promise(r => setTimeout(r, 680));
+    if (!(await abortableSleep(680))) return api;
     if (!REDUCED_MOTION) {
       atmo.state.introParting = { t0: performance.now(), duration: 5200 };
     }
     wakeRender();
-    await new Promise(r => setTimeout(r, 140));
+    if (!(await abortableSleep(140))) return api;
     try { sessionStorage.setItem('ls_intro_seen', '1'); } catch (_) { }
   }
 
+  if (isDestroyed) return api;
   bootCurtain.classList.add('hidden');
 
   if ((!HOST_CFG.syncHash || !location.hash) && !REDUCED_MOTION) {
@@ -1547,8 +1700,8 @@ export async function mountLongSonMap(container, userConfig = {}) {
 
   if (!HOST_CFG.syncHash || !location.hash) {
     if (IS_MOBILE) onboardingHint.textContent = tr('hintMobile');
-    cleanupTimers.add(setTimeout(() => onboardingHint.classList.add('show'), 450));
-    cleanupTimers.add(setTimeout(() => onboardingHint.classList.remove('show'), 4600));
+    scheduleCleanupTimer(() => onboardingHint.classList.add('show'), 450);
+    scheduleCleanupTimer(() => onboardingHint.classList.remove('show'), 4600);
   }
 
   if (!IS_LOW_END_DEVICE && !IS_SW_RENDERER && !quadsRequested) {

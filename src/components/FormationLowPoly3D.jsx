@@ -954,7 +954,24 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
         tiltCtrlRef.current = null;
       }
       disposables.forEach((fn) => fn());
+      scene.traverse((obj) => {
+        if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+          obj.geometry.dispose();
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (m && typeof m.dispose === 'function') m.dispose();
+          });
+        }
+      });
       renderer.dispose();
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // Ignore if context already lost
+      }
+      renderer.domElement?.remove();
     };
     };
 

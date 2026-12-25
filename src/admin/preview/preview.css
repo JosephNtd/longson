@@ -21,6 +21,12 @@
   opacity: 1;
 }
 
+/* Cho phép chạm sửa ghi chú viết tay đang hiện bên lề sổ tay lịch sử */
+.fhx-margin-note.is-active {
+  z-index: 6;
+  pointer-events: auto;
+}
+
 .ls-preview-failed {
   max-width: 34ch;
   margin: 30vh auto;

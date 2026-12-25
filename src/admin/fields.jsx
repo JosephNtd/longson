@@ -26,7 +26,7 @@ function pasteClean(event) {
   document.execCommand('insertText', false, clean); // giữ được Ctrl+Z
 }
 
-function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, onChange }) {
+function TextBox({ id, label, lang, showLangTag, max, value, keepEnd, placeholder, problem, onChange }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     if (GROWS) return;
@@ -34,17 +34,18 @@ function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, o
     ref.current.style.height = `${ref.current.scrollHeight + 2}px`;
   }, [value]);
   const count = [...value].length;
+  const over = count > max;
 
   return (
-    <div className={cls('adm-box', lang && 'has-lang', problem && 'is-wrong')}>
+    <div className={cls('adm-box', showLangTag && 'has-lang', (problem || over) && 'is-wrong')}>
       <textarea
         ref={ref}
         id={id}
         rows={1}
         lang={lang || 'vi'}
-        spellCheck={lang === 'en'}
+        spellCheck
         aria-label={label}
-        aria-invalid={Boolean(problem)}
+        aria-invalid={Boolean(problem || over)}
         aria-describedby={problem ? `${id}-loi` : undefined}
         value={value}
         placeholder={placeholder}
@@ -56,13 +57,16 @@ function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, o
           if (clean !== value) onChange(clean);
         }}
       />
-      {lang && (
+      {showLangTag && (
         <span className="adm-box__lang" aria-hidden="true">
           {lang.toUpperCase()}
         </span>
       )}
-      <span className={cls('adm-box__count', count > max * 0.85 && 'is-near')} aria-hidden="true">
-        {count}/{max}
+      <span
+        className={cls('adm-box__count', over ? 'is-over' : count > max * 0.85 && 'is-near')}
+        aria-hidden="true"
+      >
+        {over ? `Dư ${count - max} (${count}/${max})` : `${count}/${max}`}
       </span>
       {problem && (
         <p className="adm-box__problem" id={`${id}-loi`}>
@@ -73,32 +77,54 @@ function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, o
   );
 }
 
-function TextField({ id, path, node, value, changed, problem, actions }) {
+function TextField({ id, path, node, value, changed, problem, actions, editMode = 'vi' }) {
+  const [enOpen, setEnOpen] = useState(false);
   const both = isTranslated(node);
+  const mode = both ? (editMode === 'en' ? 'en' : 'vi') : 'vi';
   const isLines = node.kind === 'lines';
   const blank = isLines ? Array(node.count).fill('') : '';
   const leaf = both ? { vi: value?.vi ?? blank, en: value?.en ?? blank, stale: value?.stale } : { vi: value ?? '' };
   const change = (lang, next) => (both ? actions.edit(path, lang, next) : actions.set(path, next));
+  const viReference = Array.isArray(leaf.vi) ? leaf.vi.filter(Boolean).join(' / ') : leaf.vi;
+  const enReference = Array.isArray(leaf.en) ? leaf.en.filter(Boolean).join(' / ') : leaf.en;
+  const isFallbackEn = both && Boolean(viReference) && !enReference;
+  const showInlineEn = both && mode === 'vi' && (enOpen || Boolean(leaf.stale) || Boolean(problem?.en));
+  const showInlineVi = both && mode === 'en' && Boolean(problem?.vi);
+
+  useEffect(() => {
+    if (mode !== 'vi') setEnOpen(false);
+  }, [mode]);
+
+  const boxCommon = (lang, max) => ({
+    lang: both ? lang : 'vi',
+    showLangTag: false,
+    max,
+    keepEnd: node.keepEnd,
+    problem: problem?.[lang],
+    placeholder: both && lang === 'en' ? 'Chưa dịch — trang sẽ tự hiện tạm bản Tiếng Việt' : '',
+  });
+
+  const lineBox = (lang, max, i) => {
+    const common = boxCommon(lang, max);
+    const label = both ? `${node.label}, ${LANGS[lang]}` : node.label;
+    return (
+      <TextBox
+        key={`${lang}-${i}`}
+        {...common}
+        id={i ? `${id}-${lang}-${i}` : `${id}-${lang}`}
+        label={`${label}, dòng ${i + 1}`}
+        problem={i === node.count - 1 ? common.problem : ''}
+        value={leaf[lang][i] ?? ''}
+        onChange={(text) => change(lang, Array.from({ length: node.count }, (_unused, j) => (j === i ? text : leaf[lang][j] ?? '')))}
+      />
+    );
+  };
 
   const boxes = (lang, max) => {
-    const common = { lang: both ? lang : '', max, keepEnd: node.keepEnd, problem: problem?.[lang], placeholder: both && lang === 'en' ? 'Chưa dịch: trang hiện tiếng Việt' : '' };
+    const common = boxCommon(lang, max);
     const label = both ? `${node.label}, ${LANGS[lang]}` : node.label;
     if (!isLines) return <TextBox key={lang} {...common} id={`${id}-${lang}`} label={label} value={leaf[lang]} onChange={(text) => change(lang, text)} />;
-    return (
-      <div key={lang} className="adm-lines">
-        {Array.from({ length: node.count }, (_, i) => (
-          <TextBox
-            key={i}
-            {...common}
-            id={i ? `${id}-${lang}-${i}` : `${id}-${lang}`}
-            label={`${label}, dòng ${i + 1}`}
-            problem={i === node.count - 1 ? common.problem : ''}
-            value={leaf[lang][i] ?? ''}
-            onChange={(text) => change(lang, Array.from({ length: node.count }, (_unused, j) => (j === i ? text : leaf[lang][j] ?? '')))}
-          />
-        ))}
-      </div>
-    );
+    return <div key={lang} className="adm-lines">{Array.from({ length: node.count }, (_, i) => lineBox(lang, max, i))}</div>;
   };
 
   return (
@@ -108,20 +134,77 @@ function TextField({ id, path, node, value, changed, problem, actions }) {
       changed={changed}
       onRevert={() => actions.revert(path)}
       note={
-        leaf.stale && (
+        mode === 'en' &&
+        (leaf.stale ? (
           <p className="adm-stale">
-            Tiếng Việt đã đổi, xem lại bản Anh có còn khớp không.
+            Tiếng Việt vừa đổi — cần kiểm tra lại bản Tiếng Anh.
             <button type="button" className="adm-link" onClick={() => actions.reviewed(path)}>
-              Vẫn khớp
+              Bản Anh vẫn khớp
             </button>
           </p>
-        )
+        ) : isFallbackEn ? (
+          <p className="adm-fallback-note">Chưa có bản dịch — trang Tiếng Anh đang dùng tạm nội dung Tiếng Việt.</p>
+        ) : null)
       }
     >
-      <div className={cls(both && 'adm-pair')}>
-        {boxes('vi', node.max[0])}
-        {both && boxes('en', node.max[1])}
-      </div>
+      {mode === 'en' ? (
+        <div className="adm-single-en">
+          {viReference && <p className="adm-vi-ref">Tiếng Việt: {viReference}</p>}
+          {boxes('en', node.max[1])}
+          {showInlineVi && (
+            <div className="adm-inline-en">
+              <div className="adm-inline-en__head">
+                <span>Tiếng Việt cần sửa</span>
+              </div>
+              {boxes('vi', node.max[0])}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="adm-single-vi">
+          {boxes('vi', node.max[0])}
+          {showInlineEn ? (
+            <div className="adm-inline-en">
+              <div className="adm-inline-en__head">
+                <span>{leaf.stale ? 'Cập nhật bản Tiếng Anh tương ứng' : 'Tiếng Anh'}</span>
+                {leaf.stale ? (
+                  <button
+                    type="button"
+                    className="adm-link"
+                    onClick={() => {
+                      actions.reviewed(path);
+                      setEnOpen(false);
+                    }}
+                  >
+                    Bản Anh vẫn khớp
+                  </button>
+                ) : (
+                  !problem?.en && (
+                    <button type="button" className="adm-link" onClick={() => setEnOpen(false)}>
+                      Thu gọn
+                    </button>
+                  )
+                )}
+              </div>
+              {boxes('en', node.max[1])}
+            </div>
+          ) : (
+            both && (
+              <button
+                type="button"
+                className={cls('adm-vi-ref adm-vi-ref--btn', isFallbackEn && 'is-fallback')}
+                title="Bấm để sửa nhanh bản Tiếng Anh ngay tại đây"
+                onClick={() => setEnOpen(true)}
+              >
+                <span>
+                  Tiếng Anh: {enReference || <em>Đang dùng tạm Tiếng Việt</em>}
+                </span>
+                <span className="adm-vi-ref__act">Sửa</span>
+              </button>
+            )
+          )}
+        </div>
+      )}
     </Shell>
   );
 }
@@ -234,14 +317,28 @@ function ImageField({ id, path, node, value, changed, problem, actions, photos }
           event.preventDefault();
           setOver(true);
         }}
-        onDragLeave={() => setOver(false)}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOver(false);
+        }}
         onDrop={(event) => {
           event.preventDefault();
           setOver(false);
           take(event.dataTransfer.files[0]);
         }}
       >
-        <div className={cls('adm-image__view', !node.ratio && 'is-logo')}>
+        {over && (
+          <div className="adm-image__drop" aria-hidden="true">
+            <ImagePlus size={18} /> Thả ảnh vào đây để thay
+          </div>
+        )}
+        <div
+          className={cls(
+            'adm-image__view',
+            !node.ratio && 'is-logo',
+            node.ratio === '1:1' && 'is-square',
+            node.ratio === '16:9' && 'is-wide'
+          )}
+        >
           {src ? <img key={src} src={src} alt="" loading="lazy" onError={(event) => event.currentTarget.classList.add('is-lost')} /> : <span>Chưa có ảnh</span>}
         </div>
         <div className="adm-image__side">

@@ -9,11 +9,12 @@ export const NHALON_STAGES = [
 const SceneNhaLon = memo(function SceneNhaLon({
   active,
   stageIdx,
+  isLit = false,
   onHallTap,
 }) {
   return (
     <div
-      className={`pt-s4-world${active ? ' is-active' : ''}`}
+      className={`pt-s4-world${active ? ' is-active' : ''}${isLit ? ' is-lit' : ''}`}
       data-s4-stage={stageIdx}
       aria-hidden={!active}
     >
@@ -23,6 +24,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
       </div>
 
       <div className="pt-s4-ground-plane" aria-hidden="true">
+        <span className="pt-s4-courtyard-reflection" aria-hidden="true" />
         <img className="pt-s4-courtyard-img" src={`${ASSET_BASE}/c4-courtyard-ground.webp`} alt="" decoding="async" />
       </div>
 

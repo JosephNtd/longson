@@ -1293,22 +1293,19 @@ html.ls-skip-boot .boot-curtain .boot-speed-lines {
 .map-story-card::before {
   content: "";
   position: absolute;
-  top: -64px;
-  bottom: -64px;
-  left: -42px;
-  right: -36px;
+  top: -38px;
+  bottom: -38px;
+  left: -38px;
+  right: -48px;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(248, 244, 234, 0.96) 0%,
-    rgba(248, 244, 234, 0.90) 76%,
+  background: radial-gradient(
+    ellipse 58% 49% at 40% 50%,
+    rgba(248, 244, 234, 0.94) 0%,
+    rgba(248, 244, 234, 0.78) 48%,
+    rgba(248, 244, 234, 0.24) 78%,
     rgba(248, 244, 234, 0) 100%
   );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
 }
 
 .map-story-card.is-visible {
@@ -3037,6 +3034,329 @@ html.ls-skip-boot .boot-curtain .boot-speed-lines {
 .audio-btn .audio-ico-on { display: none; }
 .audio-btn.is-playing .audio-ico-on { display: block; }
 .audio-btn.is-playing .audio-ico-off { display: none; }
+
+/* Thanh gạt giờ ánh sáng 24h (ẩn gọn sau nút tròn) */
+.sky-time-control {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sky-time-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  opacity: 0.82;
+  transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.sky-time-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.sky-time-control.is-open .sky-time-btn,
+.sky-time-control.is-manual .sky-time-btn {
+  opacity: 1;
+}
+
+.sky-time-control.is-manual .sky-time-btn .explorer-ring {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(184, 64, 37, 0.08);
+}
+
+.sky-time-btn .sky-ico-moon { display: none; }
+.ls-map-root.is-night-sky .sky-time-btn .sky-ico-sun { display: none; }
+.ls-map-root.is-night-sky .sky-time-btn .sky-ico-moon { display: block; }
+
+.sky-time-drawer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 4px 0 6px;
+  width: 176px;
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.sky-time-control.is-open .sky-time-drawer {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.sky-time-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.sky-time-clock {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.sky-time-sep {
+  font-size: 10px;
+  opacity: 0.4;
+}
+
+.sky-time-period {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.sky-time-auto {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid currentColor;
+  padding: 0 0 1px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sky-time-control.is-manual .sky-time-auto {
+  opacity: 0.88;
+  pointer-events: auto;
+}
+
+.sky-time-control.is-manual .sky-time-auto:hover {
+  opacity: 1;
+}
+
+/* Thước kẻ giờ mảnh kiểu hải đồ (đồng bộ .now-ruler ở footer) */
+.sky-time-ruler {
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.sky-time-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.sky-time-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sky-time-ticks i {
+  display: block;
+  width: 1px;
+  height: 5px;
+  background: currentColor;
+  opacity: 0.42;
+}
+
+.sky-time-ticks i:nth-child(3) {
+  height: 7px;
+  opacity: 0.62;
+}
+
+.sky-time-slider {
+  position: relative;
+  z-index: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  outline: none;
+  cursor: grab;
+}
+
+.sky-time-slider:active {
+  cursor: grabbing;
+}
+
+.sky-time-slider::-webkit-slider-runnable-track {
+  height: 20px;
+  background: transparent;
+}
+
+.sky-time-slider::-moz-range-track {
+  height: 20px;
+  background: transparent;
+}
+
+.sky-time-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-top: 3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2.5px solid #efe9dc;
+  box-shadow: 0 0 0 1px rgba(53, 50, 45, 0.55);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.sky-time-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2.5px solid #efe9dc;
+  box-shadow: 0 0 0 1px rgba(53, 50, 45, 0.55);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.sky-time-slider:hover::-webkit-slider-thumb,
+.sky-time-slider:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+  background: var(--accent);
+}
+
+.sky-time-slider:hover::-moz-range-thumb,
+.sky-time-slider:active::-moz-range-thumb {
+  transform: scale(1.14);
+  background: var(--accent);
+}
+
+/* Chế độ nền đêm: giữ chữ HUD dễ đọc và dịu dải tilt-shift theo trời đêm */
+.ls-map-root.is-night-sky .tilt-shift-band {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 34, 54, 0.68) 0%,
+    rgba(24, 34, 54, 0.20) 14%,
+    rgba(24, 34, 54, 0) 28%
+  );
+}
+
+.ls-map-root.is-night-sky .floating-header,
+.ls-map-root.is-night-sky .explorer-btn,
+.ls-map-root.is-night-sky .tour-btn,
+.ls-map-root.is-night-sky .audio-btn,
+.ls-map-root.is-night-sky .sky-time-btn,
+.ls-map-root.is-night-sky .sky-time-drawer,
+.ls-map-root.is-night-sky .sky-time-meta {
+  color: #efe8d8;
+}
+
+.ls-map-root.is-night-sky .explorer-ring {
+  border-color: rgba(239, 232, 216, 0.68);
+  background: rgba(25, 36, 56, 0.78);
+  color: #efe8d8;
+}
+
+.ls-map-root.is-night-sky .sky-time-slider::-webkit-slider-thumb {
+  background: #efe8d8;
+  border-color: #1f2e4c;
+  box-shadow: 0 0 0 1px rgba(239, 232, 216, 0.65);
+}
+
+.ls-map-root.is-night-sky .sky-time-slider::-moz-range-thumb {
+  background: #efe8d8;
+  border-color: #1f2e4c;
+  box-shadow: 0 0 0 1px rgba(239, 232, 216, 0.65);
+}
+
+.ls-map-root.is-night-sky .sky-time-auto {
+  color: #f0a47a;
+}
+
+/* Chế độ đêm cho ghi chú địa điểm bên trái: quầng sương elip chàm ôm gọn chữ, tan về 0 hoàn toàn bên trong khung */
+.ls-map-root.is-night-sky .map-story-card::before {
+  background: radial-gradient(
+    ellipse 58% 49% at 40% 50%,
+    rgba(18, 28, 46, 0.86) 0%,
+    rgba(18, 28, 46, 0.62) 48%,
+    rgba(18, 28, 46, 0.18) 78%,
+    rgba(18, 28, 46, 0) 100%
+  );
+}
+
+.ls-map-root.is-night-sky .story-meta {
+  color: #f0a47a;
+}
+
+.ls-map-root.is-night-sky .story-title,
+.ls-map-root.is-night-sky .story-desc,
+.ls-map-root.is-night-sky .story-btn-read,
+.ls-map-root.is-night-sky .story-close-btn {
+  color: #efe8d8;
+}
+
+.ls-map-root.is-night-sky .story-desc,
+.ls-map-root.is-night-sky .story-tip {
+  text-shadow: 0 1px 10px rgba(10, 16, 28, 0.85);
+}
+
+.ls-map-root.is-night-sky .story-tip {
+  color: rgba(239, 232, 216, 0.76);
+  border-left-color: rgba(240, 164, 122, 0.55);
+}
+
+.ls-map-root.is-night-sky .story-read-orb,
+.ls-map-root.is-night-sky .story-next-orb {
+  border-color: rgba(239, 232, 216, 0.45);
+  background: rgba(25, 36, 56, 0.65);
+  color: #efe8d8;
+}
+
+@media (max-width: 767px) {
+  .sky-time-drawer {
+    position: absolute;
+    top: 48px;
+    left: 0;
+    padding: 6px 10px 4px;
+    background: rgba(246, 242, 232, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transform: translateY(-6px);
+  }
+  .ls-map-root.is-night-sky .sky-time-drawer {
+    background: rgba(24, 35, 55, 0.86);
+  }
+  .sky-time-control.is-open .sky-time-drawer {
+    transform: translateY(0);
+  }
+}
 
 .tilt-shift-band {
   position: absolute;

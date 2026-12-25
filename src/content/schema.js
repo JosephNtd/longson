@@ -30,6 +30,17 @@ const WIDE = { ratio: '16:9', size: 1800 };
 const PHOTO = { ratio: '4:3', size: 1400 };
 // Mã ngẫu nhiên chứ không đánh số tiếp, để hai người cùng thêm một lúc không trùng mã nhau.
 const newId = () => Math.random().toString(36).slice(2, 8);
+// Mỗi mốc lịch sử có 1 góc đã vẽ hình minh họa (MarginDoodle); ghi chú mới tự đặt vào góc trống kèm mũi tên chỉ ảnh.
+const BEAT_DOODLE_POS = { wilderness: 'tr', departure: 'tr', 'ba-trao-stilt': 'br', 'nha-lon-1910': 'bl' };
+const NOTE_ARROW = { tl: 'down-right', tr: 'down-left', bl: 'up-right', br: 'up-left' };
+function blankBeatNote(items, path = '', doc = null) {
+  const beatIdx = Number(path.match(/beats\.(\d+)\.notes$/)?.[1]);
+  const beatId = Number.isInteger(beatIdx) ? doc?.generalInfo?.formationLowPoly?.beats?.[beatIdx]?.id : null;
+  const blocked = BEAT_DOODLE_POS[beatId];
+  const used = new Set((items || []).map((n) => n?.pos));
+  const pos = ['tl', 'br', 'bl', 'tr'].find((p) => p !== blocked && !used.has(p)) || 'tl';
+  return { pos, arrow: NOTE_ARROW[pos], text: { vi: '', en: '' } };
+}
 
 // ---------- Bản đồ ----------
 // Khung ảnh nền bản đồ, tính bằng mapXYToLatLng ở hai góc ảnh rồi lùi vào một chút.
@@ -192,8 +203,8 @@ export const ROOT = group('', {
 
   hero: group('Đầu trang', {
     kicker: text('Dòng nhỏ trên cùng', [44, 44], { hint: 'Viết hoa, các từ cách nhau bằng dấu ·' }),
-    titleLeft: plain('Tên lớn, từ thứ nhất', 5),
-    titleRight: plain('Tên lớn, từ thứ hai', 5, { hint: 'Từ này có nét bút gạch chân.' }),
+    titleLeft: plain('Chữ lớn bên trái', 5, { hint: 'Ví dụ: Long' }),
+    titleRight: plain('Chữ lớn bên phải', 5, { hint: 'Ví dụ: Sơn (từ này có nét bút gạch chân).' }),
     scriptSub: text('Câu viết tay', [36, 40]),
     desc: text('Câu giới thiệu', [130, 140]),
     ctaStart: text('Nút chính', [22, 22]),
@@ -261,8 +272,14 @@ export const ROOT = group('', {
               // Ghi chú ở mép trên chỉ có một dòng; ghi chú nhỏ (compact) ở mép dưới có khung hẹp hơn.
               text: text('Ghi chú', [66, 92], { maxFor: ({ pos, compact }) => (pos?.[0] === 't' ? (compact ? [30, 38] : [34, 46]) : compact && [44, 56]) }),
             }),
-            [2, 3],
-            { frozen: true, title: (it) => it.text?.vi }
+            [0, 3],
+            {
+              keyBy: 'pos',
+              noun: 'ghi chú',
+              hint: 'Tối đa 3 ghi chú quanh ảnh (tự đặt vào góc trống, không đè hình vẽ).',
+              title: (it) => it.text?.vi,
+              blank: blankBeatNote,
+            }
           ),
         }),
         [4, 4],
@@ -452,8 +469,8 @@ export const ROOT = group('', {
   heritageQuote: text('Câu trích', [210, 250]),
 
   siteFooter: group('Chân trang', {
-    colophonLeft: text('Dòng cuối, vế đầu', [34, 36]),
-    colophonRight: text('Dòng cuối, vế sau', [34, 36]),
+    colophonLeft: text('Chữ góc dưới bên trái', [34, 36]),
+    colophonRight: text('Chữ góc dưới bên phải', [34, 36]),
     copyright: text('Dòng bản quyền', [90, 110]),
     festivals: list(
       'Các ngày lễ',
@@ -464,7 +481,12 @@ export const ROOT = group('', {
         lunarMonth: number('Tháng âm lịch', 1, 12, { step: 1 }),
       }),
       [0, 8],
-      { keyBy: 'id', noun: 'ngày lễ', title: (it) => it.name?.vi, blank: () => ({ id: newId(), lunarDay: 1, lunarMonth: 1 }) }
+      {
+        keyBy: 'id',
+        noun: 'ngày lễ',
+        title: (it) => [it.name?.vi, it.lunarDay && it.lunarMonth ? `${it.lunarDay}/${it.lunarMonth} ÂL` : ''].filter(Boolean).join(' · '),
+        blank: () => ({ id: newId(), lunarDay: 1, lunarMonth: 1 }),
+      }
     ),
     shipMessage: lines('Lời hẹn con tàu viết trên mặt sông', 2, [32, 50]),
     seal: group('Con dấu', {
@@ -488,17 +510,17 @@ export const SECTIONS = [
   {
     id: 'dau-trang',
     title: 'Đầu trang',
+    group: 'page',
     blocks: [
-      { title: 'Lời mở đầu', paths: ['hero.kicker', 'hero.titleLeft', 'hero.titleRight', 'hero.scriptSub', 'hero.desc'], at: { sel: '.hero-stage' } },
-      { title: 'Hai nút bấm', paths: ['hero.ctaStart', 'hero.ctaItineraryLine1', 'hero.ctaItineraryLine2'], at: { sel: '.hero-stage' } },
-      { title: 'Ảnh nền', paths: ['hero.image', 'hero.bgAlt'], at: { sel: '.hero-stage' } },
-      { title: 'Ảnh kẹp và con dấu', paths: ['hero.polaroids', 'hero.sealBottom'], at: { sel: '.hero-stage' } },
+      { title: 'Chữ mở đầu & Nút bấm', paths: ['hero.kicker', 'hero.titleLeft', 'hero.titleRight', 'hero.scriptSub', 'hero.desc', 'hero.ctaStart', 'hero.ctaItineraryLine1', 'hero.ctaItineraryLine2'], at: { sel: '.hero-stage' } },
+      { title: 'Ảnh nền & Ảnh kẹp', paths: ['hero.image', 'hero.bgAlt', 'hero.polaroids', 'hero.sealBottom'], at: { sel: '.hero-stage' } },
       { title: 'Dải mục lục', note: 'Hiện ra ở cuối phần đầu trang khi bắt đầu cuộn.', paths: ['hero.highlights'], at: { sel: '.pin-spacer', p: 0.72 } },
     ],
   },
   {
     id: 'thong-tin',
     title: 'Thông tin chung',
+    group: 'page',
     blocks: [
       { title: 'Mở đầu chương', paths: ['generalInfo.kicker', 'generalInfo.portalTitleLines', 'generalInfo.portalLead', 'generalInfo.portalImage', 'generalInfo.portalCaption', 'generalInfo.portalImageAlt'], at: { sel: '.ch1-portal-stage', p: 0.95 } },
       { title: 'Vị trí và bốn con số', paths: ['generalInfo.contextNote', 'generalInfo.stats'], at: { sel: '.ch1-ledger-band' } },
@@ -507,17 +529,18 @@ export const SECTIONS = [
   {
     id: 'lich-su',
     title: 'Lịch sử',
+    group: 'page',
     blocks: [
-      { title: 'Sổ tay bốn mốc', note: 'Tên mốc, thời gian và nội dung cũng dùng cho phim 3D.', paths: ['generalInfo.formationLowPoly.beats'], at: along('.fhx') },
-      { title: 'Điểm bấm trong phim 3D', note: 'Muốn xem: bấm “Khám phá ở góc nhìn khác” trong khung xem thử, cuộn tới cuối phim.', paths: ['generalInfo.formationLowPoly.hotspots'], at: { sel: '.fhx', p: 1 } },
+      { title: 'Sổ tay bốn mốc', note: 'Tên mốc, thời gian và nội dung dùng chung cho cả Sổ tay, Không gian nổi và Tranh giấy cắt.', paths: ['generalInfo.formationLowPoly.beats'], at: along('.fhx') },
+      { title: 'Điểm bấm Không gian nổi', note: 'Muốn xem thử: chuyển sang chế độ Dùng thử trên thanh trên cùng → bấm “Khám phá ở góc nhìn khác”.', paths: ['generalInfo.formationLowPoly.hotspots'], at: { sel: '.fhx', p: 1 } },
     ],
   },
   {
     id: 'du-lich',
     title: 'Du lịch',
+    group: 'page',
     blocks: [
-      { title: 'Mở đầu chương', paths: ['tourismSection.kicker', 'tourismSection.heading', 'tourismSection.lead'], at: { sel: '#chapter-03' } },
-      { title: 'Ba con số', paths: ['tourismMetrics'], at: { sel: '.tourism-metrics-row' } },
+      { title: 'Mở đầu & Ba con số', paths: ['tourismSection.kicker', 'tourismSection.heading', 'tourismSection.lead', 'tourismMetrics'], at: { sel: '#chapter-03' } },
       { title: 'Ba tấm ảnh lớn', paths: ['tourismTriptych'], at: { sel: '.tourism-triptych', item: (i) => ({ sel: '.tourism-triptych', click: ['.tourism-triptych-panel', i] }) } },
       { title: 'Lịch trình một ngày', paths: ['tourismSection.itineraryKicker', 'dayItinerary'], at: { sel: '.print-timetable' } },
       { title: 'Ô mở bản đồ', paths: ['tourismSection.portal'], at: { sel: '.tourism-map-portal' } },
@@ -527,16 +550,18 @@ export const SECTIONS = [
   {
     id: 'am-thuc',
     title: 'Ẩm thực',
+    group: 'page',
     blocks: [
       { title: 'Mở đầu chương', paths: ['culinaryShowcase.sectionKicker', 'culinaryShowcase.sectionTitle'], at: { sel: '#chapter-04' } },
       { title: 'Ba món nướng trên sông', paths: ['culinaryShowcase.featuredDishes'], at: { sel: '.culinary-par-rows', item: (i) => ({ sel: '.culinary-par-row', nth: i }) } },
-      { title: 'Chữ nhỏ dọc đường sông', paths: ['culinaryShowcase.riverStops', 'culinaryShowcase.bridgeStopLabel', 'culinaryShowcase.seasonLabel', 'culinaryShowcase.hoverHint'], at: { sel: '.culinary-par-rows' } },
+      { title: 'Nhãn & lời nhắc phụ', note: 'Các dòng chữ nhỏ trang trí dọc đường sông và trên đĩa món.', paths: ['culinaryShowcase.riverStops', 'culinaryShowcase.bridgeStopLabel', 'culinaryShowcase.seasonLabel', 'culinaryShowcase.hoverHint'], at: { sel: '.culinary-par-rows' } },
       { title: 'Mâm xoay', note: 'Thêm được món mới. Món mới không có tranh vẽ hai bên lề như năm món đầu.', paths: ['culinaryShowcase.landSpread'], at: along('.wheel-scene') },
     ],
   },
   {
     id: 'phong-tuc',
     title: 'Phong tục',
+    group: 'page',
     blocks: [
       { title: 'Mở đầu chương', paths: ['customsSection.kicker', 'customsSection.heading'], at: { sel: '#chapter-05' } },
       { title: 'Cảnh ngưỡng cửa', note: 'Ảnh cổng không đổi được vì dấu chân và ô cửa vẽ khớp theo ảnh.', paths: ['customsRitual.threshold', 'customsSection.caption'], at: { sel: '.cr-gate', p: 0.6 } },
@@ -546,14 +571,9 @@ export const SECTIONS = [
     ],
   },
   {
-    id: 'ban-do',
-    title: 'Bản đồ',
-    view: 'map',
-    blocks: [{ title: 'Các điểm trên bản đồ', paths: ['waypoints'], at: { map: true, item: (i) => ({ map: true, point: i }) } }],
-  },
-  {
     id: 'chan-trang',
     title: 'Chân trang',
+    group: 'page',
     blocks: [
       { title: 'Ngày lễ âm lịch', note: 'Trang đếm ngày tới lễ gần nhất ở ô “Long Sơn lúc này”.', paths: ['siteFooter.festivals'], at: { sel: '.monograph-footer' } },
       { title: 'Lời hẹn của con tàu', paths: ['siteFooter.shipMessage'], at: { sel: '.monograph-footer' } },
@@ -561,8 +581,18 @@ export const SECTIONS = [
     ],
   },
   {
+    id: 'ban-do',
+    title: 'Bản đồ đảo',
+    sub: 'Các điểm ghim và câu chuyện địa điểm',
+    group: 'system',
+    view: 'map',
+    blocks: [{ title: 'Các điểm trên bản đồ', paths: ['waypoints'], at: { map: true, item: (i) => ({ map: true, point: i }) } }],
+  },
+  {
     id: 'nhan-dien',
-    title: 'Tên và liên kết',
+    title: 'Logo, menu & liên kết',
+    sub: 'Tên trang, logo, menu chương, mạng xã hội',
+    group: 'system',
     blocks: [
       { title: 'Tên và logo trên thanh menu', paths: ['brand'], at: { sel: '.hero-stage' } },
       { title: 'Tên bốn chương trên menu', paths: ['navChapters'], at: { sel: '.hero-stage' } },

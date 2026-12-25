@@ -17,7 +17,9 @@ const SceneSettlement = memo(function SceneSettlement({
   buildStep = 0,
   prevStep = 0,
   isBuilding = false,
+  isLit = false,
   onBuildStep,
+  onToggleLight,
 }) {
   const [showCue, setShowCue] = useState(false);
   const isDone = buildStep === S3_BUILD_STEPS.length - 1;
@@ -42,7 +44,7 @@ const SceneSettlement = memo(function SceneSettlement({
   const cueVisible = active && buildStep === 0 && !isBuilding && showCue;
 
   return (
-    <div className={`pt-s3-world${active ? ' is-active' : ''}`} aria-hidden={!active}>
+    <div className={`pt-s3-world${active ? ' is-active' : ''}${isLit ? ' is-lit' : ''}`} aria-hidden={!active}>
       <div className="pt-s3-foothill-paper" aria-hidden="true">
         <img
           className="pt-s3-foothill-slope"
@@ -62,6 +64,7 @@ const SceneSettlement = memo(function SceneSettlement({
       </div>
 
       <div className="pt-s3-village-plane">
+        <span className="pt-s3-shore-reflection" aria-hidden="true" />
         <img className="pt-s3-tiny-jetty" src={`${ASSET_BASE}/c3-tiny-jetty.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
         <img className="pt-s3-jetty-reeds" src={`${ASSET_BASE}/c1-reeds-mid-l.webp`} alt="" aria-hidden="true" decoding="async" />
         <img className="pt-s3-meadow-egret" src={`${ASSET_BASE}/c1-egret-perched.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
@@ -75,7 +78,13 @@ const SceneSettlement = memo(function SceneSettlement({
               ? 'Ngôi nhà sàn đầu tiên đã hoàn thiện'
               : 'Góp sức dựng nhà cùng bà con'
           }
-          onClick={onBuildStep}
+          onClick={(e) => {
+            if (isDone && typeof onToggleLight === 'function') {
+              onToggleLight(e);
+            } else if (typeof onBuildStep === 'function') {
+              onBuildStep(e);
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -98,6 +107,7 @@ const SceneSettlement = memo(function SceneSettlement({
             </>
           )}
           <span className="pt-s3-contact-shadow" aria-hidden="true" />
+          <span className="pt-s3-site-glow" aria-hidden="true" />
           {isDone && (
             <>
               <div className="pt-s3-smoke" aria-hidden="true">
@@ -149,12 +159,12 @@ const SceneSettlement = memo(function SceneSettlement({
           {buildStep > 0 && <span key={`dust-${buildStep}`} className="pt-s3-build-dust" aria-hidden="true" />}
         </div>
 
-        <div
-          className="pt-s3-builders"
-          data-cursor="touch"
-          onClick={onBuildStep}
-        >
+        <div className="pt-s3-builders" aria-hidden="true">
           <span className="pt-s3-contact-shadow pt-s3-contact-shadow--wide" aria-hidden="true" />
+          <span className="pt-s3-oil-lamp" aria-hidden="true">
+            <span className="pt-s3-oil-lamp__flame" />
+          </span>
+          <span className="pt-s3-builders-glow" aria-hidden="true" />
           <img src={`${ASSET_BASE}/c3-timber-frame-1900.webp`} alt="Cư dân dựng khung nhà gỗ đầu tiên" decoding="async" />
         </div>
 

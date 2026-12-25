@@ -65,11 +65,54 @@ export const REGION_LABELS = [
 ];
 
 export const LIGHTING_PRESETS = {
-  dawn:    { sky: [0.886, 0.906, 0.914], sun: [0.95, 0.94, 0.90], dir: [0.75, 0.42, -0.50] },
-  morning: { sky: [0.925, 0.906, 0.855], sun: [1.00, 0.98, 0.93], dir: [0.62, 0.58, -0.52] },
-  noon:    { sky: [0.925, 0.902, 0.847], sun: [1.00, 0.99, 0.96], dir: [0.40, 0.82, -0.40] },
-  sunset:  { sky: [0.945, 0.875, 0.792], sun: [1.04, 0.88, 0.74], dir: [-0.75, 0.36, 0.55] }
+  dawn:    { sky: [0.886, 0.906, 0.914], sun: [0.95, 0.94, 0.90], dir: [0.75, 0.42, -0.50], night: 0.14 },
+  morning: { sky: [0.925, 0.906, 0.855], sun: [1.00, 0.98, 0.93], dir: [0.62, 0.58, -0.52], night: 0.0 },
+  noon:    { sky: [0.925, 0.902, 0.847], sun: [1.00, 0.99, 0.96], dir: [0.40, 0.82, -0.40], night: 0.0 },
+  sunset:  { sky: [0.945, 0.875, 0.792], sun: [1.04, 0.88, 0.74], dir: [-0.75, 0.36, 0.55], night: 0.46 },
+  night:   { sky: [0.165, 0.235, 0.365], sun: [0.50, 0.57, 0.74], dir: [-0.35, 0.70, 0.45], night: 1.0 }
 };
+
+// Keyframes 24h (giờ thực 0..24) đồng bộ bảng màu với footer "Long Sơn lúc này"
+const SKY_HOUR_STOPS = [
+  { h: 0.0,  sky: [0.155, 0.220, 0.350], sun: [0.48, 0.55, 0.72], dir: [-0.25, 0.72, 0.42], night: 1.00 },
+  { h: 4.5,  sky: [0.190, 0.255, 0.385], sun: [0.54, 0.59, 0.74], dir: [0.60, 0.35, -0.45], night: 0.92 },
+  { h: 5.8,  sky: [0.855, 0.865, 0.880], sun: [0.94, 0.90, 0.85], dir: [0.78, 0.34, -0.50], night: 0.24 },
+  { h: 7.0,  sky: [0.910, 0.906, 0.878], sun: [0.98, 0.96, 0.91], dir: [0.70, 0.48, -0.52], night: 0.00 },
+  { h: 9.5,  sky: [0.925, 0.906, 0.855], sun: [1.00, 0.98, 0.93], dir: [0.55, 0.68, -0.48], night: 0.00 },
+  { h: 13.0, sky: [0.925, 0.902, 0.847], sun: [1.00, 0.99, 0.96], dir: [0.22, 0.86, -0.35], night: 0.00 },
+  { h: 16.5, sky: [0.940, 0.892, 0.822], sun: [1.03, 0.93, 0.81], dir: [-0.58, 0.52, 0.42], night: 0.14 },
+  { h: 17.8, sky: [0.945, 0.865, 0.778], sun: [1.04, 0.86, 0.72], dir: [-0.78, 0.32, 0.55], night: 0.52 },
+  { h: 19.0, sky: [0.285, 0.345, 0.475], sun: [0.62, 0.64, 0.76], dir: [-0.55, 0.55, 0.52], night: 0.88 },
+  { h: 20.5, sky: [0.165, 0.235, 0.365], sun: [0.50, 0.57, 0.74], dir: [-0.35, 0.70, 0.45], night: 1.00 },
+  { h: 24.0, sky: [0.155, 0.220, 0.350], sun: [0.48, 0.55, 0.72], dir: [-0.25, 0.72, 0.42], night: 1.00 }
+];
+
+export function computeLightingForHour(hourFloat) {
+  const h = ((Number(hourFloat) || 0) % 24 + 24) % 24;
+  let a = SKY_HOUR_STOPS[0];
+  let b = SKY_HOUR_STOPS[SKY_HOUR_STOPS.length - 1];
+  for (let i = 0; i < SKY_HOUR_STOPS.length - 1; i++) {
+    if (h >= SKY_HOUR_STOPS[i].h && h <= SKY_HOUR_STOPS[i + 1].h) {
+      a = SKY_HOUR_STOPS[i];
+      b = SKY_HOUR_STOPS[i + 1];
+      break;
+    }
+  }
+  const span = Math.max(0.0001, b.h - a.h);
+  const rawT = Math.max(0, Math.min(1, (h - a.h) / span));
+  const t = rawT * rawT * (3 - 2 * rawT);
+  const mix3 = (u, v) => [
+    u[0] + (v[0] - u[0]) * t,
+    u[1] + (v[1] - u[1]) * t,
+    u[2] + (v[2] - u[2]) * t
+  ];
+  return {
+    sky: mix3(a.sky, b.sky),
+    sun: mix3(a.sun, b.sun),
+    dir: mix3(a.dir, b.dir),
+    night: a.night + (b.night - a.night) * t
+  };
+}
 
 export const CATEGORY_ICONS = {
   'Di tích': '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5 L8 2.5 L14 6.5 M3.5 6.5 V12.5 M8 6.5 V12.5 M12.5 6.5 V12.5 M2 12.5 H14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -126,7 +169,8 @@ export const JUMP_FISH = [
 ];
 
 export const LIVING_BOATS = [
-  { x0: 1622, y0: 470, x1: 1605, y1: 1010, speed: 0.018, phase: 0.1, scale: 0.88 },
+  // Ghe gỗ trên khúc sông Chà Và phía Nam cầu (tránh đè lên mặt cầu 3D ở Z=716.5)
+  { x0: 1626, y0: 785, x1: 1608, y1: 1050, speed: 0.017, phase: 0.15, scale: 0.86 },
   { x0: 410,  y0: 1235, x1: 790, y1: 1295, speed: 0.015, phase: 0.5, scale: 1.00 },
   { x0: 1125, y0: 318, x1: 1465, y1: 365, speed: 0.020, phase: 0.8, scale: 0.82 }
 ];

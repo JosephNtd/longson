@@ -103,8 +103,9 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
           ease: 'none',
           scrollTrigger: {
             trigger: '.culinary-river-bridge',
-            start: 'top 60%',
-            end: 'top 32%',
+            // Bắt đầu đúng lúc nét sông phía trên (end: 'bottom 42%') vừa chạm đáy, tránh nét đỏ chạy trước thuyền.
+            start: 'top 42%',
+            end: 'top 18%',
             scrub: true,
           },
         });
@@ -119,8 +120,8 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
             ease: 'power2.out',
             scrollTrigger: {
               trigger: '.culinary-river-bridge',
-              start: 'top 50%',
-              end: 'top 36%',
+              start: 'top 36%',
+              end: 'top 22%',
               scrub: true,
             },
           }
