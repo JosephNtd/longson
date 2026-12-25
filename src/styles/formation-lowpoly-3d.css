@@ -42,6 +42,49 @@
   overscroll-behavior-y: none;
 }
 
+.flp-modal-topbar {
+  position: absolute;
+  top: clamp(16px, 2.4vh, 26px);
+  left: clamp(16px, 2.6vw, 34px);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.flp-modal-topbar .flp-modal-back-btn {
+  position: static;
+}
+
+.pt-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(25, 27, 25, 0.16);
+  background: rgba(245, 241, 232, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.pt-mode-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  color: #4f534e;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pt-mode-pill.is-active {
+  background: #191b19;
+  color: #f5f1e8;
+}
+
 .flp-modal-back-btn {
   position: absolute;
   top: clamp(16px, 2.4vh, 26px);
@@ -792,9 +835,12 @@
     padding: 10px 16px;
   }
 
-  .flp-modal-back-btn {
+  .flp-modal-topbar {
     top: max(12px, env(safe-area-inset-top));
     left: 12px;
+  }
+
+  .flp-modal-back-btn {
     padding: 6px 12px;
     font-size: 12px;
   }
@@ -918,4 +964,124 @@
   font-style: italic;
   font-size: 18px;
   color: #2B2620;
+}
+
+/* 2D password gate */
+.ls-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 22, 18, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.ls-gate-card {
+  width: min(100%, 380px);
+  padding: 24px 22px 20px;
+  border-radius: 10px;
+  background: #F5F1E8;
+  border: 1px solid rgba(59, 49, 41, 0.22);
+  box-shadow: 0 22px 54px -18px rgba(18, 15, 11, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ls-gate-kicker {
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9C422B;
+}
+
+.ls-gate-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #1C1D1A;
+}
+
+.ls-gate-desc {
+  margin: 0 0 4px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  line-height: 1.52;
+  color: #4A443C;
+}
+
+.ls-gate-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(59, 49, 41, 0.28);
+  background: #FCF9F2;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 14px;
+  color: #1C1D1A;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ls-gate-input:focus {
+  border-color: #9C422B;
+  box-shadow: 0 0 0 3px rgba(156, 66, 43, 0.14);
+}
+
+.ls-gate-error {
+  margin: 0;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12px;
+  color: #B42318;
+}
+
+.ls-gate-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ls-gate-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.ls-gate-btn--ghost {
+  background: transparent;
+  border-color: rgba(59, 49, 41, 0.24);
+  color: #2B2620;
+}
+
+.ls-gate-btn--ghost:hover {
+  background: rgba(59, 49, 41, 0.06);
+}
+
+.ls-gate-btn--primary {
+  background: #8F3A24;
+  color: #F8F2E6;
+}
+
+.ls-gate-btn--primary:hover:not(:disabled) {
+  background: #772E1B;
+}
+
+.ls-gate-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

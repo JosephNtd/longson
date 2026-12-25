@@ -27,3 +27,8 @@ Thumbs.db
 # Tài liệu làm việc chỉ giữ ở máy, không commit (trừ README.md)
 *.md
 !README.md
+
+# Bản 2D cũ ngoài modal (đã gỡ khỏi Git, chỉ giữ cục bộ trên máy)
+src/components/FormationDiorama.jsx
+src/components/FormationDiorama3D.jsx
+public/images/diorama/

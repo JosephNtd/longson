@@ -34,6 +34,7 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
   storyData,
   mobileDiorama,
   isModal = false,
+  modeSwitch,
   onClose,
 }) {
   const { t } = useI18n();
@@ -992,16 +993,21 @@ const FormationLowPoly3D = memo(function FormationLowPoly3D({
       <div ref={stageRef} className="flp-stage">
         <div ref={canvasWrapRef} className="flp-canvas-wrap" />
 
-        {isModal && typeof onClose === 'function' && (
-          <button
-            type="button"
-            className="flp-modal-back-btn"
-            onClick={onClose}
-            aria-label={t('flp.backLabel')}
-          >
-            <span aria-hidden="true">←</span>
-            <span>{t('flp.back')}</span>
-          </button>
+        {isModal && (
+          <div className="flp-modal-topbar">
+            {typeof onClose === 'function' && (
+              <button
+                type="button"
+                className="flp-modal-back-btn"
+                onClick={onClose}
+                aria-label={t('flp.backLabel')}
+              >
+                <span aria-hidden="true">←</span>
+                <span>{t('flp.back')}</span>
+              </button>
+            )}
+            {modeSwitch}
+          </div>
         )}
 
         {beats.length > 0 && (

@@ -483,7 +483,6 @@ export const ROOT = group('', {
 //   item(i, n)  cho danh sách: phần tử thứ i ứng với chỗ nào
 //   click  [phần tử, thứ mấy] phải bấm trước thì chỗ đó mới hiện ra
 const along = (sel) => ({ sel, item: (i, n) => ({ sel, p: n > 1 ? i / (n - 1) : 0 }) });
-const DIORAMA = { click: ['.flp-view-pill', 1], sel: '.fd-section' };
 
 export const SECTIONS = [
   {
@@ -511,7 +510,6 @@ export const SECTIONS = [
     blocks: [
       { title: 'Sổ tay bốn mốc', note: 'Tên mốc, thời gian và nội dung cũng dùng cho phim 3D.', paths: ['generalInfo.formationLowPoly.beats'], at: along('.fhx') },
       { title: 'Điểm bấm trong phim 3D', note: 'Muốn xem: bấm “Khám phá ở góc nhìn khác” trong khung xem thử, cuộn tới cuối phim.', paths: ['generalInfo.formationLowPoly.hotspots'], at: { sel: '.fhx', p: 1 } },
-      { title: 'Cách xem thứ hai: cảnh giấy cắt', note: 'Hiện khi khách bấm số 2 ở góc phần lịch sử.', paths: ['generalInfo.formationDiorama'], at: { ...DIORAMA, item: (i) => ({ ...DIORAMA, p: [0.08, 0.32, 0.53, 0.73, 0.94][i] }) } },
     ],
   },
   {
