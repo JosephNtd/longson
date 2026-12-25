@@ -78,6 +78,7 @@ Cũng ở trang đó, bật *Enable access to System Environment Variables* đ�
 
 ### Khi dùng
 
+- Vào `/admin` là thấy trang **Tổng quan**: việc đang chờ (chỗ phải sửa, câu chưa có bản Anh, liên kết còn thiếu), lối tắt cho việc hay làm và các phần của trang. Muốn sửa một câu mà không biết nó nằm đâu thì gõ vào ô tìm, không cần dấu.
 - Thêm hoặc bớt người quản trị: sửa `ADMIN_EMAILS` rồi Redeploy.
 - Bản nháp nằm trên trình duyệt đang dùng, chưa xuất bản thì máy khác không thấy.
 - Hai người cùng sửa thì phần của cả hai được gộp lại, trùng đúng một ô thì trang hỏi giữ bản nào.

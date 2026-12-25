@@ -1,17 +1,24 @@
-import { Clock, ExternalLink, Eye, Loader2, LogOut } from 'lucide-react';
+import { CircleCheck, Eye, Loader2, Menu, PanelRightOpen, Search, Stamp, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { getAt, isTranslated, locate, nodeAt, setAt } from '../content/model.js';
 import { SECTIONS } from '../content/schema.js';
+import { api } from './api.js';
 import { ConflictDialog, HistoryDialog, ImagePicker, PublishDialog } from './dialogs.jsx';
 import { editText, insertItem, markReviewed, moveItem, removeItem, revert, setMany } from './editing.js';
 import { fieldId } from './fields.jsx';
-import { Block, openKeysFor } from './forms.jsx';
+import { openKeysFor } from './forms.jsx';
+import Gate from './Gate.jsx';
+import Home from './Home.jsx';
 import Preview from './Preview.jsx';
+import PublishProgress from './PublishProgress.jsx';
 import SearchBox from './SearchBox.jsx';
-import { cls, formatDate } from './ui.jsx';
+import SectionPage, { useSpot } from './SectionPage.jsx';
+import { blockId, HOME } from './sections.js';
+import Sidebar from './Sidebar.jsx';
+import { cls, Drawer, formatDate } from './ui.jsx';
 import { useDeploy, useDraft } from './useDraft.js';
+import { useScreen } from './useScreen.js';
 
-const WIDE = '(min-width: 1120px)';
 // Nhớ lựa chọn giữa các lần mở.
 const useRemembered = (key, fallback) => {
   const [value, set] = useState(() => localStorage.getItem(`ls_admin_${key}`) || fallback);
@@ -24,16 +31,53 @@ const useRemembered = (key, fallback) => {
   ];
 };
 
-function useWide() {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+// Các lần xuất bản gần đây cho trang tổng quan: chỉ hỏi khi cần, mỗi bản một lần.
+function useRecent({ base, attempt }, isNeeded) {
+  const [recent, setRecent] = useState({});
+  const commit = base?.commit;
   useEffect(() => {
-    const query = window.matchMedia(WIDE);
-    const update = () => setWide(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return wide;
+    if (!isNeeded || !commit || recent.commit === commit) return;
+    const keep = (rows) => setRecent({ commit, rows });
+    attempt(api.history).then(keep, () => keep([]));
+  }, [isNeeded, commit, recent.commit, attempt]);
+  return recent.rows;
 }
+
+function Status({ draft, deploy, published }) {
+  const { base, changes, canSave } = draft;
+  const [tone, text] = !canSave
+    ? ['wrong', 'Trình duyệt không cho lưu nháp. Đừng đóng trang trước khi xuất bản.']
+    : deploy === 'late'
+      ? ['wrong', 'Bản mới nhất vẫn chưa lên trang. Vào Vercel xem bản dựng gần đây có lỗi không.']
+      : deploy === 'waiting'
+        ? ['busy', 'Đang đưa lên trang']
+        : published && deploy === 'live' && !changes.length
+          ? ['done', 'Đã lên trang']
+          : changes.length
+            ? ['draft', 'Bản nháp đã lưu trên máy này']
+            : ['idle', `Cập nhật gần nhất: ${formatDate(base.date)}`];
+  const Icon = { wrong: TriangleAlert, busy: Loader2, done: CircleCheck }[tone];
+  return (
+    <p className={`adm-status is-${tone}`} role="status">
+      {Icon && <Icon className={cls(tone === 'busy' && 'adm-spin')} size={16} aria-hidden />}
+      {text}
+    </p>
+  );
+}
+
+// Khung trống hiện trong lúc tải nội dung, đúng hình trang sắp mở nên không giật.
+const Skeleton = ({ isBeside }) => (
+  <>
+    <div className="adm-top" />
+    <div className="adm-main" role="status">
+      <span className="adm-hidden">Đang mở nội dung</span>
+      <div className="adm-cover adm-bone" />
+      <div className="adm-block adm-bone" />
+      <div className="adm-block adm-bone" />
+    </div>
+    {isBeside && <div className="adm-preview" />}
+  </>
+);
 
 // Chỗ trên trang ứng với một ô (xem SECTIONS trong schema.js).
 function anchorFor(doc, path) {
@@ -51,21 +95,27 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
   const draft = useDraft(onSignedOut);
   const { base, doc, update, photos, changes, issues } = draft;
   const deploy = useDeploy(base, draft.releasePhotos);
-  const wide = useWide();
+  const screen = useScreen();
+  const isPhone = screen === 'phone';
+  const isWide = screen === 'laptop' || screen === 'desktop'; // khung xem thử đứng cạnh form thay vì mở đè lên
 
-  const [sectionId, setSectionId] = useState(() => window.location.hash.slice(1) || SECTIONS[0].id);
-  const section = SECTIONS.find((s) => s.id === sectionId) || SECTIONS[0];
+  const [sectionId, setSectionId] = useState(() => window.location.hash.slice(1));
+  const section = SECTIONS.find((s) => s.id === sectionId); // không có: đang ở trang tổng quan
+  const [spot, goToBlock] = useSpot(section);
+  const recent = useRecent(draft, !section);
   const [opened, setOpened] = useState(() => new Set());
   const [lang, setLang] = useState('vi');
   const [device, setDevice] = useRemembered('device', 'phone');
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [target, setTarget] = useState({ at: section.blocks[0].at });
-  const [dialog, setDialog] = useState(null); // { kind: 'publish' | 'history' | 'images', ... }
+  const [beside, setBeside] = useRemembered('preview', 'on'); // màn rộng: khung xem thử đang bày hay đã cất
+  const [previewOpen, setPreviewOpen] = useState(false); // màn hẹp: khung xem thử đang mở đè lên trang
+  const openPreview = useCallback(() => (isWide ? setBeside('on') : setPreviewOpen(true)), [isWide]);
+  const [target, setTarget] = useState({ at: (section || SECTIONS[0]).blocks[0].at });
+  const [dialog, setDialog] = useState(null); // { kind: 'publish' | 'history' | 'images' | 'menu', ... }
+  const [searching, setSearching] = useState(false); // điện thoại: ô tìm đang mở
   const [toast, setToast] = useState(null);
   const [showMissing, setShowMissing] = useState(false);
-  const [published, setPublished] = useState(false);
+  const [published, setPublished] = useState(null); // { count, open }: vừa xuất bản mấy thay đổi, tấm báo còn mở không
   const jumpRef = useRef(null);
-  const navRef = useRef(null);
   const [, redraw] = useReducer((n) => n + 1, 0);
   const docRef = useRef(doc);
   docRef.current = doc;
@@ -73,7 +123,18 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
 
   const openSection = useCallback((id) => {
     setSectionId(id);
-    window.history.replaceState(null, '', `#${id}`);
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+  }, []);
+
+  // Nút Quay lại của trình duyệt: về phần vừa mở trước đó.
+  useEffect(() => {
+    const back = () => {
+      setSectionId(window.location.hash.slice(1));
+      setPreviewOpen(false);
+      setDialog((now) => (now?.kind === 'menu' ? null : now));
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
   }, []);
 
   // still: ô này vừa được bấm ngay trong khung xem thử, chỗ cần xem đang ở trước mắt nên khung không cuộn.
@@ -93,26 +154,30 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
       setOpened((now) => new Set([...now, ...openKeysFor(docRef.current, path)]));
       setPreviewOpen(false);
       setDialog(null);
+      setSearching(false);
       jumpRef.current = { path, lang: where || 'vi' };
       redraw(); // ô có thể đang hiện sẵn, không có gì đổi: vẫn phải vẽ lại để effect dưới chạy
     },
     [openSection]
   );
 
-  // Màn nhỏ thì dãy mục nằm ngang và cả trang cuộn chứ không riêng cột giữa: đổi mục thì kéo dãy tới
-  // mục đó, trang về đầu.
+  // Trên điện thoại cả trang cuộn chứ không riêng cột giữa: đổi phần thì về đầu trang.
   useEffect(() => {
-    navRef.current?.querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
     if (!jumpRef.current) window.scrollTo(0, 0);
-  }, [section.id, isLoaded]);
+  }, [section, isLoaded]);
 
   useEffect(() => {
     const to = jumpRef.current;
+    if (to?.block) {
+      jumpRef.current = null;
+      document.getElementById(to.block)?.scrollIntoView();
+      return;
+    }
     const field = to && document.getElementById(fieldId(to.path));
     if (!field) return;
     jumpRef.current = null;
     field.scrollIntoView({ block: 'center' });
-    const input = document.getElementById(`${fieldId(to.path)}-${to.lang}`) || field.querySelector('textarea, input, button');
+    const input = document.getElementById(`${fieldId(to.path)}-${to.lang}`) || field.querySelector('textarea, input') || field.querySelector('button');
     input?.focus({ preventScroll: true });
     field.classList.remove('is-found');
     void field.offsetWidth; // chạy lại hiệu ứng nhấp nháy
@@ -130,8 +195,9 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
       look,
       show: (block) => {
         setTarget({ at: block.at });
-        setPreviewOpen(true);
+        openPreview();
       },
+      open: (path) => jump({ path: `${path}.${Object.keys(nodeAt(path).fields).find((key) => nodeAt(`${path}.${key}`).kind === 'text')}` }),
       toggle: (key, path) => {
         setOpened((now) => {
           const next = new Set(now);
@@ -170,7 +236,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
         update((d) => (hasSize ? setMany(d, parent, { [key]: src, ...size }) : setAt(d, path, src)));
       },
     }),
-    [base, update, look, jump, draft.addPhoto]
+    [base, update, look, jump, openPreview, draft.addPhoto]
   );
 
   // Ô còn trống của phần tử vừa thêm chỉ báo đỏ sau khi đã bấm Xuất bản, để không la mắng khi đang nhập dở.
@@ -191,138 +257,151 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
     [look, jump]
   );
 
+  const closeProgress = useCallback(() => setPublished((now) => ({ ...now, open: false })), []);
+
+  // Số thay đổi theo mã phần, và theo từng khối ("mã phần/thứ tự").
+  const counts = useMemo(() => {
+    const all = {};
+    for (const { path } of changes) {
+      const at = locate(path);
+      for (const key of at ? [at.section.id, `${at.section.id}/${at.index}`] : []) all[key] = (all[key] || 0) + 1;
+    }
+    return all;
+  }, [changes]);
+
   if (draft.error && !doc) {
     return (
-      <div className="adm-gate">
-        <h1>Chưa mở được nội dung</h1>
+      <Gate title="Chưa mở được nội dung">
         <p>{draft.error}</p>
         <button type="button" className="adm-btn adm-btn--main" onClick={draft.load}>
           Thử lại
         </button>
-      </div>
+      </Gate>
     );
   }
+
+  const isBeside = isWide && beside === 'on';
+  const isRail = screen === 'tablet' || (isBeside && (screen === 'laptop' || device === 'desktop'));
+  const layout = cls('adm', isPhone && 'is-phone', isRail && 'is-rail', isBeside && `has-${device}`);
+  const go = (id, block) => {
+    const at = SECTIONS.find((s) => s.id === id) || SECTIONS[0];
+    openSection(id);
+    setTarget({ at: at.blocks[block || 0].at });
+    setDialog(null);
+    setSearching(false);
+    if (block) jumpRef.current = { block: blockId(at, block) };
+  };
+  const askPublish = () => {
+    setShowMissing(true);
+    setDialog({ kind: 'publish' });
+  };
+
+  const sidebar = (
+    <Sidebar
+      current={section?.id || HOME}
+      spot={spot}
+      counts={counts}
+      user={user}
+      mode={mode}
+      onOpen={go}
+      onBlock={(i) => {
+        setDialog(null);
+        goToBlock(i);
+      }}
+      onHistory={() => setDialog({ kind: 'history' })}
+      onLogout={onLogout}
+    />
+  );
   if (!doc) {
     return (
-      <div className="adm-gate" role="status">
-        <Loader2 className="adm-spin" size={22} aria-hidden /> Đang mở nội dung
+      <div className={layout}>
+        {!isPhone && sidebar}
+        <Skeleton isBeside={isBeside} />
       </div>
     );
   }
 
   const ctx = { doc, base, problems, actions, photos, opened };
-  const count = (id) => changes.filter((c) => locate(c.path)?.section.id === id).length;
-  const status = !draft.canSave
-    ? ['wrong', 'Trình duyệt không cho lưu nháp. Đừng đóng trang trước khi xuất bản.']
-    : deploy === 'late'
-      ? ['wrong', 'Bản mới nhất vẫn chưa lên trang. Vào Vercel xem bản dựng gần đây có lỗi không.']
-      : deploy === 'waiting'
-        ? ['busy', 'Đang đưa lên trang']
-        : published && deploy === 'live' && !changes.length
-          ? ['done', 'Đã lên trang']
-          : ['', changes.length ? 'Bản nháp đã lưu trên máy này' : `Cập nhật gần nhất: ${formatDate(base.date)}`];
-
-  const publishButton = (
-    <button
-      type="button"
-      className="adm-btn adm-btn--main"
-      disabled={!changes.length}
-      onClick={() => {
-        setShowMissing(true);
-        setDialog({ kind: 'publish' });
-      }}
-    >
-      Xuất bản{changes.length > 0 && <span className="adm-count">{changes.length}</span>}
-    </button>
+  const search = <SearchBox doc={doc} onPick={jump} onGo={go} autoFocus={isPhone} />;
+  const tools = (
+    <>
+      <Status draft={draft} deploy={deploy} published={published} />
+      {!isBeside && (
+        <button type="button" className="adm-btn" onClick={openPreview}>
+          {isWide ? <PanelRightOpen size={17} aria-hidden /> : <Eye size={17} aria-hidden />} Xem thử
+        </button>
+      )}
+      <button type="button" className="adm-btn adm-btn--main" disabled={!changes.length} onClick={askPublish}>
+        <Stamp size={17} aria-hidden /> Xuất bản{changes.length > 0 && <span className="adm-count">{changes.length}</span>}
+      </button>
+    </>
   );
-  const showPreview = wide || previewOpen;
-  const search = <SearchBox doc={doc} onPick={jump} />;
 
   return (
-    <div className={cls('adm', `has-${device}`)}>
+    <div className={layout}>
+      {!isPhone && sidebar}
       <header className="adm-top">
-        <div className="adm-top__brand">
-          <img src="/images/brand/logo-doan-tncs-hcm.webp" alt="" width="26" height="29" />
-          <span>
-            Long Sơn <small>Quản lý nội dung</small>
-          </span>
-        </div>
-        {wide && search}
-        <p className={cls('adm-status', `is-${status[0]}`)} role="status">
-          {status[0] === 'busy' && <Loader2 className="adm-spin" size={14} aria-hidden />}
-          {status[1]}
-        </p>
-        {!wide && (
-          <button type="button" className="adm-btn" onClick={() => setPreviewOpen(true)}>
-            <Eye size={16} aria-hidden /> Xem thử
-          </button>
+        {isPhone ? (
+          <>
+            <button type="button" className="adm-icon" onClick={() => setDialog({ kind: 'menu' })} aria-label="Mở danh sách các phần">
+              <Menu size={21} aria-hidden />
+            </button>
+            <span className="adm-top__title">{section?.title || 'Tổng quan'}</span>
+            <button type="button" className="adm-icon" onClick={() => setSearching(!searching)} aria-expanded={searching} aria-label={searching ? 'Đóng ô tìm' : 'Tìm chữ trên trang'}>
+              {searching ? <X size={20} aria-hidden /> : <Search size={20} aria-hidden />}
+            </button>
+            {searching && search}
+          </>
+        ) : (
+          <>
+            {search}
+            {tools}
+          </>
         )}
-        {publishButton}
       </header>
 
-      <nav ref={navRef} className="adm-nav" aria-label="Các phần của trang">
-        {!wide && search}
-        <ul>
-          {SECTIONS.map(({ id, title }) => (
-            <li key={id}>
-              <button
-                type="button"
-                className={cls('adm-nav__item', id === section.id && 'is-on')}
-                aria-current={id === section.id ? 'true' : undefined}
-                onClick={() => {
-                  openSection(id);
-                  setTarget({ at: SECTIONS.find((s) => s.id === id).blocks[0].at });
-                }}
-              >
-                {title}
-                {count(id) > 0 && (
-                  <span className="adm-count" title={`${count(id)} thay đổi`}>
-                    {count(id)}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="adm-nav__foot">
-          <button type="button" className="adm-link" onClick={() => setDialog({ kind: 'history' })}>
-            <Clock size={15} aria-hidden /> Các lần xuất bản
-          </button>
-          <a className="adm-link" href="/" target="_blank" rel="noreferrer">
-            <ExternalLink size={15} aria-hidden /> Mở trang
-          </a>
-          {mode === 'local' ? (
-            <span className="adm-nav__user">{user.name}</span>
-          ) : (
-            <button type="button" className="adm-link" onClick={onLogout} title={user.email}>
-              <LogOut size={15} aria-hidden /> Đăng xuất ({user.name})
-            </button>
-          )}
-        </div>
-      </nav>
+      {section ? (
+        <SectionPage key={section.id} section={section} ctx={ctx} counts={counts} spot={spot} onBlock={goToBlock} hasTabs={isPhone || isRail} onOpen={go} />
+      ) : (
+        <Home
+          draft={draft}
+          deploy={deploy}
+          name={mode === 'local' ? '' : user.name}
+          counts={counts}
+          recent={recent}
+          actions={actions}
+          onOpen={go}
+          onJump={(to) => {
+            if (to.message) setShowMissing(true); // tới một chỗ đang sai: phải thấy báo đỏ
+            jump(to);
+          }}
+          onPublish={askPublish}
+          onHistory={() => setDialog({ kind: 'history' })}
+        />
+      )}
+      {isPhone && <footer className="adm-bar">{tools}</footer>}
 
-      <main className="adm-main" key={section.id}>
-        <h1>{section.title}</h1>
-        {section.blocks.map((block) => (
-          <Block key={block.title} block={block} ctx={ctx} />
-        ))}
-      </main>
-
-      {showPreview && (
+      {(isBeside || (previewOpen && !isWide)) && (
         <Preview
           doc={doc}
           photos={photos}
-          kind={section.view || 'page'}
+          kind={section?.view || 'page'}
           lang={lang}
           setLang={setLang}
           device={device}
           setDevice={setDevice}
           target={target}
           onPick={onPick}
-          onClose={wide ? null : () => setPreviewOpen(false)}
+          isOver={!isWide}
+          onClose={() => (isWide ? setBeside('off') : setPreviewOpen(false))}
         />
       )}
 
+      {dialog?.kind === 'menu' && (
+        <Drawer label="Các phần của trang" onClose={() => setDialog(null)}>
+          {sidebar}
+        </Drawer>
+      )}
       {draft.conflicts.length > 0 && <ConflictDialog key={draft.conflicts[0].path + draft.conflicts[0].lang} draft={draft} />}
       {dialog?.kind === 'publish' && !draft.conflicts.length && (
         <PublishDialog
@@ -333,7 +412,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
           onDone={() => {
             setDialog(null);
             setShowMissing(false);
-            setPublished(true);
+            setPublished({ count: changes.length, open: true });
           }}
         />
       )}
@@ -362,6 +441,7 @@ export default function Editor({ user, mode, onSignedOut, onLogout }) {
           }}
         />
       )}
+      {published?.open && <PublishProgress count={published.count} deploy={deploy} mode={mode} onClose={closeProgress} />}
       {toast && (
         <div className="adm-toast" role="status">
           {toast.text}

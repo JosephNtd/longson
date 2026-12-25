@@ -1,17 +1,19 @@
-import { ExternalLink, Loader2, Monitor, MousePointerClick, Smartphone, X } from 'lucide-react';
+import { Monitor, MousePointerClick, PanelRightClose, Smartphone, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { previewFields, previewStory } from './preview/payload.js';
-import { Segmented } from './ui.jsx';
+import { cls, Segmented } from './ui.jsx';
 
+// rim: viền máy quanh màn hình; top: thanh địa chỉ của cửa sổ trình duyệt (px, không co theo trang).
 const DEVICES = {
-  phone: { width: 390, height: 844, label: 'Điện thoại', icon: Smartphone },
-  desktop: { width: 1280, height: 860, label: 'Máy tính', icon: Monitor },
+  phone: { width: 390, height: 844, rim: 9, top: 0, label: 'Điện thoại', icon: Smartphone },
+  desktop: { width: 1280, height: 860, rim: 0, top: 34, label: 'Máy tính', icon: Monitor },
 };
 const PAGE_DELAY = 600;
 const MAP_DELAY = 1300; // bản đồ dựng lại lâu hơn nên đợi gõ xong hẳn
 
 // Trang thật với nội dung đang sửa. target: { at, mark, still } là chỗ cần cuộn tới (still: khung đang ở đúng chỗ, đừng cuộn).
-export default function Preview({ doc, photos, kind, lang, setLang, device, setDevice, target, onPick, onClose }) {
+// isOver: khung mở đè lên trang (màn hẹp) chứ không đứng bên cạnh.
+export default function Preview({ doc, photos, kind, lang, setLang, device, setDevice, target, onPick, isOver, onClose }) {
   const frameRef = useRef(null);
   const boxRef = useRef(null);
   const [ready, setReady] = useState(0);
@@ -65,11 +67,11 @@ export default function Preview({ doc, photos, kind, lang, setLang, device, setD
     if (sent.current) go(target);
   }, [device]);
 
-  const { width, height } = DEVICES[device];
-  const scale = Math.min(1, box.width / width, device === 'phone' ? box.height / height : 1) || 1;
+  const { width, height, rim, top } = DEVICES[device];
+  const scale = Math.max(0.1, Math.min(1, (box.width - rim * 2) / width, (box.height - rim * 2 - top) / height));
 
   return (
-    <aside className={`adm-preview is-${device}`} aria-label="Xem thử">
+    <aside className={cls('adm-preview', `is-${device}`, isOver && 'is-over')} aria-label="Xem thử">
       <div className="adm-preview__bar">
         <Segmented
           label="Cỡ màn hình"
@@ -80,28 +82,31 @@ export default function Preview({ doc, photos, kind, lang, setLang, device, setD
         <Segmented label="Ngôn ngữ xem thử" value={lang} onChange={setLang} options={[['vi', 'VI', 'Tiếng Việt'], ['en', 'EN', 'Tiếng Anh']]} />
         <button
           type="button"
-          className={`adm-btn adm-btn--quiet ${picking ? 'is-on' : ''}`}
+          className={cls('adm-btn adm-btn--quiet', picking && 'is-on')}
           aria-pressed={picking}
           onClick={() => setPicking(!picking)}
           title={picking ? 'Đang bật: bấm vào chữ hoặc ảnh trên trang để sửa' : 'Đang tắt: trang chạy như thật'}
         >
           <MousePointerClick size={16} aria-hidden /> Bấm để sửa
         </button>
-        <span className={`adm-preview__busy ${busy ? 'is-on' : ''}`} title="Đang dựng lại trang">
-          {busy && <Loader2 className="adm-spin" size={16} aria-hidden />}
-        </span>
-        <a className="adm-icon" href="/" target="_blank" rel="noreferrer" title="Mở trang đang chạy" aria-label="Mở trang đang chạy">
-          <ExternalLink size={16} aria-hidden />
-        </a>
-        {onClose && (
-          <button type="button" className="adm-icon" onClick={onClose} aria-label="Đóng xem thử">
-            <X size={18} aria-hidden />
-          </button>
-        )}
+        <button type="button" className="adm-icon" onClick={onClose} aria-label="Đóng xem thử" title={isOver ? undefined : 'Cất khung xem thử'}>
+          {isOver ? <X size={19} aria-hidden /> : <PanelRightClose size={18} aria-hidden />}
+        </button>
       </div>
       <div className="adm-preview__box" ref={boxRef}>
-        <div className="adm-preview__device" style={{ width: width * scale, height: height * scale }}>
-          <iframe ref={frameRef} src="/admin/preview.html" title="Trang với nội dung đang sửa" style={{ width, height, transform: `scale(${scale})` }} />
+        <div className="adm-preview__device">
+          {top > 0 && (
+            <div className="adm-preview__address" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>{window.location.host}</span>
+            </div>
+          )}
+          <div className="adm-preview__screen" style={{ width: width * scale, height: height * scale }}>
+            <iframe ref={frameRef} src="/admin/preview.html" title="Trang với nội dung đang sửa" style={{ width, height, transform: `scale(${scale})` }} />
+          </div>
+          <span className={cls('adm-preview__busy', busy && 'is-on')} title="Đang dựng lại trang" />
         </div>
       </div>
     </aside>

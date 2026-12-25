@@ -169,6 +169,7 @@ export function useDeploy(base, onLive) {
     if (!shas) return undefined;
     let timer = 0;
     let stopped = false;
+    setState('unknown'); // vừa có bản khác: chưa hỏi lại thì chưa biết đã lên trang chưa
     const check = async () => {
       const live = await fetch('/content-version.json', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))

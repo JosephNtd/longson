@@ -1,0 +1,167 @@
+/* Khung xem thử: chiếc điện thoại hoặc cửa sổ trình duyệt đặt trên mặt bàn. */
+.adm-preview {
+  grid-area: preview;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  background: var(--desk);
+}
+
+.adm-preview.is-over {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  border: 0;
+  animation: adm-rise 0.35s var(--ease);
+}
+
+.adm-preview__bar {
+  --soft: #484c44; /* nền ở đây sẫm hơn, chữ phụ phải đậm hơn mới đọc được */
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 8px 14px;
+}
+
+.adm-preview__bar .adm-btn {
+  min-height: 38px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.adm-preview__bar .adm-btn.is-on {
+  color: var(--accent-deep);
+}
+
+.adm-preview__bar > .adm-icon {
+  margin-left: auto;
+}
+
+.adm-preview__box {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  margin: 6px 16px 20px;
+  place-content: center;
+}
+
+.adm-preview__device {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgba(52, 44, 26, 0.2), 0 18px 40px -14px rgba(50, 38, 16, 0.6);
+}
+
+/* 9px và 34px dưới đây khớp với rim, top trong Preview.jsx */
+.is-phone > .adm-preview__box > .adm-preview__device {
+  padding: 9px;
+  border-radius: 36px;
+  background: #20241f;
+  box-shadow: inset 0 0 0 1.5px #464c44, 0 22px 44px -14px rgba(50, 38, 16, 0.72);
+}
+
+.adm-preview__address {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  background: #ebe4d5;
+}
+
+.adm-preview__address i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c4b89f;
+}
+
+.adm-preview__address span {
+  flex: 1;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--sheet);
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.adm-preview__screen {
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.is-phone > .adm-preview__box .adm-preview__screen {
+  border-radius: 28px;
+}
+
+.adm-preview iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* trang đang được dựng lại theo chữ vừa gõ: vạch chạy trên mép màn hình */
+.adm-preview__busy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 45% 100% repeat-x;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.is-desktop > .adm-preview__box .adm-preview__busy {
+  top: 34px;
+}
+
+.is-phone > .adm-preview__box .adm-preview__busy {
+  top: 9px;
+  right: 34px;
+  left: 34px;
+}
+
+.adm-preview__busy.is-on {
+  opacity: 1;
+  animation: adm-sweep 1s linear infinite;
+}
+
+@keyframes adm-sweep {
+  from {
+    background-position-x: -82%;
+  }
+}
+
+@media (max-width: 420px) {
+  .adm-preview__bar {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .adm-preview__bar .adm-segmented__item {
+    min-width: 34px;
+    padding: 0 9px;
+  }
+
+  .adm-preview__bar .adm-btn {
+    padding: 5px 7px;
+  }
+
+  .adm-preview__box {
+    margin: 2px 10px 12px;
+  }
+}
