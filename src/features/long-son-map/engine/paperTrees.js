@@ -1,4 +1,5 @@
 import { MAP_W, MAP_H } from '../config/mapConfig.js';
+import { getNuiNuaHeight, getNuiNuaPop } from './nuiNuaMountain.js';
 
 const TREE_VS = `
   attribute vec3 aPos;
@@ -168,8 +169,41 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
       return true;
     };
 
+    const isWaterAt = (px, py) => {
+      if (px < 1 || py < 1 || px >= sw - 1 || py >= sh - 1) return false;
+      const idx = (py * sw + px) * 4;
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      return b > r + 10 && g > 170;
+    };
+
+    const isShoreDryAt = (px, py) => {
+      if (px < 3 || py < 3 || px >= sw - 3 || py >= sh - 3) return false;
+      const idx = (py * sw + px) * 4;
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      if (r < 185 || g < 180 || b > r + 4 || g > r + 8) return false;
+      if (r - b > 24) return false; // Avoid paved road stripes
+      // Check adjacent 2..3px ring for water (creek or tidal shoreline)
+      let nearWater = false;
+      for (let dy = -3; dy <= 3 && !nearWater; dy += 2) {
+        for (let dx = -3; dx <= 3; dx += 2) {
+          if (isWaterAt(px + dx, py + dy)) { nearWater = true; break; }
+        }
+      }
+      if (!nearWater) return false;
+      // Ensure immediate 1px neighborhood is dry (not standing in water or on dark text)
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const i2 = ((py + dy) * sw + (px + dx)) * 4;
+          if (data[i2] < 165 || data[i2 + 2] > data[i2] + 6) return false;
+        }
+      }
+      return true;
+    };
+
     const nuiNua = [];
     const others = [];
+    const mangroves = [];
+    const MANGROVE_SLOTS = [1, 2, 3, 5, 7, 10];
     const step = isMobile ? 4 : 3;
     let seed = 4242;
     const rand = () => {
@@ -179,32 +213,53 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
 
     for (let py = 12; py < sh - 12; py += step) {
       for (let px = 12; px < sw - 12; px += step) {
-        if (!isDeepInsideGreen(px, py)) continue;
-
         const wx = ((px + (rand() - 0.5) * 0.4) / sw) * MAP_W;
         const wz = ((py + (rand() - 0.5) * 0.4) / sh) * MAP_H;
 
         if (wx > 2020 && wz > 1230) continue;
-        if (Math.hypot(wx - 1045, wz - 720) < 42) continue;
-        if (Math.hypot(wx - 925, wz - 770) < 26) continue;
 
-        const inNuiNua = wx > 720 && wx < 1250 && wz > 520 && wz < 970;
-        const item = {
-          wx,
-          wz,
-          hw: 7.4 + rand() * 3.8,
-          h: 13.5 + rand() * 7.5,
-          slot: Math.floor(rand() * 12),
-          isRock: false,
-          flip: rand() > 0.5
-        };
-        if (inNuiNua) nuiNua.push(item);
-        else others.push(item);
+        if (isDeepInsideGreen(px, py)) {
+          if (Math.hypot(wx - 1045, wz - 720) < 42) continue;
+          if (Math.hypot(wx - 925, wz - 770) < 26) continue;
+
+          const inNuiNua = wx > 720 && wx < 1250 && wz > 520 && wz < 970;
+          const item = {
+            wx,
+            wz,
+            hw: 7.4 + rand() * 3.8,
+            h: 13.5 + rand() * 7.5,
+            slot: Math.floor(rand() * 12),
+            isRock: false,
+            flip: rand() > 0.5
+          };
+          if (inNuiNua) nuiNua.push(item);
+          else others.push(item);
+          continue;
+        }
+
+        // Coastal mangrove fringe along Go Gang & Long Son tidal creeks / shorelines
+        if (wx < 560 && wz < 880) continue; // Keep Military, LSP & Port clean
+        if (Math.hypot(wx - 1182, wz - 657) < 46) continue; // Keep Nha Lon clear
+        if (wx > 1525 && wx < 1740 && wz > 696 && wz < 738) continue; // Cau Cha Va
+        if (wx > 1075 && wx < 1140 && wz > 72 && wz < 165) continue;  // Cau Ba Nanh
+        if (wx > 2240 && wx < 2355 && wz > 960 && wz < 1002) continue; // Cau Go Gang
+        if (isShoreDryAt(px, py) && rand() > 0.42) {
+          mangroves.push({
+            wx,
+            wz,
+            hw: 5.8 + rand() * 2.8,
+            h: 9.2 + rand() * 4.8,
+            slot: MANGROVE_SLOTS[Math.floor(rand() * MANGROVE_SLOTS.length)],
+            isRock: false,
+            flip: rand() > 0.5
+          });
+        }
       }
     }
 
     const maxNuiNua = isMobile ? 95 : 185;
     const maxOthers = isMobile ? 65 : 135;
+    const maxMangroves = isMobile ? 70 : 150;
     const pick = (arr, cap) => {
       if (arr.length <= cap) return arr;
       const out = [];
@@ -219,7 +274,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
       { wx: 1165, wz: 662, hw: 6.8, h: 13.0, slot: 2, isRock: false, flip: true },
       { wx: 1150, wz: 653, hw: 7.5, h: 14.2, slot: 6, isRock: false, flip: false }
     ];
-    trees = [...pick(nuiNua, maxNuiNua), ...pick(others, maxOthers), ...nhaLonGarden];
+    trees = [...pick(nuiNua, maxNuiNua), ...pick(others, maxOthers), ...pick(mangroves, maxMangroves), ...nhaLonGarden];
 
     if (trees.length === 0) return;
 
@@ -272,6 +327,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
     if (rawPop <= 0.005) return;
     const pop = rawPop * rawPop * (3 - 2 * rawPop);
     const scale = 0.25 + 0.75 * pop;
+    const nuiPop = getNuiNuaPop(cam.tilt);
 
     const xc0 = basis.Xc[0];
     const xc2 = basis.Xc[2];
@@ -284,26 +340,33 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
 
     for (let i = 0; i < trees.length; i++) {
       const tr = trees[i];
-      const rx = xc0 * tr.hw * scale;
-      const rz = xc2 * tr.hw * scale;
-      const th = tr.h * scale;
+      const baseElev = (tr.baseElev ?? (tr.baseElev = getNuiNuaHeight(tr.wx, tr.wz))) * nuiPop;
+      const elevBoost = tr.baseElev > 0 ? (1.0 + Math.min(0.22, tr.baseElev * 0.008)) : 1.0;
+      const rx = xc0 * tr.hw * scale * elevBoost;
+      const rz = xc2 * tr.hw * scale * elevBoost;
+      const th = tr.h * scale * elevBoost;
       const slotW = 1 / 12;
       let u0 = tr.slot * slotW + 0.003;
       let u1 = (tr.slot + 1) * slotW - 0.003;
       if (tr.flip) { const tmp = u0; u0 = u1; u1 = tmp; }
 
       const vb = i * 4;
-      const castLen = th * 0.65;
-      const sxOff = sunDirX * castLen;
-      const szOff = sunDirZ * castLen;
-      const shW = tr.hw * scale * 0.72;
+      const castLen = th * 0.55;
+      const shW = tr.hw * scale * 0.78 * elevBoost;
+      // neo bóng ôm chặt ngay gốc thân cây (kéo lùi nhẹ phía sau gốc để không bao giờ bị hở lơ lửng)
+      const backOff = shW * 0.48;
+      const bX = tr.wx - sunDirX * backOff;
+      const bZ = tr.wz - sunDirZ * backOff;
+      const fX = tr.wx + sunDirX * castLen;
+      const fZ = tr.wz + sunDirZ * castLen;
       const sPerpX = -sunDirZ * shW;
       const sPerpZ = sunDirX * shW;
+      const shY = baseElev + 0.08;
       const sPts = [
-        [tr.wx - sPerpX, 0.06, tr.wz - sPerpZ, 0.02, 0.02],
-        [tr.wx + sPerpX, 0.06, tr.wz + sPerpZ, 0.98, 0.02],
-        [tr.wx + sxOff + sPerpX * 0.7, 0.06, tr.wz + szOff + sPerpZ * 0.7, 0.98, 0.98],
-        [tr.wx + sxOff - sPerpX * 0.7, 0.06, tr.wz + szOff - sPerpZ * 0.7, 0.02, 0.98]
+        [bX - sPerpX, shY, bZ - sPerpZ, 0.02, 0.02],
+        [bX + sPerpX, shY, bZ + sPerpZ, 0.98, 0.02],
+        [fX + sPerpX * 0.78, shY, fZ + sPerpZ * 0.78, 0.98, 0.98],
+        [fX - sPerpX * 0.78, shY, fZ - sPerpZ * 0.78, 0.02, 0.98]
       ];
       for (let k = 0; k < 4; k++) {
         const soff = (vb + k) * 5;
@@ -314,11 +377,12 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
         shadowVerts[soff + 4] = sPts[k][4];
       }
 
+      const rootY = baseElev > 0 ? baseElev + 0.04 : -0.18;
       const pts = [
-        [tr.wx - rx, 0.0, tr.wz - rz, u0, 0.953],
-        [tr.wx + rx, 0.0, tr.wz + rz, u1, 0.953],
-        [tr.wx + rx, th, tr.wz + rz, u1, 0.02],
-        [tr.wx - rx, th, tr.wz - rz, u0, 0.02]
+        [tr.wx - rx, rootY, tr.wz - rz, u0, 0.972],
+        [tr.wx + rx, rootY, tr.wz + rz, u1, 0.972],
+        [tr.wx + rx, rootY + th, tr.wz + rz, u1, 0.02],
+        [tr.wx - rx, rootY + th, tr.wz - rz, u0, 0.02]
       ];
       for (let k = 0; k < 4; k++) {
         const off = (vb + k) * 5;

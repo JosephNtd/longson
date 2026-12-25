@@ -169,10 +169,18 @@ export const JUMP_FISH = [
 ];
 
 export const LIVING_BOATS = [
-  // Ghe gỗ trên khúc sông Chà Và phía Nam cầu (tránh đè lên mặt cầu 3D ở Z=716.5)
-  { x0: 1626, y0: 785, x1: 1608, y1: 1050, speed: 0.017, phase: 0.15, scale: 0.86 },
-  { x0: 410,  y0: 1235, x1: 790, y1: 1295, speed: 0.015, phase: 0.5, scale: 1.00 },
-  { x0: 1125, y0: 318, x1: 1465, y1: 365, speed: 0.020, phase: 0.8, scale: 0.82 }
+  // Ghe gỗ đánh cá Chà Và (mũi đỏ mắt ghe) lướt đúng giữa nhịp thông thuyền cầu Chà Và (đã kiểm chứng water_mask 0/360 chạm bờ)
+  { type: 'trawler', x0: 1624, y0: 560,  x1: 1654, y1: 815,  speed: 0.014, phase: 0.12, scale: 0.94, laneOffset: 6.5 },
+  // Ghe bầu mui vòm lướt trên vịnh Chà Và phía Nam (cách Làng Bè & bờ bán đảo >= 22px)
+  { type: 'sampan',  x0: 1455, y0: 982,  x1: 1622, y1: 962,  speed: 0.012, phase: 0.62, scale: 0.90, laneOffset: 8.5 },
+  // Ghe gỗ đánh cá vùng vịnh Tây Nam
+  { type: 'trawler', x0: 410,  y0: 1235, x1: 790,  y1: 1295, speed: 0.013, phase: 0.48, scale: 1.02, laneOffset: 12.0 },
+  // Ghe bầu mui vòm trên khúc vịnh rộng phía Bắc cầu Chà Và
+  { type: 'sampan',  x0: 1618, y0: 578,  x1: 1732, y1: 592,  speed: 0.015, phase: 0.80, scale: 0.90, laneOffset: 8.0 },
+  // Ghe gỗ đánh cá lướt qua vùng vịnh Gành Rái rộng phía Nam (đã kiểm chứng water_mask 0/360)
+  { type: 'trawler', x0: 1120, y0: 1180, x1: 1460, y1: 1265, speed: 0.011, phase: 0.28, scale: 1.04, laneOffset: 14.0 },
+  // Ghe bầu mui vòm trên vịnh Gành Rái giữa
+  { type: 'sampan',  x0: 940,  y0: 1215, x1: 1260, y1: 1345, speed: 0.012, phase: 0.74, scale: 0.96, laneOffset: 12.0 }
 ];
 
 export const SUN_MOTES = Array.from({ length: 24 }, (_, i) => ({

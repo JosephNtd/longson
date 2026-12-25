@@ -1,6 +1,6 @@
 import {
   MAP_W, MAP_H,
-  CLOUDS, BIRDS, SWIM_FISH, JUMP_FISH, LIVING_BOATS, SUN_MOTES,
+  CLOUDS, BIRDS, SWIM_FISH, JUMP_FISH, SUN_MOTES,
   PARALLAX_MIST, INTRO_CLOUD_PART
 } from '../config/mapConfig.js';
 import { drawBarefootOnCanvas } from '../../../shared/barefootGeometry.js';
@@ -242,44 +242,109 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     if (cam.zoom > 1.85) {
       ctx.globalAlpha = Math.min(1.0, (cam.zoom - 1.85) / 0.75);
 
-      SWIM_FISH.forEach((f) => {
+      SWIM_FISH.forEach((f, idx) => {
         const ang = tSwim * f.speed * f.dir + f.phase;
-        const fx = f.cx + Math.cos(ang) * f.rx;
-        const fy = f.cy + Math.sin(ang) * f.ry;
+        // Stagger nhẹ bán kính & độ lệch để đàn cá bơi tự nhiên thành cụm thay vì xếp hàng thẳng tắp
+        const radJitter = 1 + ((idx % 3) - 1) * 0.14;
+        const latOff = Math.sin(tSwim * 0.9 + idx * 2.1) * 3.2;
+        const fx = f.cx + Math.cos(ang) * f.rx * radJitter + latOff;
+        const fy = f.cy + Math.sin(ang) * f.ry * radJitter - latOff * 0.6;
         if (!isWater(fx, fy)) return;
         const tx = -Math.sin(ang) * f.rx * f.dir;
         const ty = Math.cos(ang) * f.ry * f.dir;
 
         const p0 = projectToScreen(fx, 0.0, fy, basis, w, h);
-        if (!p0.visible || p0.sx < -30 || p0.sx > w + 30 || p0.sy < -30 || p0.sy > h + 30) return;
+        if (!p0.visible || p0.sx < -40 || p0.sx > w + 40 || p0.sy < -40 || p0.sy > h + 40) return;
         const pAhead = projectToScreen(fx + tx * 0.08, 0.0, fy + ty * 0.08, basis, w, h);
         const heading = Math.atan2(pAhead.sy - p0.sy, pAhead.sx - p0.sx);
-        const len = Math.max(4.5, Math.min(13, f.size * p0.scale * 0.85));
-        const swish = Math.sin(tSwim * 7.2 + f.phase * 4.0) * len * 0.24;
+        // Tỷ lệ nhỏ tinh tế so với ghe thuyền 3D (không còn cá khổng lồ)
+        const len = Math.max(3.6, Math.min(9.5, f.size * p0.scale * 0.56));
+        const phase = tSwim * 7.2 + f.phase * 4.5;
+        const midWag = Math.sin(phase) * len * 0.07;
+        const tailWag = Math.sin(phase - 1.35) * len * 0.24;
+        const finBeat = Math.sin(phase * 0.5) * 0.09;
+        const isWarmSpecies = (idx % 3 === 1);
 
+        // 1. Bóng cá chìm dưới đáy theo hướng nắng cố định (không xoay ngược theo thân cá)
+        ctx.save();
+        ctx.translate(p0.sx + len * 0.22, p0.sy + len * 0.34);
+        ctx.rotate(heading);
+        ctx.fillStyle = `rgba(22, 54, 68, ${(0.15 * (1 - night * 0.4)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(len * 0.56, 0);
+        ctx.quadraticCurveTo(len * 0.12, -len * 0.21 + midWag, -len * 0.36, midWag * 0.8);
+        ctx.lineTo(-len * 0.84, tailWag + len * 0.20);
+        ctx.quadraticCurveTo(-len * 0.62, tailWag, -len * 0.84, tailWag - len * 0.20);
+        ctx.lineTo(-len * 0.36, midWag * 0.8);
+        ctx.quadraticCurveTo(len * 0.12, len * 0.21 + midWag, len * 0.56, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Thân cá chính + vệt nước + vây nhỏ gọn tinh tế
         ctx.save();
         ctx.translate(p0.sx, p0.sy);
         ctx.rotate(heading);
-        ctx.strokeStyle = 'rgba(84, 134, 150, 0.26)';
-        ctx.lineWidth = 0.75;
+
+        // Vệt sóng rẽ nước mảnh phía sau
+        ctx.strokeStyle = `rgba(255, 252, 244, ${(0.22 * (1 - night * 0.5)).toFixed(3)})`;
+        ctx.lineWidth = 0.65;
         ctx.beginPath();
-        ctx.moveTo(-len * 0.3, -len * 0.22); ctx.lineTo(-len * 1.45, -len * 0.52);
-        ctx.moveTo(-len * 0.3, len * 0.22);  ctx.lineTo(-len * 1.45, len * 0.52);
+        ctx.moveTo(-len * 0.25, -len * 0.15);
+        ctx.quadraticCurveTo(-len * 0.82, -len * 0.30, -len * 1.45, -len * 0.46);
+        ctx.moveTo(-len * 0.25, len * 0.15);
+        ctx.quadraticCurveTo(-len * 0.82, len * 0.30, -len * 1.45, len * 0.46);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(54, 92, 106, 0.54)';
-        ctx.strokeStyle = 'rgba(42, 72, 84, 0.65)';
-        ctx.lineWidth = 0.85;
-        ctx.lineJoin = 'round';
+        // Hai vây ngực nhỏ gọn (không xòe to như cánh máy bay)
+        ctx.fillStyle = isWarmSpecies ? 'rgba(148, 114, 72, 0.38)' : 'rgba(68, 122, 138, 0.38)';
         ctx.beginPath();
-        ctx.moveTo(len * 0.58, 0);
-        ctx.quadraticCurveTo(len * 0.14, -len * 0.25, -len * 0.38, swish * 0.45);
-        ctx.lineTo(-len * 0.82, swish + len * 0.26);
-        ctx.quadraticCurveTo(-len * 0.62, swish, -len * 0.82, swish - len * 0.26);
-        ctx.lineTo(-len * 0.38, swish * 0.45);
-        ctx.quadraticCurveTo(len * 0.14, len * 0.25, len * 0.58, 0);
+        ctx.moveTo(len * 0.20, -len * 0.12);
+        ctx.quadraticCurveTo(len * 0.06, -len * (0.28 + finBeat), -len * 0.10, -len * (0.20 + finBeat * 0.5));
+        ctx.quadraticCurveTo(len * 0.04, -len * 0.12, len * 0.20, -len * 0.12);
+        ctx.moveTo(len * 0.20, len * 0.12);
+        ctx.quadraticCurveTo(len * 0.06, len * (0.28 - finBeat), -len * 0.10, len * (0.20 - finBeat * 0.5));
+        ctx.quadraticCurveTo(len * 0.04, len * 0.12, len * 0.20, len * 0.12);
+        ctx.fill();
+
+        // Đuôi cá chẻ quạt mềm
+        ctx.fillStyle = isWarmSpecies ? 'rgba(138, 102, 62, 0.54)' : 'rgba(58, 106, 122, 0.54)';
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.34, midWag * 0.9);
+        ctx.quadraticCurveTo(-len * 0.60, tailWag * 0.6 - len * 0.13, -len * 0.88, tailWag - len * 0.23);
+        ctx.quadraticCurveTo(-len * 0.66, tailWag, -len * 0.88, tailWag + len * 0.23);
+        ctx.quadraticCurveTo(-len * 0.60, tailWag * 0.6 + len * 0.13, -len * 0.34, midWag * 0.9);
         ctx.closePath();
         ctx.fill();
+
+        // Thân cá chuyển sắc màu nước dịu (cảm giác chìm dưới mặt nước trong)
+        const bodyGrad = ctx.createLinearGradient(len * 0.58, 0, -len * 0.40, 0);
+        if (isWarmSpecies) {
+          bodyGrad.addColorStop(0, 'rgba(150, 114, 72, 0.68)');
+          bodyGrad.addColorStop(0.5, 'rgba(182, 148, 104, 0.64)');
+          bodyGrad.addColorStop(1, 'rgba(116, 86, 54, 0.58)');
+        } else {
+          bodyGrad.addColorStop(0, 'rgba(46, 94, 110, 0.66)');
+          bodyGrad.addColorStop(0.5, 'rgba(82, 134, 148, 0.62)');
+          bodyGrad.addColorStop(1, 'rgba(42, 82, 98, 0.56)');
+        }
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(len * 0.60, 0);
+        ctx.quadraticCurveTo(len * 0.20, -len * 0.22 + midWag, -len * 0.38, midWag * 0.9);
+        ctx.quadraticCurveTo(len * 0.20, len * 0.22 + midWag, len * 0.60, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vệt sống lưng bắt sáng nhẹ
+        ctx.strokeStyle = isWarmSpecies
+          ? `rgba(248, 232, 196, ${(0.40 * (1 - night * 0.5)).toFixed(3)})`
+          : `rgba(222, 244, 246, ${(0.42 * (1 - night * 0.5)).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.55, len * 0.07);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(len * 0.36, -len * 0.01);
+        ctx.quadraticCurveTo(len * 0.06, -len * 0.04 + midWag * 0.5, -len * 0.20, midWag * 0.7);
         ctx.stroke();
         ctx.restore();
       });
@@ -289,132 +354,133 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
         const jumpDur = 1.05;
         if (cycle < jumpDur) {
           const u = cycle / jumpDur;
-          const arcElev = 4.0 * u * (1.0 - u) * 0.055;
+          const arcElev = 4.0 * u * (1.0 - u) * 0.075;
           const fx = jf.x + jf.dx * u;
           const fy = jf.y + jf.dy * u;
           if (!isWater(fx, fy)) return;
           const p = projectToScreen(fx, arcElev, fy, basis, w, h);
-          if (p.visible && p.sx > -30 && p.sx < w + 30 && p.sy > -30 && p.sy < h + 30) {
+          const pGround = projectToScreen(fx, 0.0, fy, basis, w, h);
+          if (p.visible && p.sx > -40 && p.sx < w + 40 && p.sy > -40 && p.sy < h + 40) {
             const u2 = u + 0.04;
-            const pNext = projectToScreen(jf.x + jf.dx * u2, 4.0 * u2 * (1.0 - u2) * 0.055, jf.y + jf.dy * u2, basis, w, h);
+            const pNext = projectToScreen(jf.x + jf.dx * u2, 4.0 * u2 * (1.0 - u2) * 0.075, jf.y + jf.dy * u2, basis, w, h);
             const ang = Math.atan2(pNext.sy - p.sy, pNext.sx - p.sx);
-            const len = Math.max(5.5, Math.min(13.5, 7.6 * p.scale * 0.85));
+            const len = Math.max(4.8, Math.min(11.0, 6.2 * p.scale * 0.72));
 
-            if (u < 0.7) {
+            // 1. Vòng sóng & giọt nước bắn lúc cá phóng lên khỏi mặt sông
+            if (u < 0.72) {
               const sp = projectToScreen(jf.x, 0.0, jf.y, basis, w, h);
               if (sp.visible) {
-                const rr = (3.5 + u * 16) * Math.min(1.5, sp.scale);
-                ctx.strokeStyle = `rgba(74, 118, 134, ${(0.45 * (1 - u / 0.7)).toFixed(2)})`;
-                ctx.lineWidth = 0.9;
+                const ru = u / 0.72;
+                const rr = (3.5 + ru * 18) * Math.min(1.5, sp.scale);
+                ctx.strokeStyle = `rgba(255, 252, 245, ${(0.52 * (1 - ru)).toFixed(2)})`;
+                ctx.lineWidth = 1.05;
                 ctx.beginPath();
-                ctx.ellipse(sp.sx, sp.sy, rr, rr * 0.45, 0, 0, Math.PI * 2);
+                ctx.ellipse(sp.sx, sp.sy, rr, rr * 0.44, 0, 0, Math.PI * 2);
                 ctx.stroke();
+
+                if (u < 0.36) {
+                  const du = u / 0.36;
+                  ctx.fillStyle = `rgba(248, 252, 252, ${(0.82 * (1 - du)).toFixed(2)})`;
+                  for (let d = 0; d < 5; d++) {
+                    const da = -Math.PI * 0.85 + (d / 4) * Math.PI * 0.70;
+                    const dist = (4 + du * 14) * Math.min(1.4, sp.scale);
+                    const dropX = sp.sx + Math.cos(da) * dist;
+                    const dropY = sp.sy + Math.sin(da) * dist * 0.75 - Math.sin(du * Math.PI) * 5;
+                    ctx.beginPath();
+                    ctx.arc(dropX, dropY, Math.max(0.8, (1.5 - du * 0.8) * Math.min(1.3, sp.scale)), 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
               }
             }
 
+            // 2. Bóng cá trên mặt nước ngay dưới cung nhảy (tạo cảm giác bay cao thật)
+            if (pGround.visible) {
+              const heightFactor = 1.0 - 4.0 * u * (1.0 - u) * 0.45;
+              ctx.fillStyle = `rgba(26, 56, 70, ${(0.24 * heightFactor).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.ellipse(pGround.sx, pGround.sy, len * 0.48 * heightFactor, len * 0.16 * heightFactor, ang * 0.25, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // 3. Thân cá phóng vọt ánh bạc uốn cong theo cung nhảy
             ctx.save();
             ctx.translate(p.sx, p.sy);
             ctx.rotate(ang);
-            ctx.fillStyle = 'rgba(54, 72, 78, 0.82)';
-            ctx.strokeStyle = 'rgba(38, 48, 52, 0.90)';
-            ctx.lineWidth = 0.95;
+            const archBend = Math.sin(u * Math.PI) * len * 0.14;
+            const gJump = ctx.createLinearGradient(0, -len * 0.28, 0, len * 0.28);
+            gJump.addColorStop(0, '#2e5868');
+            gJump.addColorStop(0.55, '#8db9c4');
+            gJump.addColorStop(1, '#f4f7f5');
+
+            ctx.fillStyle = gJump;
+            ctx.strokeStyle = 'rgba(34, 54, 62, 0.88)';
+            ctx.lineWidth = 0.85;
+            ctx.lineJoin = 'round';
             ctx.beginPath();
-            ctx.moveTo(len * 0.58, 0);
-            ctx.quadraticCurveTo(len * 0.12, -len * 0.26, -len * 0.38, 0.5);
-            ctx.lineTo(-len * 0.82, len * 0.28);
-            ctx.quadraticCurveTo(-len * 0.60, 0.3, -len * 0.82, -len * 0.24);
-            ctx.lineTo(-len * 0.38, 0.5);
-            ctx.quadraticCurveTo(len * 0.12, len * 0.22, len * 0.58, 0);
+            ctx.moveTo(len * 0.62, archBend * 0.4);
+            ctx.quadraticCurveTo(len * 0.14, -len * 0.28 - archBend * 0.35, -len * 0.40, archBend * 0.5);
+            ctx.lineTo(-len * 0.90, archBend + len * 0.30);
+            ctx.quadraticCurveTo(-len * 0.64, archBend + 0.2, -len * 0.90, archBend - len * 0.26);
+            ctx.lineTo(-len * 0.40, archBend * 0.5);
+            ctx.quadraticCurveTo(len * 0.14, len * 0.24 - archBend * 0.2, len * 0.62, archBend * 0.4);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+
+            // Tia lóe ánh bạc trên thân cá ở đỉnh vòng cung
+            if (u > 0.25 && u < 0.75) {
+              const gleam = Math.sin(((u - 0.25) / 0.5) * Math.PI);
+              ctx.strokeStyle = `rgba(255, 253, 244, ${(0.88 * gleam).toFixed(2)})`;
+              ctx.lineWidth = Math.max(0.9, len * 0.10);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(len * 0.30, -len * 0.04);
+              ctx.lineTo(-len * 0.14, 0.02);
+              ctx.stroke();
+            }
             ctx.restore();
           }
-        } else if (cycle < jumpDur + 1.1) {
-          const ru = (cycle - jumpDur) / 1.1;
+        } else if (cycle < jumpDur + 1.25) {
+          // 4. Vòng sóng đồng tâm 2 lớp + tia nước bắn lúc cá rơi tõm xuống sông
+          const ru = (cycle - jumpDur) / 1.25;
           const lp = projectToScreen(jf.x + jf.dx, 0.0, jf.y + jf.dy, basis, w, h);
-          if (lp.visible && lp.sx > -30 && lp.sx < w + 30) {
-            const r1 = (3 + ru * 18) * Math.min(1.5, lp.scale);
-            ctx.strokeStyle = `rgba(74, 118, 134, ${(0.48 * (1 - ru)).toFixed(2)})`;
+          if (lp.visible && lp.sx > -40 && lp.sx < w + 40) {
+            const sc = Math.min(1.5, lp.scale);
+            const rOuter = (4 + ru * 22) * sc;
+            const rInner = (2 + ru * 13) * sc;
+            ctx.strokeStyle = `rgba(62, 110, 126, ${(0.44 * (1 - ru)).toFixed(2)})`;
             ctx.lineWidth = 0.9;
             ctx.beginPath();
-            ctx.ellipse(lp.sx, lp.sy, r1, r1 * 0.45, 0, 0, Math.PI * 2);
+            ctx.ellipse(lp.sx, lp.sy, rOuter, rOuter * 0.44, 0, 0, Math.PI * 2);
             ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255, 252, 244, ${(0.62 * (1 - ru)).toFixed(2)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.ellipse(lp.sx, lp.sy, rInner, rInner * 0.44, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (ru < 0.38) {
+              const du = ru / 0.38;
+              ctx.fillStyle = `rgba(250, 253, 252, ${(0.86 * (1 - du)).toFixed(2)})`;
+              for (let d = 0; d < 6; d++) {
+                const da = -Math.PI * 0.92 + (d / 5) * Math.PI * 0.84;
+                const dist = (3 + du * 16) * sc;
+                const dropX = lp.sx + Math.cos(da) * dist;
+                const dropY = lp.sy + Math.sin(da) * dist * 0.72 - Math.sin(du * Math.PI) * 6;
+                ctx.beginPath();
+                ctx.arc(dropX, dropY, Math.max(0.8, (1.6 - du * 0.9) * sc), 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
           }
         }
       });
       ctx.globalAlpha = 1;
     }
 
-    if (cam.zoom > 1.35) {
-      ctx.globalAlpha = Math.min(1.0, (cam.zoom - 1.35) / 0.55);
-      LIVING_BOATS.forEach((b) => {
-        const raw = (tSwim * b.speed + b.phase) % 2.0;
-        const ping = raw <= 1.0 ? raw : 2.0 - raw;
-        const dir = raw <= 1.0 ? 1 : -1;
-        const bx = b.x0 + (b.x1 - b.x0) * ping;
-        const by = b.y0 + (b.y1 - b.y0) * ping;
-        if (!isWater(bx, by)) return;
-
-        const p = projectToScreen(bx, 0.0, by, basis, w, h);
-        if (!p.visible || p.sx < -40 || p.sx > w + 40 || p.sy < -40 || p.sy > h + 40) return;
-        const p2 = projectToScreen(bx + (b.x1 - b.x0) * 0.02 * dir, 0.0, by + (b.y1 - b.y0) * 0.02 * dir, basis, w, h);
-        const travelAng = Math.atan2(p2.sy - p.sy, p2.sx - p.sx);
-        const sc = Math.max(0.45, Math.min(1.45, b.scale * p.scale * 0.85));
-        const bob = Math.sin(tSwim * 1.9 + b.phase * 6) * 0.9 * sc;
-
-        ctx.save();
-        ctx.translate(p.sx, p.sy);
-        ctx.rotate(travelAng);
-        const wakePulse = 0.85 + 0.15 * Math.sin(tSwim * 3.2 + b.phase * 5);
-        ctx.strokeStyle = 'rgba(92, 138, 152, 0.28)';
-        ctx.lineWidth = 0.95;
-        ctx.beginPath();
-        ctx.moveTo(-6 * sc, -2 * sc); ctx.lineTo(-28 * sc * wakePulse, -8.5 * sc);
-        ctx.moveTo(-6 * sc, 2 * sc);  ctx.lineTo(-28 * sc * wakePulse, 8.5 * sc);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 252, 244, 0.42)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(-5 * sc, -1.2 * sc); ctx.lineTo(-18 * sc, -4.5 * sc);
-        ctx.moveTo(-5 * sc, 1.2 * sc);  ctx.lineTo(-18 * sc, 4.5 * sc);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(p.sx, p.sy + bob);
-        ctx.scale(sc * (Math.cos(travelAng) >= 0 ? 1 : -1), sc);
-        ctx.strokeStyle = '#4d4438';
-        ctx.lineWidth = 1.05;
-        ctx.lineJoin = 'round';
-        ctx.fillStyle = '#b99c76';
-        ctx.beginPath();
-        ctx.moveTo(-11, 2); ctx.lineTo(11, 2); ctx.lineTo(7, 6.5); ctx.lineTo(-7, 6.5); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f8f5ec';
-        ctx.beginPath();
-        ctx.moveTo(0, 2); ctx.lineTo(0, -12); ctx.lineTo(8.5, -0.5); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#efe7d6';
-        ctx.beginPath();
-        ctx.moveTo(-1, 2); ctx.lineTo(-1, -9); ctx.lineTo(-7.5, 0.5); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Đèn mũi ghe sáng ấm khi chiều tối / đêm (giống ghe gỗ trên footer)
-        if (night > 0.22) {
-          const glowA = Math.min(1, (night - 0.22) / 0.55);
-          ctx.fillStyle = `rgba(255, 224, 148, ${(0.36 * glowA).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(9.5, 1.5, 6.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = `rgba(255, 244, 196, ${(0.92 * glowA).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(9.5, 1.5, 1.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      });
-      ctx.globalAlpha = 1;
-    }
+    // Ghe thuyền trên sông đã chuyển sang lớp 3D WebGL đồng bộ ánh sáng & chiều sâu (riverBoats.js)
 
     // Làn khói nhang mảnh từ mái Nhà Lớn Long Sơn (chỉ hiện khi phóng to đủ gần Nhà Lớn)
     if (cam.zoom > 1.8 && cam.tilt > 28 && Math.hypot(cam.x - 1182, cam.y - 657) < 480) {
