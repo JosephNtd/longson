@@ -26,6 +26,7 @@ export function useDraft(onSignedOut) {
   const [canSave, setCanSave] = useState(true);
   const now = useRef({});
   now.current = { base, doc, photos };
+  const loads = useRef(0);
 
   const attempt = useCallback(
     async (work) => {
@@ -68,12 +69,16 @@ export function useDraft(onSignedOut) {
   }, []);
 
   const load = useCallback(async () => {
+    loads.current += 1;
+    const turn = loads.current;
     setError('');
     try {
-      const { doc: mine } = open(await attempt(api.state), loadDraft());
+      const remote = await attempt(api.state);
+      if (turn !== loads.current) return; // đã có lượt tải mới hơn, mở cả hai thì lượt sau đè mất chữ vừa gõ
+      const { doc: mine } = open(remote, loadDraft());
       await restorePhotos(imagesIn(mine));
     } catch (failure) {
-      setError(failure.message);
+      if (turn === loads.current) setError(failure.message);
     }
   }, [attempt, open, restorePhotos]);
 
@@ -169,6 +174,7 @@ export function useDeploy(base, onLive) {
     if (!shas) return undefined;
     let timer = 0;
     let stopped = false;
+    setState('unknown'); // vừa có bản khác: chưa hỏi lại thì chưa biết đã lên trang chưa
     const check = async () => {
       const live = await fetch('/content-version.json', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))

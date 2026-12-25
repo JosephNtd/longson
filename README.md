@@ -78,10 +78,12 @@ Cũng ở trang đó, bật *Enable access to System Environment Variables* đ�
 
 ### Khi dùng
 
+- Vào `/admin` là thấy trang **Tổng quan**: việc đang chờ (chỗ phải sửa, câu chưa có bản Anh, liên kết còn thiếu), lối tắt cho việc hay làm và các phần của trang. Muốn sửa một câu mà không biết nó nằm đâu thì gõ vào ô tìm, không cần dấu.
 - Thêm hoặc bớt người quản trị: sửa `ADMIN_EMAILS` rồi Redeploy.
 - Bản nháp nằm trên trình duyệt đang dùng, chưa xuất bản thì máy khác không thấy.
 - Hai người cùng sửa thì phần của cả hai được gộp lại, trùng đúng một ô thì trang hỏi giữ bản nào.
 - Muốn quay về nội dung cũ: **Các lần xuất bản** → Mở lại → Xuất bản.
+- Bấm **Đăng nhập bằng Google** mà không thấy cửa sổ nào hiện ra: trình duyệt đang chặn cửa sổ bật lên (pop-up). Cho phép ở cuối thanh địa chỉ hoặc tắt tiện ích chặn cho trang này, rồi bấm lại.
 - Google không cho đăng nhập trong trình duyệt của Zalo, Facebook, Messenger. Gặp vậy thì mở liên kết bằng Chrome hoặc Safari.
 - Bản xem trước (preview) của một nhánh xuất bản vào chính nhánh đó, không đụng tới trang chính. Muốn đăng nhập ở bản xem trước thì thêm địa chỉ của nó vào *Authorized JavaScript origins*.
 

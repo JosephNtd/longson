@@ -26,6 +26,7 @@ function pasteClean(event) {
   document.execCommand('insertText', false, clean); // giữ được Ctrl+Z
 }
 
+// lang: có thì hiện nhãn VI, EN ở đầu ô.
 function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, onChange }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
@@ -36,7 +37,12 @@ function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, o
   const count = [...value].length;
 
   return (
-    <div className={cls('adm-box', lang && 'has-lang', problem && 'is-wrong')}>
+    <div className={cls('adm-box', lang && `is-${lang}`, count > max * 0.85 && 'is-near', problem && 'is-wrong')} style={{ '--used': Math.min(1, count / max) }}>
+      {lang && (
+        <span className="adm-box__lang" aria-hidden="true">
+          {lang.toUpperCase()}
+        </span>
+      )}
       <textarea
         ref={ref}
         id={id}
@@ -56,12 +62,7 @@ function TextBox({ id, label, lang, max, value, keepEnd, placeholder, problem, o
           if (clean !== value) onChange(clean);
         }}
       />
-      {lang && (
-        <span className="adm-box__lang" aria-hidden="true">
-          {lang.toUpperCase()}
-        </span>
-      )}
-      <span className={cls('adm-box__count', count > max * 0.85 && 'is-near')} aria-hidden="true">
+      <span className="adm-box__count" aria-hidden="true">
         {count}/{max}
       </span>
       {problem && (
@@ -226,10 +227,11 @@ function ImageField({ id, path, node, value, changed, problem, actions, photos }
     }
   };
 
+  const shape = { '1:1': 'is-round', '16:9': 'is-wide' }[node.ratio] || (node.ratio ? '' : 'is-logo');
   return (
     <Shell id={id} node={node} changed={changed} onRevert={() => actions.revert(path)}>
       <div
-        className={cls('adm-image', over && 'is-over', (problem || state.wrong) && 'is-wrong')}
+        className={cls('adm-image', shape, over && 'is-over', (problem || state.wrong) && 'is-wrong')}
         onDragOver={(event) => {
           event.preventDefault();
           setOver(true);
@@ -241,8 +243,9 @@ function ImageField({ id, path, node, value, changed, problem, actions, photos }
           take(event.dataTransfer.files[0]);
         }}
       >
-        <div className={cls('adm-image__view', !node.ratio && 'is-logo')}>
+        <div className="adm-image__view">
           {src ? <img key={src} src={src} alt="" loading="lazy" onError={(event) => event.currentTarget.classList.add('is-lost')} /> : <span>Chưa có ảnh</span>}
+          {over && <span className="adm-image__drop">Thả ảnh vào đây</span>}
         </div>
         <div className="adm-image__side">
           <div className="adm-image__buttons">

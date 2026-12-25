@@ -82,7 +82,9 @@ const waypoints = list(
     chapters: list('Câu chuyện của điểm', placeStory, [0, 4], {
       keyBy: 'id',
       noun: 'đoạn chuyện',
-      title: (it) => it.title?.vi || it.era?.vi,
+      title: (it) => it.title?.vi,
+      about: (it) => it.era?.vi,
+      thumb: (it) => it.img,
       blank: () => ({ id: newId(), tone: 'natural' }),
     }),
   }),
@@ -90,7 +92,9 @@ const waypoints = list(
   {
     keyBy: 'id',
     noun: 'điểm',
+    widget: 'map',
     title: (it) => it.name?.vi,
+    about: (it) => `${it.category} · ${it.chapters?.length ? `${it.chapters.length} đoạn chuyện` : 'chưa có chuyện'}`,
     thumb: (it) => it.img,
     locked: (it) => (it.id === NHA_LON_ID ? 'Điểm này gắn với mô hình 3D Nhà Lớn nên không xoá và không dời được.' : ''),
     blank: () => ({
@@ -148,6 +152,7 @@ const wheelDishes = list(
     keyBy: 'id',
     noun: 'món',
     title: (it) => it.name?.vi,
+    about: (it) => it.detail?.vi,
     thumb: (it) => it.image,
     blank: () => ({ id: `mon-${newId()}`, callouts: [{ side: 'left-top' }, { side: 'right-bottom' }] }),
   }
@@ -266,7 +271,7 @@ export const ROOT = group('', {
           ),
         }),
         [4, 4],
-        { title: (it) => it.title?.vi, thumb: (it) => it.photo }
+        { title: (it) => it.title?.vi, about: (it) => it.era?.vi, thumb: (it) => it.photo }
       ),
       hotspots: list(
         'Điểm bấm trong phim 3D',
@@ -303,7 +308,7 @@ export const ROOT = group('', {
           ),
         }),
         [5, 5],
-        { title: (it) => it.title?.vi, thumb: (it) => it.image }
+        { title: (it) => it.title?.vi, about: (it) => it.era?.vi, thumb: (it) => it.image }
       ),
     }),
   }),
@@ -349,7 +354,7 @@ export const ROOT = group('', {
       imageAlt: alt(),
     }),
     [3, 3],
-    { title: (it) => it.title?.vi, thumb: (it) => it.image }
+    { title: (it) => it.title?.vi, about: (it) => it.tabLabel?.vi, thumb: (it) => it.image }
   ),
 
   dayItinerary: list(
@@ -395,7 +400,7 @@ export const ROOT = group('', {
         ),
       }),
       [3, 3],
-      { title: (it) => it.title?.vi, thumb: (it) => it.frames?.[3]?.image }
+      { title: (it) => it.title?.vi, about: (it) => it.origin?.vi, thumb: (it) => it.frames?.[3]?.image }
     ),
     landSpread: group('Mâm xoay', {
       riverTitle: text('Tiêu đề', [32, 38]),
@@ -478,6 +483,8 @@ export const ROOT = group('', {
 });
 
 // ---------- Cách chia mục trong trang quản trị ----------
+// Xếp theo thứ tự khách cuộn trang. shared: phần dùng chung, không nằm ở một chỗ trên trang.
+// about: một câu giới thiệu. cover: ảnh đầu mục, là đường dẫn ảnh hoặc ô ảnh trong nội dung.
 // blocks[].paths: các ô thuộc khối đó. at: chỗ tương ứng trên trang để khung xem thử cuộn tới
 //   sel  phần tử trên trang, p  đã cuộn được mấy phần của cảnh ghim (0 → 1)
 //   item(i, n)  cho danh sách: phần tử thứ i ứng với chỗ nào
@@ -488,6 +495,8 @@ export const SECTIONS = [
   {
     id: 'dau-trang',
     title: 'Đầu trang',
+    about: 'Màn đầu tiên khách thấy khi mở trang.',
+    cover: 'hero.image',
     blocks: [
       { title: 'Lời mở đầu', paths: ['hero.kicker', 'hero.titleLeft', 'hero.titleRight', 'hero.scriptSub', 'hero.desc'], at: { sel: '.hero-stage' } },
       { title: 'Hai nút bấm', paths: ['hero.ctaStart', 'hero.ctaItineraryLine1', 'hero.ctaItineraryLine2'], at: { sel: '.hero-stage' } },
@@ -499,6 +508,8 @@ export const SECTIONS = [
   {
     id: 'thong-tin',
     title: 'Thông tin chung',
+    about: 'Vị trí, diện tích và bốn con số về xã đảo.',
+    cover: 'generalInfo.portalImage',
     blocks: [
       { title: 'Mở đầu chương', paths: ['generalInfo.kicker', 'generalInfo.portalTitleLines', 'generalInfo.portalLead', 'generalInfo.portalImage', 'generalInfo.portalCaption', 'generalInfo.portalImageAlt'], at: { sel: '.ch1-portal-stage', p: 0.95 } },
       { title: 'Vị trí và bốn con số', paths: ['generalInfo.contextNote', 'generalInfo.stats'], at: { sel: '.ch1-ledger-band' } },
@@ -507,6 +518,8 @@ export const SECTIONS = [
   {
     id: 'lich-su',
     title: 'Lịch sử',
+    about: 'Bốn mốc từ năm 1900 đến khi dựng Nhà Lớn, kèm phim 3D và cảnh giấy cắt.',
+    cover: 'generalInfo.formationLowPoly.beats.3.photo',
     blocks: [
       { title: 'Sổ tay bốn mốc', note: 'Tên mốc, thời gian và nội dung cũng dùng cho phim 3D.', paths: ['generalInfo.formationLowPoly.beats'], at: along('.fhx') },
       { title: 'Điểm bấm trong phim 3D', note: 'Muốn xem: bấm “Khám phá ở góc nhìn khác” trong khung xem thử, cuộn tới cuối phim.', paths: ['generalInfo.formationLowPoly.hotspots'], at: { sel: '.fhx', p: 1 } },
@@ -515,6 +528,8 @@ export const SECTIONS = [
   {
     id: 'du-lich',
     title: 'Du lịch',
+    about: 'Điểm hấp dẫn, lịch trình một ngày, lối vào bản đồ và cảnh hoàng hôn.',
+    cover: 'tourismSection.sunset.image',
     blocks: [
       { title: 'Mở đầu chương', paths: ['tourismSection.kicker', 'tourismSection.heading', 'tourismSection.lead'], at: { sel: '#chapter-03' } },
       { title: 'Ba con số', paths: ['tourismMetrics'], at: { sel: '.tourism-metrics-row' } },
@@ -527,6 +542,8 @@ export const SECTIONS = [
   {
     id: 'am-thuc',
     title: 'Ẩm thực',
+    about: 'Ba món nướng trên sông và mâm xoay các món trên bờ.',
+    cover: 'culinaryShowcase.featuredDishes.0.frames.3.image',
     blocks: [
       { title: 'Mở đầu chương', paths: ['culinaryShowcase.sectionKicker', 'culinaryShowcase.sectionTitle'], at: { sel: '#chapter-04' } },
       { title: 'Ba món nướng trên sông', paths: ['culinaryShowcase.featuredDishes'], at: { sel: '.culinary-par-rows', item: (i) => ({ sel: '.culinary-par-row', nth: i }) } },
@@ -537,6 +554,8 @@ export const SECTIONS = [
   {
     id: 'phong-tuc',
     title: 'Phong tục',
+    about: 'Ba cảnh ở Nhà Lớn, bốn nếp sống và câu trích.',
+    cover: 'customsRitual.threshold.image',
     blocks: [
       { title: 'Mở đầu chương', paths: ['customsSection.kicker', 'customsSection.heading'], at: { sel: '#chapter-05' } },
       { title: 'Cảnh ngưỡng cửa', note: 'Ảnh cổng không đổi được vì dấu chân và ô cửa vẽ khớp theo ảnh.', paths: ['customsRitual.threshold', 'customsSection.caption'], at: { sel: '.cr-gate', p: 0.6 } },
@@ -546,14 +565,10 @@ export const SECTIONS = [
     ],
   },
   {
-    id: 'ban-do',
-    title: 'Bản đồ',
-    view: 'map',
-    blocks: [{ title: 'Các điểm trên bản đồ', paths: ['waypoints'], at: { map: true, item: (i) => ({ map: true, point: i }) } }],
-  },
-  {
     id: 'chan-trang',
     title: 'Chân trang',
+    about: 'Ngày lễ âm lịch, lời hẹn của con tàu, dòng bản quyền.',
+    cover: '/images/places/industry-bridge.webp',
     blocks: [
       { title: 'Ngày lễ âm lịch', note: 'Trang đếm ngày tới lễ gần nhất ở ô “Long Sơn lúc này”.', paths: ['siteFooter.festivals'], at: { sel: '.monograph-footer' } },
       { title: 'Lời hẹn của con tàu', paths: ['siteFooter.shipMessage'], at: { sel: '.monograph-footer' } },
@@ -561,8 +576,20 @@ export const SECTIONS = [
     ],
   },
   {
+    id: 'ban-do',
+    title: 'Bản đồ',
+    about: 'Vị trí, ảnh và câu chuyện của từng điểm du lịch.',
+    cover: '/long-son-map/tiles/overview.webp',
+    shared: true,
+    view: 'map',
+    blocks: [{ title: 'Các điểm trên bản đồ', paths: ['waypoints'], at: { map: true, item: (i) => ({ map: true, point: i }) } }],
+  },
+  {
     id: 'nhan-dien',
     title: 'Tên và liên kết',
+    about: 'Tên trang, logo, menu và các kênh mạng xã hội.',
+    cover: '/images/places/nui-nua-horizon.webp',
+    shared: true,
     blocks: [
       { title: 'Tên và logo trên thanh menu', paths: ['brand'], at: { sel: '.hero-stage' } },
       { title: 'Tên bốn chương trên menu', paths: ['navChapters'], at: { sel: '.hero-stage' } },

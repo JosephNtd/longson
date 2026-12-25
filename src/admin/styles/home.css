@@ -1,0 +1,422 @@
+/* Trang tổng quan. */
+.adm-main.is-home {
+  padding-inline: max(28px, 50% - 550px);
+}
+
+.is-home h2 {
+  margin-bottom: 12px;
+}
+
+.adm-card {
+  min-width: 0;
+  padding: 20px 24px 22px;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: 0 0 0 1px var(--line), var(--lift);
+}
+
+/* ---------- Cảnh đảo lúc này và mảnh giấy ghi lời chào ---------- */
+.adm-hello {
+  margin-bottom: 24px;
+}
+
+.adm-hello__island {
+  position: relative;
+  height: 252px;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: #c4d6d8;
+}
+
+.adm-hello__island .now-window {
+  height: 252px;
+  margin: 0;
+  animation: adm-appear 0.7s ease;
+}
+
+@keyframes adm-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.adm-hello__note {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: calc(100% - 52px);
+  margin: -86px 0 0 28px;
+  padding: 21px 30px 19px 26px;
+  border-radius: 3px;
+  background: var(--sheet);
+  box-shadow: var(--lift-high);
+  font-size: 14px;
+  color: var(--soft);
+  transform: rotate(-0.7deg);
+}
+
+.adm-hello__note::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 38px;
+  width: 98px;
+  height: 27px;
+  background: rgba(214, 160, 118, 0.72);
+  clip-path: var(--tape);
+  transform: rotate(-2.5deg);
+}
+
+.adm-hello h1 {
+  font-size: 33px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.adm-hello__now {
+  margin: 1px 0 4px;
+  font: 400 22px/1.4 var(--hand);
+  color: var(--accent-deep);
+}
+
+/* ---------- Việc đang chờ, làm nhanh ---------- */
+.adm-home__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.adm-todo {
+  display: grid;
+  margin-bottom: -10px;
+}
+
+.adm-todo li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+}
+
+.adm-todo li + li {
+  border-top: 1px solid var(--line);
+}
+
+.adm-todo p {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--soft);
+}
+
+.adm-todo strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.adm-todo__icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.adm-todo .is-warn .adm-todo__icon,
+.adm-todo .is-busy .adm-todo__icon {
+  background: var(--amber-wash);
+  color: var(--amber);
+}
+
+.adm-todo .is-wrong .adm-todo__icon {
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+.adm-calm {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.adm-calm img {
+  width: 92px;
+  mix-blend-mode: multiply;
+}
+
+.adm-calm p {
+  max-width: 34ch;
+}
+
+.adm-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(226px, 1fr));
+  gap: 2px;
+  margin: 0 -10px -8px;
+}
+
+.adm-quick button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 14.5px;
+  text-align: left;
+}
+
+.adm-quick svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.adm-quick button:not(:disabled):hover {
+  background: var(--paper);
+}
+
+.adm-quick button:disabled {
+  color: #7c7f76;
+}
+
+/* ---------- Các phần của trang: ảnh kẹp trong sổ ---------- */
+.adm-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 26px 20px;
+  margin: 20px 0 34px;
+}
+
+.adm-polaroid {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9px 9px 15px;
+  border: 0;
+  border-radius: 3px;
+  background: #fffefb;
+  box-shadow: 0 0 0 1px rgba(52, 44, 26, 0.08), 0 1px 3px rgba(60, 46, 20, 0.16), 0 12px 24px -14px rgba(60, 46, 20, 0.5);
+  text-align: left;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.adm-polaroid::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 34px);
+  z-index: 1;
+  width: 68px;
+  height: 21px;
+  background: rgba(214, 160, 118, 0.66);
+  clip-path: var(--tape);
+  transform: rotate(var(--slant, -2deg));
+}
+
+.adm-places li:nth-child(3n + 1) .adm-polaroid {
+  transform: rotate(-0.9deg);
+}
+
+.adm-places li:nth-child(3n + 2) .adm-polaroid {
+  --slant: 3deg;
+  transform: rotate(0.6deg);
+}
+
+.adm-places li:nth-child(3n + 2) .adm-polaroid::before {
+  background: rgba(141, 172, 150, 0.72);
+}
+
+.adm-places li:nth-child(4n) .adm-polaroid::before {
+  left: auto;
+  right: 14px;
+}
+
+.adm-places .adm-polaroid:hover,
+.adm-places .adm-polaroid:focus-visible {
+  z-index: 1;
+  box-shadow: 0 0 0 1px rgba(52, 44, 26, 0.1), 0 3px 8px rgba(60, 46, 20, 0.16), 0 24px 34px -16px rgba(60, 46, 20, 0.55);
+  transform: translateY(-4px);
+}
+
+.adm-polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+  object-fit: cover;
+}
+
+.adm-polaroid strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 5px 1px;
+  font: 700 20px/1.3 var(--hand);
+  font-variant-ligatures: none; /* chữ "Th" dính nhau của font này trông như "Đh" */
+}
+
+.adm-polaroid strong svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.adm-polaroid span {
+  display: block;
+  margin: 0 5px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--soft);
+}
+
+.adm-polaroid em {
+  position: absolute;
+  top: 16px;
+  right: 2px;
+  z-index: 1;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 2px 6px rgba(90, 32, 14, 0.4);
+  font: 600 12px/22px var(--sans);
+  color: #fff;
+  transform: rotate(4deg);
+}
+
+/* ---------- Các lần xuất bản gần đây ---------- */
+.adm-recent {
+  display: grid;
+  margin-bottom: 12px;
+}
+
+.adm-recent li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+
+.adm-recent li + li {
+  border-top: 1px solid var(--line);
+}
+
+.adm-recent .adm-bone {
+  min-height: 40px;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+
+.adm-recent p {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+.adm-recent strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Cột giữa hẹp ---------- */
+@container main (max-width: 780px) {
+  .adm-home__pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .adm-places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container main (max-width: 600px) {
+  .adm-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+}
+
+@container main (max-width: 460px) {
+  .adm-hello__island,
+  .adm-hello__island .now-window {
+    height: 206px;
+  }
+
+  .adm-hello__note {
+    max-width: none;
+    width: auto;
+    margin: -58px 0 0;
+    padding: 19px 20px 16px;
+  }
+
+  .adm-hello h1 {
+    font-size: 27px;
+  }
+
+  .adm-hello__now {
+    font-size: 20px;
+  }
+
+  .adm-card {
+    padding: 17px 16px 18px;
+  }
+
+  .adm-todo li {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .adm-todo__icon {
+    align-self: flex-start;
+  }
+
+  .adm-todo p {
+    flex-basis: calc(100% - 50px);
+  }
+
+  .adm-todo .adm-btn {
+    margin-left: 50px;
+  }
+
+  .adm-polaroid {
+    padding: 7px 7px 12px;
+  }
+
+  .adm-polaroid strong {
+    gap: 6px;
+    margin: 8px 3px 1px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .adm-polaroid span {
+    margin: 0 3px;
+    font-size: 12.5px;
+  }
+}
+
+.is-phone .adm-main.is-home {
+  padding-inline: 14px;
+}
+
+.is-phone .adm-hello__island {
+  margin: -14px -14px 0;
+  border-radius: 0;
+}

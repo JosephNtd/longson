@@ -1,0 +1,290 @@
+/* Màn đăng nhập, chưa cài đặt, báo lỗi: một tấm bưu thiếp nằm trên bàn. Con tem, dấu bưu điện dùng chung
+   với tấm báo sau khi xuất bản. */
+.adm-gate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 28px;
+  overflow: hidden;
+  background: var(--desk);
+}
+
+.adm-gate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--chart) 50% 50% / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+
+.adm-gate__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  width: min(980px, 100%);
+  min-height: min(580px, 100dvh - 56px);
+  padding: 13px;
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow: var(--lift-high);
+  animation: adm-settle 0.8s var(--ease) backwards;
+}
+
+@keyframes adm-settle {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.4deg);
+  }
+}
+
+.adm-gate__photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pine);
+}
+
+.adm-gate__photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 50%;
+}
+
+.adm-gate__photo p {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 20px 10px 13px;
+  border-radius: 4px;
+  background: rgba(255, 253, 248, 0.93);
+  font: 500 25px/1.05 var(--serif);
+}
+
+.adm-gate__photo small {
+  display: block;
+  margin-top: 2px;
+  font: 400 17px/1.2 var(--hand);
+  color: var(--accent-deep);
+}
+
+.adm-gate__side {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 16px;
+  padding: 170px 38px 46px 46px;
+}
+
+.adm-gate__post {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: #4d5a6b;
+}
+
+.adm-gate__post .adm-stamp {
+  display: block;
+  width: 98px;
+  transform: rotate(2.5deg);
+}
+
+.adm-gate__post .adm-postmark {
+  position: absolute;
+  top: 36px;
+  right: 42px;
+  z-index: 1;
+  width: 194px;
+  transform: rotate(-9deg);
+}
+
+.adm-gate h1 {
+  font-size: 37px;
+  line-height: 1.16;
+}
+
+.adm-gate p {
+  text-wrap: pretty;
+}
+
+.adm-gate__side > p {
+  color: var(--soft);
+}
+
+.adm-gate ul {
+  display: grid;
+  gap: 7px;
+}
+
+.adm-gate code {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.adm-gate__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.adm-gate__google {
+  min-height: 44px;
+  color-scheme: light;
+}
+
+.adm-gate__google[aria-busy='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.adm-splash {
+  display: grid;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  font: 400 23px/1.3 var(--hand);
+  color: var(--soft);
+}
+
+.adm-splash img {
+  animation: adm-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes adm-breathe {
+  50% {
+    opacity: 0.62;
+    transform: scale(0.965);
+  }
+}
+
+/* ---------- Tem và dấu bưu điện ---------- */
+.adm-stamp {
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(60, 46, 20, 0.35));
+}
+
+.adm-stamp__paper {
+  fill: #fffefa;
+}
+
+.adm-stamp__field {
+  fill: #eee4cd;
+}
+
+.adm-stamp__name {
+  fill: var(--accent-deep);
+  font: 600 10.5px var(--sans);
+  letter-spacing: 0.08em;
+}
+
+.adm-postmark {
+  overflow: visible;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+
+.adm-postmark__text {
+  fill: currentColor;
+  font: 600 9.5px var(--sans);
+  letter-spacing: 0.06em;
+}
+
+.adm-postmark__day {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+/* điện thoại xoay ngang: ảnh vẫn đứng bên trái, thu gọn để thấy ngay nút đăng nhập */
+@media (max-height: 620px) {
+  .adm-gate {
+    padding: 14px;
+  }
+
+  .adm-gate__card {
+    min-height: min(580px, 100dvh - 28px);
+  }
+
+  .adm-gate__side {
+    gap: 10px;
+    padding: 118px 24px 22px 32px;
+  }
+
+  .adm-gate__post {
+    top: 6px;
+    right: 10px;
+  }
+
+  .adm-gate__post .adm-stamp {
+    width: 78px;
+  }
+
+  .adm-gate__post .adm-postmark {
+    top: 22px;
+    right: 36px;
+    width: 150px;
+  }
+
+  .adm-gate h1 {
+    font-size: 28px;
+  }
+}
+
+/* màn dọc: ảnh lên trên, tem dán vắt qua mép ảnh, dấu bưu điện nằm trọn trên giấy */
+@media (max-width: 759px) and (orientation: portrait), (max-width: 559px) {
+  .adm-gate {
+    padding: 14px;
+  }
+
+  .adm-gate__card {
+    grid-template: 218px auto / minmax(0, 1fr);
+    min-height: 0;
+    padding: 9px;
+  }
+
+  .adm-gate__photo p {
+    top: 13px;
+    left: 13px;
+    font-size: 21px;
+  }
+
+  .adm-gate__photo small {
+    font-size: 16px;
+  }
+
+  .adm-gate__side {
+    gap: 14px;
+    padding: 92px 18px 28px;
+  }
+
+  .adm-gate__post {
+    top: -66px;
+    right: 14px;
+  }
+
+  .adm-gate__post .adm-stamp {
+    width: 86px;
+  }
+
+  .adm-gate__post .adm-postmark {
+    top: 70px;
+    right: 48px;
+    width: 150px;
+  }
+
+  .adm-gate h1 {
+    font-size: 31px;
+  }
+}
