@@ -10,7 +10,10 @@ const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').match
 
 // Khối nào đang ở trước mắt, để thanh bên và dãy khối đánh dấu theo.
 export function useSpot(section) {
-  const [spot, setSpot] = useState(0);
+  // Ghi kèm phần: sang phần khác là số cũ hết giá trị ngay từ lần vẽ đầu, vì phần mới có thể ít khối hơn.
+  const [at, setAt] = useState({ section, index: 0 });
+  const spot = at.section === section ? at.index : 0;
+  const setSpot = useCallback((index) => setAt((now) => (now.section === section && now.index === index ? now : { section, index })), [section]);
   // Vừa bấm chọn một khối: giữ lựa chọn đó trong lúc trang cuộn tới, trang dừng hẳn mới thôi.
   const hold = useRef(0);
   const keep = useCallback(() => {
@@ -39,7 +42,7 @@ export function useSpot(section) {
       window.removeEventListener('scroll', onScroll, { capture: true });
       cancelAnimationFrame(raf);
     };
-  }, [section, keep]);
+  }, [section, keep, setSpot]);
 
   const goTo = useCallback(
     (i) => {
@@ -47,7 +50,7 @@ export function useSpot(section) {
       setSpot(i);
       document.getElementById(blockId(section, i))?.scrollIntoView({ behavior: isCalm() ? 'auto' : 'smooth', block: 'start' });
     },
-    [section, keep]
+    [section, keep, setSpot]
   );
   return [spot, goTo];
 }

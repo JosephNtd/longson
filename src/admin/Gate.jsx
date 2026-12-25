@@ -1,3 +1,4 @@
+import { Component } from 'react';
 import { Postmark, Stamp } from './Postage.jsx';
 
 // Tấm bưu thiếp cho những màn đứng ngoài trang soạn: đăng nhập, chưa cài đặt, báo lỗi.
@@ -25,6 +26,34 @@ export default function Gate({ title, children }) {
       </div>
     </div>
   );
+}
+
+// Lỗi bất ngờ lúc vẽ trang thì React gỡ sạch, chỉ còn nền trống. Thay bằng lời báo và lối làm tiếp.
+export class Guard extends Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    const { error } = this.state;
+    if (!error) return this.props.children;
+    return (
+      <Gate title="Trang quản trị vừa gặp lỗi">
+        <p>Bản nháp tự lưu trên máy này, tải lại trang là làm tiếp được. Vẫn lỗi thì chụp màn này gửi người phụ trách trang.</p>
+        <code>{String(error)}</code>
+        <div className="adm-gate__ways">
+          <button type="button" className="adm-btn adm-btn--main" onClick={() => window.location.reload()}>
+            Tải lại trang
+          </button>
+          <button type="button" className="adm-btn" onClick={() => window.location.assign(window.location.pathname)}>
+            Về trang Tổng quan
+          </button>
+        </div>
+      </Gate>
+    );
+  }
 }
 
 // Trong lúc đợi.

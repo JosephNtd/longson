@@ -10,7 +10,7 @@ export function waiting(doc) {
   const stale = [];
   const untranslated = [];
   eachField(doc, ({ path, node, value, trail }) => {
-    if (!isTranslated(node)) return;
+    if (!isTranslated(node) || !locate(path)) return;
     const vi = text(value?.vi);
     const row = { path, lang: 'en', trail, before: vi.slice(0, 80) };
     if (value?.stale) stale.push(row);

@@ -1,6 +1,6 @@
 // Nội dung gửi sang khung xem thử: như lúc xuất bản, nhưng ô còn trống được điền tạm để trang vẫn dựng
 // được, và ảnh chưa đưa lên thì trỏ tới ảnh trên máy.
-import { eachField, isTranslated, toStory } from '../../content/model.js';
+import { eachField, isTranslated, locate, toStory } from '../../content/model.js';
 import { ROOT } from '../../content/schema.js';
 
 const NO_PHOTO = `data:image/svg+xml,${encodeURIComponent(
@@ -35,5 +35,5 @@ export function previewFields(doc, urls, lang) {
     fields.push({ path, lang, text: Array.isArray(shown) ? shown.join(' ') : shown });
     if (Array.isArray(shown)) shown.forEach((text) => fields.push({ path, lang, text }));
   });
-  return fields.filter((f) => f.src || f.text);
+  return fields.filter((f) => (f.src || f.text) && locate(f.path));
 }

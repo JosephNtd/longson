@@ -20,7 +20,7 @@ function search(doc, query) {
     for (const lang of isTranslated(node) ? ['vi', 'en'] : ['vi']) {
       const words = text(isTranslated(node) ? value?.[lang] : value).normalize('NFC');
       const at = fold(words).indexOf(want);
-      if (at < 0) continue;
+      if (at < 0 || !locate(path)) continue; // không khối nào chứa ô này thì bấm vào cũng không có chỗ để tới
       const chars = [...words];
       const from = Math.max(0, at - 28);
       found.push({

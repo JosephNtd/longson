@@ -130,6 +130,13 @@
   border-radius: 6px;
   background: var(--paper);
   font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.adm-gate__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .adm-gate__google {
