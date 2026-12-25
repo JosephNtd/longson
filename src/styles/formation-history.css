@@ -261,6 +261,13 @@
   pointer-events: none;
   user-select: none;
   color: #5A4B3D;
+  visibility: hidden; /* chưa tới lượt, hoặc đã xoá xong: ẩn hẳn, kẻo khung xem thử bấm nhầm ghi chú nằm chồng */
+  transition: visibility 0s linear 0.62s;
+}
+
+.fhx-margin-note.is-active {
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .fhx-margin-note--tl {
@@ -428,6 +435,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fhx-margin-note {
+    transition: none;
+  }
   .fhx-margin-note__text {
     -webkit-mask-position: 0% 0;
     mask-position: 0% 0;

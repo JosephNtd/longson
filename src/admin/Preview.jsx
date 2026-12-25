@@ -1,4 +1,4 @@
-import { Monitor, MousePointerClick, PanelRightClose, Smartphone, X } from 'lucide-react';
+import { Monitor, PanelRightClose, Smartphone, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { previewFields, previewStory } from './preview/payload.js';
 import { cls, Segmented } from './ui.jsx';
@@ -12,13 +12,12 @@ const PAGE_DELAY = 600;
 const MAP_DELAY = 1300; // bản đồ dựng lại lâu hơn nên đợi gõ xong hẳn
 
 // Trang thật với nội dung đang sửa. target: { at, mark, still } là chỗ cần cuộn tới (still: khung đang ở đúng chỗ, đừng cuộn).
-// isOver: khung mở đè lên trang (màn hẹp) chứ không đứng bên cạnh.
-export default function Preview({ doc, photos, kind, lang, setLang, device, setDevice, target, onPick, isOver, onClose }) {
+// picking: bấm vào chữ, ảnh trong khung thì tới ô sửa. isOver: khung mở đè lên trang (màn hẹp) chứ không đứng bên cạnh.
+export default function Preview({ doc, photos, kind, lang, setLang, device, setDevice, picking, setPicking, target, onPick, isOver, onClose }) {
   const frameRef = useRef(null);
   const boxRef = useRef(null);
   const [ready, setReady] = useState(0);
   const [busy, setBusy] = useState(true);
-  const [picking, setPicking] = useState(true);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const sent = useRef(0);
 
@@ -47,7 +46,6 @@ export default function Preview({ doc, photos, kind, lang, setLang, device, setD
         lang,
         story: previewStory(doc, photos),
         fields: previewFields(doc, photos, lang),
-        onPick: picking ? onPick : null,
         onLang: setLang,
         onShown: () => setBusy(false),
       });
@@ -56,7 +54,12 @@ export default function Preview({ doc, photos, kind, lang, setLang, device, setD
     const timer = setTimeout(send, isFirst ? 0 : kind === 'map' ? MAP_DELAY : PAGE_DELAY);
     return () => clearTimeout(timer);
     // target không nằm trong danh sách: đổi chỗ xem thì chỉ cuộn (effect dưới), không dựng lại trang.
-  }, [ready, doc, photos, kind, lang, picking, onPick, setLang, go]);
+  }, [ready, doc, photos, kind, lang, setLang, go]);
+
+  // Công tắc gửi riêng để gạt là có tác dụng ngay, không đợi lượt gửi nội dung ở trên.
+  useEffect(() => {
+    if (ready) frameRef.current?.contentWindow?.preview?.setPick(picking ? onPick : null);
+  }, [ready, picking, onPick]);
 
   useEffect(() => {
     if (sent.current && !target.still) go(target);
@@ -82,12 +85,13 @@ export default function Preview({ doc, photos, kind, lang, setLang, device, setD
         <Segmented label="Ngôn ngữ xem thử" value={lang} onChange={setLang} options={[['vi', 'VI', 'Tiếng Việt'], ['en', 'EN', 'Tiếng Anh']]} />
         <button
           type="button"
-          className={cls('adm-btn adm-btn--quiet', picking && 'is-on')}
-          aria-pressed={picking}
+          role="switch"
+          className="adm-switch"
+          aria-checked={picking}
           onClick={() => setPicking(!picking)}
           title={picking ? 'Đang bật: bấm vào chữ hoặc ảnh trên trang để sửa' : 'Đang tắt: trang chạy như thật'}
         >
-          <MousePointerClick size={16} aria-hidden /> Bấm để sửa
+          <i aria-hidden="true" /> Bấm để sửa
         </button>
         <button type="button" className="adm-icon" onClick={onClose} aria-label="Đóng xem thử" title={isOver ? undefined : 'Cất khung xem thử'}>
           {isOver ? <X size={19} aria-hidden /> : <PanelRightClose size={18} aria-hidden />}

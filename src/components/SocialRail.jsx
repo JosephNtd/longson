@@ -112,6 +112,7 @@ const SocialRail = memo(function SocialRail({ links: allLinks = [] }) {
               style={{ '--rail-order': links.length - 1 - idx }}
               aria-label={t('social.newTab', { label: item.label })}
               data-label={item.label}
+              data-words={item.label}
               onClick={() => setIsOpen(false)}
             >
               {ICONS[item.id] || (
