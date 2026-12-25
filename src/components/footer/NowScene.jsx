@@ -372,8 +372,9 @@ const NowScene = memo(function NowScene({ refs, message }) {
             ))}
           </g>
 
-          {/* lời hẹn trên mặt nước: mỗi chữ cái một nhóm để nổi, chìm lần lượt theo tàu */}
-          <g ref={set('message')} className="now-message">
+          {/* lời hẹn trên mặt nước: mỗi chữ cái một nhóm để nổi, chìm lần lượt theo tàu. Các chữ cái nằm xen kẽ
+              nên ghi kèm nguyên câu cho khung xem thử của trang quản trị (admin/preview/pick.js) */}
+          <g ref={set('message')} className="now-message" data-words={message.map((ch) => ch.text).join('')}>
             <text ref={set('probe')} className="now-message__probe" />
             {FLOATS.map((k) => (
               <g key={k} className="now-float">

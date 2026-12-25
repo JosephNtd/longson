@@ -1,8 +1,9 @@
 // Dựng form từ schema.js: khối → nhóm → danh sách → ô.
 import { ArrowDown, ArrowUp, ChevronDown, Eye, Plus, Trash2 } from 'lucide-react';
-import { counterpart, fit, getAt, isTranslated, nodeAt, same } from '../content/model.js';
+import { counterpart, fit, getAt, nodeAt, same } from '../content/model.js';
 import { unitPaths } from './editing.js';
 import { Field, fieldId } from './fields.jsx';
+import MapBoard from './MapBoard.jsx';
 import { cls } from './ui.jsx';
 
 const INLINE_FIELDS = 3; // phần tử có chừng này ô trở xuống thì bày thẳng ra, nhiều hơn thì gập lại
@@ -37,7 +38,7 @@ export function openKeysFor(doc, path) {
 }
 
 function Leaf({ path, node, ctx, locked }) {
-  const { doc, base, problems, actions, photos, editMode, onSwitchLang } = ctx;
+  const { doc, base, problems, actions, photos } = ctx;
   const published = counterpart(doc, base.doc, path);
   const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? [v.vi, v.en] : v);
   const changed = published !== undefined && unitPaths(path).some((p) => !same(plain(getAt(doc, p)), plain(counterpart(doc, base.doc, p))));
@@ -48,20 +49,7 @@ function Leaf({ path, node, ctx, locked }) {
       ? { item: own, others: getAt(doc, parent.replace(/\.\d+$/, '')).filter((_, i) => !parent.endsWith(`.${i}`)) }
       : null;
   return (
-    <Field
-      id={fieldId(path)}
-      path={path}
-      node={fit(node, own)}
-      value={getAt(doc, path)}
-      changed={changed}
-      problem={problems.get(path)}
-      actions={actions}
-      photos={photos}
-      locked={locked}
-      editMode={editMode}
-      onSwitchLang={onSwitchLang}
-      {...extra}
-    />
+    <Field id={fieldId(path)} path={path} node={fit(node, own)} value={getAt(doc, path)} changed={changed} problem={problems.get(path)} actions={actions} photos={photos} locked={locked} {...extra} />
   );
 }
 
@@ -109,20 +97,6 @@ function ItemTools({ path, node, item, index, count, ctx }) {
   );
 }
 
-// Kiểm tra nhanh một phần tử danh sách có câu tiếng Anh nào cần dịch / cập nhật không.
-function hasPendingEn(node, value) {
-  if (!node || value === undefined || value === null) return false;
-  if ((node.kind === 'text' || node.kind === 'lines') && isTranslated(node)) {
-    if (value?.stale) return true;
-    const vi = Array.isArray(value?.vi) ? value.vi.some(Boolean) : Boolean(value?.vi);
-    const en = Array.isArray(value?.en) ? value.en.some(Boolean) : Boolean(value?.en);
-    return vi && !en;
-  }
-  if (node.kind === 'group') return Object.entries(node.fields).some(([k, child]) => hasPendingEn(child, value[k]));
-  if (node.kind === 'list' && Array.isArray(value)) return value.some((item) => hasPendingEn(node.item, item));
-  return false;
-}
-
 function Item({ listPath, node, item, index, count, ctx }) {
   const path = `${listPath}.${index}`;
   const inline = isInline(node);
@@ -133,31 +107,25 @@ function Item({ listPath, node, item, index, count, ctx }) {
   const openKey = openKeysFor(ctx.doc, path).at(-1);
   const isOpen = inline || ctx.opened.has(openKey);
   const isWrong = [...ctx.problems.keys()].some((p) => p.startsWith(`${path}.`));
-  const needsEn = hasPendingEn(node.item, item);
   const title = node.title?.(item);
+  const about = node.about?.(item);
   const thumb = node.thumb?.(item);
   const tools = flexible && <ItemTools path={listPath} node={node} item={item} index={index} count={count} ctx={ctx} />;
   const tags = (
     <>
       {isNew && <span className="adm-tag is-new">Mới</span>}
       {!isNew && !same(item, published) && <span className="adm-tag">Đã sửa</span>}
-      {needsEn && (
-        <span className="adm-tag is-warn" title="Có câu Tiếng Anh chưa dịch hoặc cần cập nhật theo bản Việt">
-          Cần dịch EN
-        </span>
-      )}
       {isWrong && <span className="adm-tag is-wrong">Cần sửa</span>}
     </>
   );
 
   if (inline) {
     return (
-      <li className="adm-item is-inline">
+      <li className={cls('adm-item is-inline', flexible && 'has-tools')}>
         {(flexible || count > 1) && (
           <div className="adm-item__head">
-            <span className="adm-item__no">
-              {node.item.label} {index + 1}
-            </span>
+            <span className="adm-item__no">{index + 1}</span>
+            {flexible && <span className="adm-item__name">{node.item.label}</span>}
             {isNew && <span className="adm-tag is-new">Mới</span>}
             {tools}
           </div>
@@ -170,9 +138,12 @@ function Item({ listPath, node, item, index, count, ctx }) {
     <li className={cls('adm-item', isOpen && 'is-open')}>
       <div className="adm-item__head">
         <button type="button" className="adm-item__toggle" aria-expanded={isOpen} onClick={() => ctx.actions.toggle(openKey, path)}>
-          {node.thumb && <span className="adm-item__thumb">{thumb && <img src={ctx.photos.get(thumb)?.url || thumb} alt="" loading="lazy" />}</span>}
           <span className="adm-item__no">{index + 1}</span>
-          <span className="adm-item__title">{title || 'Chưa đặt tên'}</span>
+          {node.thumb && <span className={cls('adm-item__thumb', node.item.fields.image?.ratio === '1:1' && 'is-round')}>{thumb && <img src={ctx.photos.get(thumb)?.url || thumb} alt="" loading="lazy" />}</span>}
+          <span className="adm-item__words">
+            <span className="adm-item__title">{title || 'Chưa đặt tên'}</span>
+            {about && <span className="adm-item__about">{about}</span>}
+          </span>
           {tags}
           <ChevronDown className="adm-item__arrow" size={18} aria-hidden />
         </button>
@@ -195,6 +166,9 @@ function List({ path, node, ctx, bare }) {
     <div className="adm-list" id={fieldId(path)}>
       {!bare && <h3>{node.label}</h3>}
       {node.hint && <p className="adm-field__hint">{node.hint}</p>}
+      {node.widget === 'map' && (
+        <MapBoard items={items} isOpen={(i) => ctx.opened.has(openKeysFor(ctx.doc, `${path}.${i}`).at(-1))} onOpen={(i) => ctx.actions.open(`${path}.${i}`)} />
+      )}
       <ol>
         {items.map((item, i) => (
           <Item key={itemKey(node, item, i)} listPath={path} node={node} item={item} index={i} count={items.length} ctx={ctx} />
@@ -225,7 +199,8 @@ function Node({ path, node, ctx, locked, top }) {
   );
 }
 
-export function Block({ block, ctx, hidePreviewLink }) {
+// count: số thay đổi chưa xuất bản trong khối.
+export function Block({ id, block, count, ctx }) {
   const nodes = block.paths.map((path) => [path, nodeAt(path)]);
   // Đang gõ ở ô nào thì khung xem thử cuộn tới chỗ đó.
   const follow = (event) => {
@@ -233,14 +208,15 @@ export function Block({ block, ctx, hidePreviewLink }) {
     if (field) ctx.actions.look(field.id.slice(2).replace(/-/g, '.'));
   };
   return (
-    <section className="adm-block" onFocus={follow}>
+    <section className="adm-block" id={id} onFocus={follow}>
       <header className="adm-block__head">
-        <h2>{block.title}</h2>
-        {!hidePreviewLink && (
-          <button type="button" className="adm-link" onClick={() => ctx.actions.show(block)}>
-            <Eye size={15} aria-hidden /> Xem trên trang
-          </button>
-        )}
+        <h2>
+          {block.title}
+          {count > 0 && <span className="adm-tag">{count} thay đổi</span>}
+        </h2>
+        <button type="button" className="adm-see" onClick={() => ctx.actions.show(block)}>
+          <Eye size={16} aria-hidden /> Xem trên trang
+        </button>
         {block.note && <p className="adm-field__hint">{block.note}</p>}
       </header>
       <div className="adm-fields">

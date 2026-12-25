@@ -5,7 +5,8 @@ import { MAP_BOUNDS } from '../content/schema.js';
 import { cls, Segmented, Shell } from './ui.jsx';
 
 const clamp = (v, [min, max]) => Math.min(max, Math.max(min, v));
-const share = ({ lat, lng }) => {
+// Chỗ của một toạ độ trên ảnh nền bản đồ, tính theo phần trăm.
+export const placeOn = ({ lat, lng }) => {
   const { x, y } = latLngToMapXY(lat, lng);
   return { left: `${(x / MAP_W) * 100}%`, top: `${(y / MAP_H) * 100}%` };
 };
@@ -60,13 +61,13 @@ export default function PositionField({ id, path, node, value: lat, changed, pro
           <div className="adm-map__sheet" ref={mapRef} onClick={locked ? undefined : placeAt}>
             <img src="/long-son-map/tiles/overview.webp" alt="" draggable="false" />
             {others.map((other) => (
-              <span key={other.id} className="adm-map__other" style={share(other)} title={other.name?.vi} />
+              <span key={other.id} className="adm-map__other" style={placeOn(other)} title={other.name?.vi} />
             ))}
             <button
               type="button"
               id={`${id}-vi`}
               className="adm-map__pin"
-              style={share({ lat, lng })}
+              style={placeOn({ lat, lng })}
               aria-label={`Vị trí trên bản đồ: ${formatDMS(lat, lng)}. Dùng phím mũi tên để dời.`}
               disabled={Boolean(locked)}
               onKeyDown={nudge}

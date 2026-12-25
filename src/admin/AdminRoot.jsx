@@ -1,7 +1,7 @@
-import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import Editor from './Editor.jsx';
+import Gate, { Splash } from './Gate.jsx';
 import { Notice } from './ui.jsx';
 
 const GOOGLE = 'https://accounts.google.com/gsi/client?hl=vi';
@@ -24,6 +24,21 @@ function Login({ clientId, message, onUser }) {
   const buttonRef = useRef(null);
   const [wrong, setWrong] = useState('');
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  // Cửa sổ đăng nhập bị trình duyệt chặn thì Google chỉ ghi vào Console, người bấm không thấy gì. Google mở
+  // cửa sổ bằng window.open của trang này, bị chặn thì hàm đó không trả về cửa sổ nào.
+  useEffect(() => {
+    const { open } = window;
+    window.open = (...args) => {
+      const popup = open.apply(window, args);
+      setBlocked(!popup || popup.closed);
+      return popup;
+    };
+    return () => {
+      window.open = open;
+    };
+  }, []);
 
   useEffect(() => {
     let gone = false;
@@ -35,6 +50,7 @@ function Login({ clientId, message, onUser }) {
           ux_mode: 'popup',
           callback: async ({ credential }) => {
             setBusy(true);
+            setBlocked(false);
             setWrong('');
             try {
               onUser(await api.login(credential));
@@ -54,20 +70,25 @@ function Login({ clientId, message, onUser }) {
   }, [clientId, onUser]);
 
   return (
-    <div className="adm-gate">
-      <img src="/images/brand/logo-doan-tncs-hcm.webp" alt="" width="58" height="64" />
-      <h1>Quản lý nội dung trang Long Sơn</h1>
+    <Gate title="Quản lý nội dung trang Long Sơn">
       <p>Đăng nhập bằng tài khoản Google đã được cấp quyền.</p>
       {(wrong || message) && <Notice tone={wrong ? 'wrong' : 'warn'}>{wrong || message}</Notice>}
       <div ref={buttonRef} className="adm-gate__google" aria-busy={busy} />
-    </div>
+      <div role="status">
+        {blocked && (
+          <Notice tone="warn">
+            Trình duyệt đang chặn cửa sổ đăng nhập. Hãy cho phép trang này mở cửa sổ bật lên (pop-up) rồi bấm lại. Trên máy tính, nút cho phép thường nằm ở
+            cuối thanh địa chỉ.
+          </Notice>
+        )}
+      </div>
+    </Gate>
   );
 }
 
 function Setup({ needs }) {
   return (
-    <div className="adm-gate">
-      <h1>Trang quản trị chưa cài đặt xong</h1>
+    <Gate title="Trang quản trị chưa cài đặt xong">
       <p>Trên Vercel, vào Settings → Environment Variables và thêm:</p>
       <ul>
         {needs.map((name) => (
@@ -77,7 +98,7 @@ function Setup({ needs }) {
         ))}
       </ul>
       <p>Thêm xong phải Redeploy thì mới có tác dụng. Cách lấy từng giá trị nằm trong README.md, mục “Trang quản trị”.</p>
-    </div>
+    </Gate>
   );
 }
 
@@ -109,18 +130,13 @@ export default function AdminRoot() {
   if (state.step === 'setup') return <Setup needs={state.needs} />;
   if (state.step === 'failed') {
     return (
-      <div className="adm-gate">
-        <h1>Chưa mở được trang quản trị</h1>
+      <Gate title="Chưa mở được trang quản trị">
         <p>{state.message}</p>
         <button type="button" className="adm-btn adm-btn--main" onClick={() => check()}>
           Thử lại
         </button>
-      </div>
+      </Gate>
     );
   }
-  return (
-    <div className="adm-gate" role="status">
-      <Loader2 className="adm-spin" size={22} aria-hidden /> Đang mở
-    </div>
-  );
+  return <Splash>Đang mở</Splash>;
 }
