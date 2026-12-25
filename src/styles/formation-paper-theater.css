@@ -1047,14 +1047,27 @@
   animation: ptCloudTraverse linear infinite;
 }
 
-.pt-cloud-drift img {
+.pt-cloud-drift img,
+.pt-cloud img {
   display: block;
   width: 100%;
   height: auto;
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1), opacity 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-cloud-drift img,
+.pt-stage[data-tod='dusk'] .pt-cloud img {
+  filter: sepia(0.28) saturate(1.18) brightness(0.92);
+}
+
+.pt-stage[data-tod='night'] .pt-cloud-drift img,
+.pt-stage[data-tod='night'] .pt-cloud img {
+  filter: brightness(0.46) saturate(0.5) hue-rotate(190deg) contrast(1.06);
+  opacity: 0.72;
 }
 
 .pt-cloud-drift--1 {
-  top: 8vh;
+  top: 13.5vh;
   width: clamp(160px, 15vw, 256px);
   opacity: 0.82;
   animation-duration: 96s;
@@ -1705,6 +1718,7 @@
   pointer-events: auto;
   cursor: pointer;
   transform-origin: 50% 96%;
+  will-change: transform;
 }
 
 .pt-stage:not([data-scene='0']) .pt-island-egret {
@@ -1717,7 +1731,7 @@
   height: auto;
   transform-origin: 50% 96%;
   filter: drop-shadow(0 2px 4px rgba(32, 34, 28, 0.22));
-  transition: opacity 0.09s ease;
+  transition: none;
 }
 
 .pt-island-egret__takeoff,
@@ -1731,7 +1745,8 @@
   background-repeat: no-repeat;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.08s ease;
+  transition: none;
+  will-change: background-position, opacity;
   filter: drop-shadow(0 3px 6px rgba(30, 34, 28, 0.2));
 }
 
@@ -1769,10 +1784,10 @@
   animation: ptEgretPrepSquat 0.24s cubic-bezier(0.34, 0.02, 0.64, 1) forwards;
 }
 
-/* Phase 2: Takeoff (8 torso-aligned frames forward, ~11.1 fps) */
+/* Phase 2: Takeoff (8 torso-aligned frames forward, smooth C1 acceleration into flyOut) */
 .pt-island-egret[data-phase='takeoff'] {
   pointer-events: none;
-  animation: ptEgretTakeoffMove 0.72s cubic-bezier(0.3, 0.06, 0.45, 0.85) forwards;
+  animation: ptEgretTakeoffMove 0.72s cubic-bezier(0.45, 0.05, 0.85, 0.65) forwards;
 }
 
 .pt-island-egret[data-phase='takeoff'] .pt-island-egret__perched {
@@ -1784,7 +1799,7 @@
   animation: ptEgretTakeoffFrames8 0.72s step-end forwards;
 }
 
-/* Phase 3: Fly out right (facing RIGHT via scaleX(-1), travels full viewport width even when panning) */
+/* Phase 3: Fly out right (facing RIGHT via scaleX(-1), velocity-matched to takeoff exit) */
 .pt-island-egret[data-phase='flyOut'] {
   pointer-events: none;
   animation: ptEgretFlyOutRight 3.6s linear forwards;
@@ -1796,8 +1811,8 @@
 
 .pt-island-egret[data-phase='flyOut'] .pt-island-egret__flight {
   opacity: 1;
-  /* Start at wings-down frame 3 (-0.32s) to match takeoff[7] glide seamlessly */
-  animation: ptEgretFlap 0.64s steps(6) -0.32s infinite;
+  /* Start at wings-down frame 3 (-0.30s) to match takeoff[7] glide seamlessly */
+  animation: ptEgretFlap 0.6s steps(6) -0.3s infinite;
 }
 
 /* Phase 4: Away pause */
@@ -1806,10 +1821,10 @@
   opacity: 0;
 }
 
-/* Phase 5: Fly in from far left to approach spot (facing RIGHT via scaleX(-1), maintains glide momentum into landing) */
+/* Phase 5: Fly in from far left to approach spot (linear cruise into landing deceleration) */
 .pt-island-egret[data-phase='flyIn'] {
   pointer-events: none;
-  animation: ptEgretFlyInLeft 4.2s cubic-bezier(0.28, 0.28, 0.72, 0.85) forwards;
+  animation: ptEgretFlyInLeft 4.2s linear forwards;
 }
 
 .pt-island-egret[data-phase='flyIn'] .pt-island-egret__perched {
@@ -1818,13 +1833,13 @@
 
 .pt-island-egret[data-phase='flyIn'] .pt-island-egret__flight {
   opacity: 1;
-  animation: ptEgretFlap 0.72s steps(6) infinite;
+  animation: ptEgretFlap 0.68s steps(6) infinite;
 }
 
-/* Phase 6: Landing flare & touch-down (8 torso-aligned frames reverse + smooth continuous deceleration) */
+/* Phase 6: Landing flare & touch-down (8 torso-aligned frames reverse + smooth C1 deceleration) */
 .pt-island-egret[data-phase='landing'] {
   pointer-events: none;
-  animation: ptEgretLandMove 0.84s cubic-bezier(0.16, 0.64, 0.36, 1) forwards;
+  animation: ptEgretLandMove 0.84s cubic-bezier(0.15, 0.35, 0.55, 0.95) forwards;
 }
 
 .pt-island-egret[data-phase='landing'] .pt-island-egret__perched {
@@ -1890,28 +1905,25 @@
 }
 
 @keyframes ptEgretTakeoffMove {
-  0% { transform: translate3d(0, 0.2vh, 0) scale(1) rotate(4deg); }
-  22% { transform: translate3d(0.7vw, -0.6vh, 0) scale(1) rotate(1deg); }
-  58% { transform: translate3d(2.6vw, -3.1vh, 0) scale(1) rotate(-4deg); }
-  100% { transform: translate3d(4.8vw, -6.2vh, 0) scale(1) rotate(-2deg); }
+  0% { transform: translate3d(0, 0.2vh, 0) scale(1) rotate(3deg); }
+  100% { transform: translate3d(8.6vw, -6.2vh, 0) scale(1) rotate(-2deg); }
 }
 
 @keyframes ptEgretFlyOutRight {
-  0% { transform: translate3d(4.8vw, -6.2vh, 0) scale(1) rotate(-2deg); opacity: 1; }
-  45% { transform: translate3d(52vw, -22vh, 0) scale(0.96) rotate(-3deg); opacity: 1; }
+  0% { transform: translate3d(8.6vw, -6.2vh, 0) scale(1) rotate(-2deg); opacity: 1; }
+  25% { transform: translate3d(34vw, -20vh, 0) scale(0.98) rotate(-3deg); opacity: 1; }
+  60% { transform: translate3d(72vw, -32vh, 0) scale(0.96) rotate(-2.5deg); opacity: 1; }
   100% { transform: translate3d(118vw, -42vh, 0) scale(0.94) rotate(-2deg); opacity: 1; }
 }
 
 @keyframes ptEgretFlyInLeft {
   0% { transform: translate3d(-118vw, -36vh, 0) scale(0.94) rotate(2deg); opacity: 1; }
-  62% { transform: translate3d(-44vw, -18vh, 0) scale(0.97) rotate(1deg); opacity: 1; }
-  100% { transform: translate3d(-5.2vw, -6.8vh, 0) scale(1) rotate(-3deg); opacity: 1; }
+  55% { transform: translate3d(-54vw, -20vh, 0) scale(0.97) rotate(1deg); opacity: 1; }
+  100% { transform: translate3d(-8.6vw, -6.4vh, 0) scale(1) rotate(-3deg); opacity: 1; }
 }
 
 @keyframes ptEgretLandMove {
-  0% { transform: translate3d(-5.2vw, -6.8vh, 0) scale(1) rotate(-3deg); }
-  36% { transform: translate3d(-2.5vw, -3.3vh, 0) scale(1) rotate(-7.5deg); }
-  72% { transform: translate3d(-0.6vw, -0.7vh, 0) scale(1) rotate(-3deg); }
+  0% { transform: translate3d(-8.6vw, -6.4vh, 0) scale(1) rotate(-3deg); }
   100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
 }
 
@@ -2664,7 +2676,12 @@
   height: 9px;
   opacity: 0.82;
   will-change: transform, opacity;
+  transition: opacity 1s ease;
   animation: ptLeafFall linear infinite;
+}
+
+.pt-stage[data-tod='night'] .pt-leaf {
+  display: none;
 }
 
 .pt-leaf--1 { left: 10vw; width: 15px; animation-duration: 14s; animation-delay: -2s; }
@@ -2976,11 +2993,11 @@
 }
 
 .pt-title {
-  margin: 10px 0 12px;
+  margin: 10px 0 11px;
   font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', 'Times New Roman', serif);
-  font-size: clamp(26px, min(2.9vw, 4.8dvh), 42px);
+  font-size: clamp(25px, min(2.75vw, 4.5dvh), 40px);
   font-weight: 500;
-  line-height: 1.14;
+  line-height: 1.15;
   letter-spacing: -0.015em;
   color: var(--pt-ink);
   transition: color 0.55s ease;
@@ -2989,11 +3006,11 @@
 
 .pt-caption {
   margin: 0;
-  max-width: 37.5ch;
+  max-width: 43ch;
   font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', 'Times New Roman', serif);
-  font-size: clamp(14px, min(1.04vw, 1.88dvh), 16.5px);
+  font-size: clamp(13.5px, min(1vw, 1.82dvh), 15.8px);
   font-weight: 400;
-  line-height: 1.66;
+  line-height: 1.68;
   color: #2c2d27;
   transition: color 0.55s ease;
   text-wrap: pretty;
@@ -4082,6 +4099,28 @@
   opacity: 1;
 }
 
+/* Sửa lỗi Xem tĩnh (data-calm='true'): không bị paused ở frame 0% (opacity: 0) khi dựng nhà Cảnh 03 hoặc mở Cảnh 02 */
+.pt-stage[data-calm='true'] .pt-fleet-ship {
+  animation: none !important;
+}
+
+.pt-stage[data-calm='true'] .pt-s3-build-layer.is-entering {
+  animation: none !important;
+  opacity: 1;
+  clip-path: none;
+  transform: none;
+}
+
+.pt-stage[data-calm='true'] .pt-s3-build-dust,
+.pt-stage[data-calm='true'] .pt-s3-craft-fx {
+  display: none;
+}
+
+.pt-stage[data-calm='true'] .pt-s3-smoke {
+  animation: none !important;
+  opacity: 0.72;
+}
+
 /* Repoussoir foreground frame (z: 12, ABOVE front water wave!) shared cleanly with Scene 01 */
 .pt-stage[data-scene='2'] .pt-fg-frame {
   opacity: var(--pt-arrive);
@@ -4209,38 +4248,28 @@
 }
 
 .pt-s3-progress {
-  margin-top: 12px;
-}
-
-.pt-s3-ticks {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 5px;
-}
-
-.pt-s3-tick {
-  width: 14px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--pt-rule-color);
-  opacity: 0.48;
-  transition: background-color 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
-}
-
-.pt-s3-tick.is-filled {
-  background: var(--pt-era-color);
-  opacity: 1;
+  margin-top: 14px;
+  max-width: 43ch;
 }
 
 .pt-s3-build-note {
   margin: 0;
-  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
-  font-size: 12px;
-  font-weight: 500;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 400;
   line-height: 1.5;
   color: var(--pt-era-color);
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
+}
+
+.pt-s3-build-sep {
+  opacity: 0.45;
+  font-style: normal;
 }
 
 .pt-s3-touch-ring {
@@ -4331,19 +4360,19 @@
 }
 
 .pt-s3-build-action {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 0 0 1px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
   border: none;
-  border-bottom: 1px solid currentColor;
   background: transparent;
-  font-family: inherit;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-style: normal;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--pt-ink);
   cursor: pointer;
-  opacity: 0.84;
+  opacity: 0.68;
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
@@ -4468,14 +4497,17 @@
 
 .pt-s3-stilt-glow {
   position: absolute;
-  left: 44%;
-  bottom: 28%;
-  width: 34%;
-  height: 30%;
+  left: 34%;
+  bottom: 24%;
+  width: 44%;
+  height: 36%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 210, 122, 0.78) 0%, rgba(255, 174, 78, 0.25) 48%, rgba(255, 174, 78, 0) 76%);
+  z-index: 4;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 128, 0.86) 0%, rgba(255, 174, 78, 0.34) 48%, rgba(255, 174, 78, 0) 76%);
   opacity: var(--pt-lantern-op, 0);
-  filter: blur(6px);
+  filter: blur(7px);
   transition: opacity 0.65s ease;
   animation: ptLanternBreathe 4.2s ease-in-out infinite alternate;
 }
@@ -4608,16 +4640,28 @@
   filter: brightness(0.56) saturate(0.72) hue-rotate(6deg);
 }
 
-.pt-s3-meadow-egret {
+/* Con cò trắng Cảnh 03 — lật gương ngang để cò bay ngược hướng (sang trái) y hệt cò Cảnh 01 */
+.pt-s3-egret-mirror {
   position: absolute;
   left: 86.8%;
   bottom: 9.8vh;
   width: min(2.7%, 40px);
-  height: auto;
-  z-index: 4;
-  pointer-events: none;
+  z-index: 6;
   transform: translateX(-50%) scaleX(-1);
-  filter: drop-shadow(0 2px 4px rgba(28, 24, 18, 0.18));
+  pointer-events: none;
+}
+
+.pt-s3-meadow-egret {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  pointer-events: none;
+}
+
+.pt-s3-world.is-active .pt-s3-meadow-egret {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* ── Scene 04: 1910 - 1929 Nha Lon Long Son (Authentic 6-Layer 2D Paper-Cut Parallax) ── */
@@ -4659,6 +4703,40 @@
   transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
+/* Quầng sáng ấm áp kiểu hộp đèn giấy cắt (Paper Lightbox) tỏa sau mái Nhà Lớn lúc đêm */
+.pt-s4-night-halo {
+  position: absolute;
+  left: 52%;
+  bottom: 15vh;
+  width: min(74%, 1080px);
+  height: min(44vh, 420px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 56% 52% at 50% 62%,
+    rgba(255, 198, 108, 0.56) 0%,
+    rgba(242, 152, 68, 0.24) 46%,
+    rgba(224, 124, 58, 0.06) 72%,
+    transparent 100%
+  );
+  transition: opacity 1.45s ease, transform 0.8s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-night-halo {
+  opacity: 0.34;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-night-halo {
+  opacity: 0.86;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit .pt-s4-night-halo {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.08);
+}
+
 /* Lớp 2: Hàng cây cổ thụ lệch bất đối xứng tự nhiên */
 .pt-s4-back-woods {
   position: absolute;
@@ -4694,27 +4772,39 @@
   width: min(24%, 345px);
 }
 
-/* Lớp 3: Lầu Cấm 2 tầng & nhà phụ + hàng dừa sau Nhà Thánh (Parallax -9px, mọc lên ở mốc 1929) */
+/* Lớp 3: Lầu Cấm 2 tầng & nhà phụ + hàng dừa — Nhịp 1 Pop-Up Bìa Giấy Thật (ZERO opacity fade!) */
 .pt-s4-pavilions {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  perspective: 1100px;
   transform: translate3d(calc(var(--pt-mx) * -9px), 0, 0);
 }
 
 .pt-s4-pav {
   position: absolute;
   height: auto;
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 1;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  transform: rotateX(90deg);
   filter: brightness(0.95) saturate(0.92) drop-shadow(0 6px 12px rgba(28, 20, 14, 0.2));
-  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 0.72, 0.36, 1), filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+  /* Hạ xuống (1929 → 1910): gập êm không nảy ngược, thu gọn sau cùng (0.22s) */
+  transition:
+    transform 0.46s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0.22s,
+    visibility 0s linear 0.68s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
 .pt-s4-pavilions.is-built .pt-s4-pav {
-  opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
+  transform: rotateX(0deg);
+  transition:
+    transform 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.22) 0s,
+    visibility 0s linear 0s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
 .pt-s4-pav--left {
@@ -4727,44 +4817,123 @@
   right: 12.5%;
   bottom: 22vh;
   width: min(17%, 245px);
+}
+
+.pt-s4-pavilions.is-built .pt-s4-pav--right {
   transition-delay: 0.12s, 0.12s, 0s;
 }
 
-/* Lớp 4: Dãy Nhà Hội & Nhà Khách hai cánh kèm cây hoa sứ cổ thụ (Parallax -10.5px, đứng TRÊN thảm cỏ) */
+/* Lớp 4: Dãy Nhà Hội & Nhà Khách — Nhịp 2 V-fold mở cánh bìa giấy từ sau Nhà Thánh (ZERO fade!) */
 .pt-s4-side-halls {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
+  perspective: 1100px;
   transform: translate3d(calc(var(--pt-mx) * -10.5px), 0, 0);
 }
 
 .pt-s4-side {
   position: absolute;
   height: auto;
-  opacity: 0;
-  transform: translateY(12px);
-  filter: drop-shadow(0 6px 12px rgba(28, 20, 14, 0.22));
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.72, 0.36, 1), filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
-}
-
-.pt-s4-side-halls.is-built .pt-s4-side {
   opacity: 1;
-  transform: translateY(0);
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 6px 12px rgba(28, 20, 14, 0.22));
+  /* Hạ xuống: gập êm nhịp 2 (0.14s) */
+  transition:
+    transform 0.44s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0.14s,
+    visibility 0s linear 0.58s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
 .pt-s4-side--left {
   left: 3.5%;
   bottom: 18.2vh;
   width: min(24.5%, 355px);
-  transition-delay: 0.08s, 0.08s, 0s;
+  transform: translateX(48px) rotateX(90deg);
 }
 
 .pt-s4-side--right {
   right: 1.5%;
   bottom: 18.2vh;
   width: min(25.5%, 368px);
-  transition-delay: 0.16s, 0.16s, 0s;
+  transform: translateX(-48px) rotateX(90deg);
+}
+
+.pt-s4-side-halls.is-built .pt-s4-side {
+  visibility: visible;
+  transform: translateX(0) rotateX(0deg);
+  transition:
+    transform 0.86s cubic-bezier(0.175, 0.885, 0.32, 1.2) 0.34s,
+    visibility 0s linear 0.34s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-side-halls.is-built .pt-s4-side--right {
+  transition-delay: 0.44s, 0.44s, 0s;
+}
+
+.pt-s4-blossom-hit {
+  position: absolute;
+  left: 3.5%;
+  bottom: 24vh;
+  width: min(14%, 210px);
+  height: min(19vh, 180px);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  pointer-events: none;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.pt-s4-world.is-active .pt-s4-side-halls.is-built .pt-s4-blossom-hit {
+  pointer-events: auto;
+}
+
+.pt-s4-petals {
+  position: absolute;
+  left: 3.5%;
+  bottom: 11vh;
+  width: min(22%, 320px);
+  height: min(30vh, 275px);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.pt-s4-petal {
+  position: absolute;
+  top: 10%;
+  width: 11px;
+  height: 7.5px;
+  border-radius: 70% 35% 65% 40% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 26% 52%, #f2c44e 0%, #fffbf2 44%, #efe4cc 100%);
+  box-shadow: 0 1px 3px rgba(32, 24, 14, 0.24);
+  opacity: 0;
+  animation: ptPetalFall 3.3s cubic-bezier(0.28, 0.1, 0.42, 0.95) forwards;
+}
+
+.pt-s4-petal--1 { left: 16%; animation-delay: 0s; animation-duration: 3.1s; }
+.pt-s4-petal--2 { left: 28%; animation-delay: 0.14s; animation-duration: 3.5s; }
+.pt-s4-petal--3 { left: 42%; animation-delay: 0.28s; animation-duration: 3.0s; }
+.pt-s4-petal--4 { left: 22%; animation-delay: 0.44s; animation-duration: 3.4s; }
+.pt-s4-petal--5 { left: 54%; animation-delay: 0.22s; animation-duration: 3.2s; }
+.pt-s4-petal--6 { left: 36%; animation-delay: 0.58s; animation-duration: 3.6s; }
+.pt-s4-petal--7 { left: 12%; animation-delay: 0.72s; animation-duration: 3.3s; }
+.pt-s4-petal--8 { left: 48%; animation-delay: 0.86s; animation-duration: 3.5s; }
+
+@keyframes ptPetalFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); }
+  12% { opacity: 0.95; }
+  45% { transform: translate3d(26px, 78px, 0) rotate(115deg) scale(1); }
+  78% { opacity: 0.88; transform: translate3d(-12px, 154px, 0) rotate(225deg) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(18px, 206px, 0) rotate(310deg) scale(0.85); }
+}
+
+.pt-stage[data-calm='true'] .pt-s4-petals {
+  display: none;
 }
 
 /* Lớp 4b: Nền cỏ sân trong + Sân đất nện giấy xé thủ công rộng thoáng tiền cảnh */
@@ -4795,11 +4964,147 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 76%;
-  object-fit: cover;
-  object-position: center bottom;
+  height: 86%;
+  object-fit: fill;
   filter: saturate(0.94) brightness(0.98) contrast(0.96);
   transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+/* Dải bờ cỏ giấy xé xếp lớp sát đáy (Parallax -28px trượt lệch rõ với sân cát -11px và tường rào -21px) */
+.pt-s4-fg-rim {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -1vh;
+  height: min(9.5vh, 92px);
+  z-index: 7;
+  pointer-events: none;
+  transform: translate3d(calc(var(--pt-mx) * -28px), 0, 0);
+}
+
+.pt-s4-fg-rim__strip {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 58%;
+  object-fit: fill;
+  filter: brightness(0.84) saturate(0.82) contrast(1.02) drop-shadow(0 -3px 7px rgba(20, 16, 10, 0.24));
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-road-prop {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  filter: saturate(0.86) brightness(0.92) drop-shadow(0 3px 5px rgba(24, 18, 12, 0.28));
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-road-prop--rock-l {
+  left: 16%;
+  bottom: 2.2vh;
+  width: clamp(46px, 4.4%, 70px);
+}
+
+.pt-s4-road-prop--rock-r {
+  left: 69%;
+  bottom: 2vh;
+  width: clamp(50px, 4.8%, 76px);
+  transform: scaleX(-1);
+}
+
+.pt-s4-road-prop--reed-r {
+  left: 71.8%;
+  bottom: 3.4vh;
+  width: clamp(34px, 3.2%, 50px);
+  opacity: 0.9;
+}
+
+.pt-s4-gate-spill {
+  position: absolute;
+  left: 24%;
+  bottom: 4.6vh;
+  width: clamp(240px, 31%, 460px);
+  height: 15.5vh;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse 58% 66% at 50% 22%,
+    rgba(255, 214, 122, 0.8) 0%,
+    rgba(248, 168, 72, 0.38) 46%,
+    rgba(242, 138, 48, 0.1) 70%,
+    transparent 86%
+  );
+  filter: blur(9px);
+  transition: opacity 1.1s ease, transform 0.7s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-world[data-s4-stage='1'] .pt-s4-gate-spill {
+  opacity: 0.48;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-world[data-s4-stage='1'] .pt-s4-gate-spill {
+  opacity: 0.92;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit[data-s4-stage='1'] .pt-s4-gate-spill {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.16);
+}
+
+/* Ánh đèn ấm dịu hắt trong hiên Lầu Cấm & 2 dãy Nhà Hội vào ban đêm */
+.pt-s4-aux-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 3;
+  mix-blend-mode: screen;
+  filter: blur(11px);
+  opacity: 0;
+  transition: opacity 1.25s ease;
+  background: radial-gradient(
+    ellipse 58% 60% at 50% 55%,
+    rgba(255, 208, 118, 0.72) 0%,
+    rgba(246, 158, 66, 0.32) 48%,
+    transparent 80%
+  );
+}
+
+.pt-s4-aux-glow--pav-l {
+  left: 28.5%;
+  bottom: 26vh;
+  width: min(14%, 195px);
+  height: 10vh;
+}
+
+.pt-s4-aux-glow--side-l {
+  left: 7%;
+  bottom: 20.5vh;
+  width: min(16%, 220px);
+  height: 9vh;
+}
+
+.pt-s4-aux-glow--side-r {
+  right: 4.5%;
+  bottom: 20.5vh;
+  width: min(16%, 220px);
+  height: 9vh;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-pavilions.is-built .pt-s4-aux-glow,
+.pt-stage[data-tod='dusk'] .pt-s4-side-halls.is-built .pt-s4-aux-glow {
+  opacity: 0.32;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-pavilions.is-built .pt-s4-aux-glow,
+.pt-stage[data-tod='night'] .pt-s4-side-halls.is-built .pt-s4-aux-glow {
+  opacity: 0.78;
 }
 
 /* Lớp 5: Nhà Thánh bề thế lệch phải (Quy tắc 1/3), chân đứng vững trên mặt sân */
@@ -4808,14 +5113,15 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
+  perspective: 960px;
   transform: translate3d(calc(var(--pt-mx) * -14px), 0, 0);
 }
 
 .pt-s4-nha-thanh {
   position: absolute;
-  left: 56%;
+  left: 60%;
   bottom: 18.2vh;
-  width: min(44%, 630px);
+  width: min(40%, 580px);
   transform: translateX(-50%);
   pointer-events: none;
   cursor: pointer;
@@ -4823,23 +5129,229 @@
 
 .pt-s4-censer {
   position: absolute;
-  left: 39.6%;
-  bottom: 18.2vh;
-  width: clamp(44px, 4.4%, 64px);
+  left: 37.2%;
+  bottom: 18.8vh;
+  width: clamp(52px, 5%, 72px);
   z-index: 6;
-  transform: translate3d(-50%, 8px, 0);
-  opacity: 0;
+  opacity: 1;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  transform: translateX(-50%) rotateX(90deg);
   pointer-events: none;
   filter: drop-shadow(0 4px 8px rgba(24, 18, 12, 0.28));
-  transition: opacity 0.75s ease 0.18s, transform 0.75s cubic-bezier(0.22, 0.72, 0.36, 1) 0.18s, filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+  /* Hạ xuống: gập gọn đầu tiên (0s) không nảy ngược */
+  transition:
+    transform 0.34s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    visibility 0s linear 0.34s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
 .pt-s4-censer.is-built {
+  visibility: visible;
+  transform: translateX(-50%) rotateX(0deg);
+  transition:
+    transform 0.72s cubic-bezier(0.175, 0.885, 0.32, 1.24) 1.02s,
+    visibility 0s linear 1.02s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-world.is-active .pt-s4-censer.is-built {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pt-s4-censer-halo {
+  position: absolute;
+  left: 34%;
+  top: 4%;
+  width: 68px;
+  height: 48px;
+  transform: translateX(-50%) scale(0.7);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 198, 96, 0.52) 0%,
+    rgba(255, 132, 46, 0.24) 48%,
+    rgba(255, 120, 40, 0) 78%
+  );
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.6s ease;
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-censer-halo {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0);
+  transform: translateX(-50%) scale(1.1);
+}
+
+.pt-s4-incense-sticks {
+  position: absolute;
+  left: 34%;
+  bottom: 78%;
+  width: 20px;
+  height: 19px;
+  transform: translateX(-50%) translateY(6px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.pt-s4-incense-sticks i {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 17px;
+  border-radius: 1px;
+  background: linear-gradient(to top, #7b4528 0%, #b57449 78%, #d8b58a 100%);
+  transform-origin: center bottom;
+}
+
+.pt-s4-incense-sticks i:nth-child(1) {
+  height: 15px;
+  transform: rotate(-13deg);
+}
+
+.pt-s4-incense-sticks i:nth-child(3) {
+  height: 15px;
+  transform: rotate(13deg);
+}
+
+.pt-s4-incense-sticks i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, #fff3b0 0%, #ff7b24 55%, #d9381e 100%);
+  box-shadow: 0 0 8px 3px rgba(255, 118, 36, 0.92), 0 0 16px 5px rgba(255, 168, 72, 0.48);
+  animation: ptEmberPulse 1.4s ease-in-out infinite alternate;
+}
+
+.pt-s4-incense-sticks i:nth-child(2)::before {
+  animation-delay: -0.5s;
+}
+
+.pt-s4-incense-sticks i:nth-child(3)::before {
+  animation-delay: -0.9s;
+}
+
+@keyframes ptEmberPulse {
+  0% { transform: translateX(-50%) scale(0.88); opacity: 0.86; }
+  100% { transform: translateX(-50%) scale(1.22); opacity: 1; }
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense-sticks {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense {
+  transform: translateX(-50%) scale(1.5, 1.75);
+  transition: transform 0.65s ease;
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense__wisp {
+  background: radial-gradient(circle, rgba(255, 251, 240, 0.78) 0%, rgba(246, 238, 222, 0.34) 44%, rgba(244, 238, 224, 0) 76%);
+  filter: blur(3.5px);
+}
+
+/* Dải khói hương uốn lượn S-curve nối liền 1 nét vẽ chữ "Bình an" bằng chính sợi khói rồi tan vào trời */
+.pt-s4-smoke-ribbon {
+  position: absolute;
+  left: 16%;
+  bottom: 72%;
+  width: clamp(310px, 31vw, 480px);
+  height: clamp(200px, 28.5vh, 285px);
+  pointer-events: none;
+  z-index: 9;
+  overflow: visible;
+  animation: ptSmokeRibbonDrift 6.4s ease-out forwards;
+}
+
+.pt-s4-smoke-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pt-s4-smoke-trail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.pt-s4-smoke-trail--soft {
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 14;
+}
+
+.pt-s4-smoke-trail--core {
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 3.1;
+}
+
+.pt-s4-smoke-accent {
+  fill: none;
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.pt-s4-smoke-puff {
+  fill: rgba(132, 114, 92, 0.44);
+  opacity: 0;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-smoke-trail--soft,
+.pt-stage[data-tod='night'] .pt-s4-smoke-trail--core,
+.pt-stage[data-tod='night'] .pt-s4-smoke-accent {
+  stroke: url(#ptSmokeGradNight);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-smoke-puff {
+  fill: rgba(255, 244, 218, 0.56);
+}
+
+@keyframes ptSmokeRibbonDrift {
+  0% { transform: translate3d(0, 6px, 0) scale(0.98); }
+  55% { transform: translate3d(6px, -6px, 0) scale(1); }
+  100% { transform: translate3d(20px, -28px, 0) scale(1.04); }
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-ribbon {
+  animation: none;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-trail,
+.pt-stage[data-calm='true'] .pt-s4-smoke-accent {
+  stroke-dashoffset: 0 !important;
+  opacity: 0.56 !important;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-puff {
+  display: none;
 }
 
 .pt-s4-censer img {
+  position: relative;
+  z-index: 2;
   display: block;
   width: 100%;
   height: auto;
@@ -4882,23 +5394,104 @@
 .pt-s4-hall-glow,
 .pt-s4-gate-glow {
   position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 12%;
-  height: 36%;
-  border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 60%, rgba(255, 212, 126, 0.78) 0%, rgba(255, 176, 82, 0.26) 52%, rgba(255, 176, 82, 0) 78%);
-  opacity: var(--pt-lantern-op, 0);
-  filter: blur(8px);
-  transition: opacity 0.65s ease;
+  border-radius: 50%;
+  z-index: 3;
+  mix-blend-mode: screen;
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity 1.2s ease, transform 0.7s ease;
   animation: ptLanternBreathe 4.8s ease-in-out infinite alternate;
+}
+
+.pt-s4-hall-glow {
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  height: 36%;
+  background: radial-gradient(
+    ellipse 54% 64% at 50% 56%,
+    rgba(255, 224, 142, 0.92) 0%,
+    rgba(250, 178, 84, 0.52) 48%,
+    rgba(244, 146, 58, 0) 80%
+  );
+}
+
+.pt-s4-gate-glow {
+  left: 28%;
+  right: 28%;
+  bottom: 12%;
+  height: 44%;
+  background: radial-gradient(
+    ellipse 52% 62% at 50% 54%,
+    rgba(255, 224, 146, 0.88) 0%,
+    rgba(248, 174, 82, 0.45) 52%,
+    rgba(244, 146, 58, 0) 82%
+  );
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-hall-glow,
+.pt-stage[data-tod='dusk'] .pt-s4-gate-glow {
+  opacity: 0.44;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-hall-glow,
+.pt-stage[data-tod='night'] .pt-s4-gate-glow {
+  opacity: 0.9;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit .pt-s4-hall-glow,
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit .pt-s4-gate-glow {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Đèn lồng giấy đỏ-vàng treo dưới mái hiên Nhà Thánh & 2 bên Cổng Tam Quan */
+.pt-s4-eaves-lanterns,
+.pt-s4-gate-lanterns {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-eaves-lanterns,
+.pt-stage[data-tod='dusk'] .pt-s4-gate-lanterns {
+  opacity: 0.58;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-eaves-lanterns,
+.pt-stage[data-tod='night'] .pt-s4-gate-lanterns {
+  opacity: 1;
+}
+
+.pt-s4-lantern {
+  position: absolute;
+  width: 7px;
+  height: 10px;
+  border-radius: 45% 45% 42% 42%;
+  background: radial-gradient(circle at 50% 45%, #fff5cc 0%, #ffbe5c 45%, #d64e2c 92%);
+  box-shadow: 0 0 12px 4px rgba(255, 186, 86, 0.72), 0 0 28px 10px rgba(244, 134, 52, 0.34);
+  animation: ptLampFlicker 3.2s ease-in-out infinite alternate;
+}
+
+.pt-s4-lantern--1 { left: 26%; bottom: 38%; animation-delay: -0.4s; }
+.pt-s4-lantern--2 { left: 42%; bottom: 38%; animation-delay: -1.3s; }
+.pt-s4-lantern--3 { left: 58%; bottom: 38%; animation-delay: -2.1s; }
+.pt-s4-lantern--4 { left: 74%; bottom: 38%; animation-delay: -0.9s; }
+.pt-s4-lantern--gl { left: 41%; bottom: 44%; width: 6px; height: 8.5px; animation-delay: -0.6s; }
+.pt-s4-lantern--gr { left: 57%; bottom: 44%; width: 6px; height: 8.5px; animation-delay: -1.8s; }
+
+.pt-stage[data-calm='true'] .pt-s4-lantern {
+  animation: none;
 }
 
 .pt-s4-incense {
   position: absolute;
-  left: 50%;
-  bottom: 34%;
+  left: 34%;
+  bottom: 52%;
   width: 44px;
   height: 110px;
   transform: translateX(-50%);
@@ -4913,15 +5506,21 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(244, 238, 224, 0.36) 0%, rgba(244, 238, 224, 0) 72%);
-  filter: blur(4px);
+  background: radial-gradient(circle, rgba(250, 244, 232, 0.5) 0%, rgba(244, 238, 224, 0) 74%);
+  filter: blur(3.5px);
   animation: ptSmokeRise 8.4s ease-out infinite;
 }
 
 .pt-s4-incense__wisp--2 {
   width: 18px;
   height: 18px;
-  animation-delay: -4.2s;
+  animation-delay: -2.8s;
+}
+
+.pt-s4-incense__wisp--3 {
+  width: 16px;
+  height: 16px;
+  animation-delay: -5.6s;
 }
 
 /* Chuyển sáng/tối mượt đồng bộ cho toàn bộ cảnh vật xung quanh khi đổi buổi */
@@ -4961,30 +5560,30 @@
 }
 
 .pt-stage[data-tod='night'] .pt-fleet-ship--hero .pt-ship-rocker img {
-  filter: brightness(1.12) contrast(1.06) drop-shadow(0 -2px 6px rgba(224, 238, 255, 0.28));
+  filter: brightness(0.76) contrast(1.08) saturate(0.86) drop-shadow(0 -2px 8px rgba(208, 228, 250, 0.24));
 }
 
 .pt-stage[data-tod='night'] .pt-s3-foothill-slope {
-  filter: brightness(0.52) saturate(0.68) hue-rotate(6deg) contrast(1.04);
+  filter: brightness(0.46) saturate(0.64) hue-rotate(8deg) contrast(1.06);
 }
 
 .pt-stage[data-tod='night'] .pt-s3-shore-plane .pt-s3-shore-strip,
 .pt-stage[data-tod='night'] .pt-s3-vtree,
 .pt-stage[data-tod='night'] .pt-s3-tiny-jetty {
-  filter: brightness(0.74) saturate(0.8) hue-rotate(4deg);
+  filter: brightness(0.58) saturate(0.74) hue-rotate(6deg);
 }
 
 .pt-stage[data-tod='night'] .pt-s3-meadow-egret {
-  filter: brightness(1.18) drop-shadow(0 0 9px rgba(232, 242, 255, 0.45));
+  filter: brightness(0.96) drop-shadow(0 0 8px rgba(224, 238, 255, 0.38));
 }
 
 .pt-stage[data-tod='night'] .pt-s3-house-stack,
 .pt-stage[data-tod='night'] .pt-s3-builders img {
-  filter: brightness(1.03) contrast(1.06) saturate(0.96) sepia(0.1) drop-shadow(0 -1.5px 6px rgba(255, 210, 136, 0.3));
+  filter: brightness(0.82) contrast(1.08) saturate(0.96) sepia(0.08) drop-shadow(0 -1.5px 8px rgba(255, 204, 124, 0.34));
 }
 
 .pt-stage[data-tod='night'] .pt-s3-salt-cluster img {
-  filter: brightness(1.08) saturate(0.78) drop-shadow(0 -1px 8px rgba(218, 236, 255, 0.4));
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg) drop-shadow(0 -1px 6px rgba(196, 220, 248, 0.28));
 }
 
 .pt-stage[data-tod='night'] .pt-s3-touch-hint {
@@ -5104,6 +5703,8 @@
 .pt-stage[data-tod='dusk'] .pt-s4-foothill-img,
 .pt-stage[data-tod='dusk'] .pt-s4-garden-strip,
 .pt-stage[data-tod='dusk'] .pt-s4-village-road,
+.pt-stage[data-tod='dusk'] .pt-s4-fg-rim__strip,
+.pt-stage[data-tod='dusk'] .pt-s4-road-prop,
 .pt-stage[data-tod='dusk'] .pt-s4-pav,
 .pt-stage[data-tod='dusk'] .pt-s4-side,
 .pt-stage[data-tod='dusk'] .pt-s4-censer,
@@ -5113,55 +5714,69 @@
 }
 
 .pt-stage[data-tod='night'] .pt-s4-foothill-img {
-  filter: brightness(0.5) saturate(0.68) hue-rotate(8deg) contrast(1.04);
+  filter: brightness(0.46) saturate(0.64) hue-rotate(8deg) contrast(1.06);
 }
 
 .pt-stage[data-tod='night'] .pt-s4-garden-strip,
 .pt-stage[data-tod='night'] .pt-s4-village-road,
+.pt-stage[data-tod='night'] .pt-s4-fg-rim__strip,
+.pt-stage[data-tod='night'] .pt-s4-road-prop,
 .pt-stage[data-tod='night'] .pt-s4-tree {
-  filter: brightness(0.64) saturate(0.76) hue-rotate(8deg);
+  filter: brightness(0.56) saturate(0.74) hue-rotate(8deg);
 }
 
-.pt-stage[data-tod='night'] .pt-s4-wall-seg,
+.pt-stage[data-tod='night'] .pt-s4-wall-seg {
+  filter: brightness(0.62) saturate(0.8) hue-rotate(6deg) contrast(1.05);
+}
+
 .pt-stage[data-tod='night'] .pt-s4-censer {
-  filter: brightness(0.8) saturate(0.86) hue-rotate(6deg) drop-shadow(0 -1.5px 6px rgba(255, 214, 146, 0.24));
+  filter: brightness(0.95) saturate(0.95) drop-shadow(0 0 8px rgba(255, 194, 102, 0.36));
 }
 
 .pt-stage[data-tod='night'] .pt-s4-pav,
 .pt-stage[data-tod='night'] .pt-s4-side {
-  filter: brightness(0.78) saturate(0.85) hue-rotate(6deg) drop-shadow(0 -1.5px 7px rgba(216, 232, 252, 0.22));
+  filter: brightness(0.66) saturate(0.84) contrast(1.06) drop-shadow(0 6px 12px rgba(10, 14, 22, 0.42));
 }
 
 .pt-stage[data-tod='night'] .pt-s4-nha-thanh img,
 .pt-stage[data-tod='night'] .pt-s4-tam-quan img {
-  filter: brightness(1.03) contrast(1.06) saturate(0.98) drop-shadow(0 -2px 9px rgba(255, 208, 128, 0.34));
+  filter: brightness(0.86) contrast(1.1) saturate(1.06) sepia(0.08) drop-shadow(0 -2px 14px rgba(255, 196, 104, 0.44));
 }
 
-/* Lớp 5: Tường rào giấy cắt vôi kem + Cổng Tam Quan lệch trái tiền cảnh (Parallax trượt nhanh hơn Nhà Thánh) */
+.pt-s4-fg-left img,
+.pt-s4-fg-right img {
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-fg-left img,
+.pt-stage[data-tod='dusk'] .pt-s4-fg-right img {
+  filter: sepia(0.16) brightness(0.86);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-fg-left img,
+.pt-stage[data-tod='night'] .pt-s4-fg-right img {
+  filter: brightness(0.46) saturate(0.68) hue-rotate(8deg);
+}
+
+/* Lớp 5: Tường rào giấy cắt trải mở từ Cổng Tam Quan + Cổng bật Pop-Up — Nhịp 3 (+0.70s) */
 .pt-s4-gate-plane {
   position: absolute;
   inset: 0;
   z-index: 6;
   pointer-events: none;
+  perspective: 960px;
   transform: translate3d(calc(var(--pt-mx) * -21px), 0, 0);
 }
 
 .pt-s4-wall-line {
   position: absolute;
-  left: -6%;
-  right: -6%;
+  left: 0;
+  right: 0;
   bottom: 13.4vh;
   height: clamp(54px, 7.6vh, 86px);
   z-index: 1;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.72s ease, transform 0.72s cubic-bezier(0.22, 0.72, 0.36, 1);
-  pointer-events: none;
-}
-
-.pt-s4-wall-line.is-built {
   opacity: 1;
-  transform: translateY(0);
+  pointer-events: none;
 }
 
 .pt-s4-wall-seg {
@@ -5172,41 +5787,100 @@
   background-repeat: repeat-x;
   background-size: auto 100%;
   filter: drop-shadow(0 4px 8px rgba(24, 18, 12, 0.22));
-  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+  /* Hạ xuống: tường rào thu gọn mượt về Cổng đầu tiên (0.36s) */
+  transition:
+    clip-path 0.36s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
 }
 
+/* Neo khớp tuyệt đối theo đúng công thức width của Cổng Tam Quan (min(21%, 302px)) trên mọi cỡ màn hình */
+.pt-s4-wall-line.is-built .pt-s4-wall-seg {
+  transition:
+    clip-path 0.88s cubic-bezier(0.24, 0.88, 0.32, 1) 0.82s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+/* Neo khớp tuyệt đối sâu vào sau trụ Cổng Tam Quan (z-index 2 > tường z-index 1) để không bao giờ hở khe trên mọi cỡ màn hình */
 .pt-s4-wall-seg--l {
-  left: 0;
-  width: 24.8%;
+  left: -6%;
+  right: calc(76% + min(9.35%, 134px));
   background-position: right bottom;
+  clip-path: inset(0 0 0 100%);
 }
 
 .pt-s4-wall-seg--r {
-  left: 34.4%;
-  right: 0;
+  left: calc(24% + min(9.35%, 134px));
+  right: -6%;
   background-position: left bottom;
+  clip-path: inset(0 100% 0 0);
+}
+
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--l,
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--r {
+  clip-path: inset(0 0 0 0);
 }
 
 .pt-s4-tam-quan {
   position: absolute;
-  left: 28%;
+  left: 24%;
   bottom: 13vh;
   width: min(21%, 302px);
   z-index: 2;
-  opacity: 0;
-  transform: translate3d(-50%, 12px, 0);
+  opacity: 1;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  transform: translateX(-50%) rotateX(90deg);
   pointer-events: none;
-  transition: opacity 0.72s ease, transform 0.72s cubic-bezier(0.22, 0.72, 0.36, 1);
-  cursor: pointer;
+  /* Hạ xuống: gập êm ngay sau tường rào (0.08s) */
+  transition:
+    transform 0.42s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0.08s,
+    visibility 0s linear 0.5s;
 }
 
 .pt-s4-tam-quan.is-built {
+  visibility: visible;
+  transform: translateX(-50%) rotateX(0deg);
+  transition:
+    transform 0.82s cubic-bezier(0.175, 0.885, 0.32, 1.24) 0.7s,
+    visibility 0s linear 0.7s;
+}
+
+/* Khi bật Xem tĩnh: tắt bật nảy 3D, hiện/ẩn êm nhẹ đúng trạng thái 1910 ↔ 1929 */
+.pt-stage[data-calm='true'] .pt-s4-pav,
+.pt-stage[data-calm='true'] .pt-s4-side,
+.pt-stage[data-calm='true'] .pt-s4-censer,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan,
+.pt-stage[data-calm='true'] .pt-s4-wall-line {
+  opacity: 0;
+  visibility: hidden;
+  transform: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s, filter 1.45s ease;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-censer,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan {
+  transform: translateX(-50%);
+}
+
+.pt-stage[data-calm='true'] .pt-s4-pavilions.is-built .pt-s4-pav,
+.pt-stage[data-calm='true'] .pt-s4-side-halls.is-built .pt-s4-side,
+.pt-stage[data-calm='true'] .pt-s4-censer.is-built,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan.is-built,
+.pt-stage[data-calm='true'] .pt-s4-wall-line.is-built {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0);
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s linear 0s, filter 1.45s ease;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-wall-seg--l,
+.pt-stage[data-calm='true'] .pt-s4-wall-seg--r {
+  clip-path: inset(0 0 0 0);
+  transition: filter 1.45s ease;
 }
 
 .pt-s4-world.is-active .pt-s4-tam-quan.is-built {
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .pt-s4-nha-thanh.is-tapped,
@@ -5246,20 +5920,38 @@
   animation: ptTreeSwayAlt 6.8s ease-in-out infinite alternate;
 }
 
+.pt-s4-timeline {
+  margin-top: 14px;
+  max-width: 43ch;
+}
+
 .pt-s4-stage-note {
-  margin: 10px 0 0;
-  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--pt-era-color);
-  letter-spacing: 0.01em;
+  margin: 5px 0 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pt-ink-soft);
+  opacity: 0.86;
 }
 
 .pt-s4-milestones {
-  margin-top: 10px;
+  margin-top: 0;
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+}
+
+.pt-s4-ms-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-s4-ms-slash {
+  font-size: 11px;
+  color: var(--pt-rule-color);
+  opacity: 0.65;
 }
 
 .pt-s4-ms-btn {
@@ -5410,6 +6102,152 @@
 .pt-overlay[data-tod='night'] .pt-help-btn.is-active {
   color: #f3c88e;
   background: rgba(243, 200, 142, 0.14);
+}
+
+/* ── Ghi chú lề sách (Curator's Marginalia) — thống nhất toàn bộ 4 cảnh: không khung hộp, có lớp sương cùng tông bầu trời làm dịu mây phía sau ── */
+.pt-hotspot-card {
+  position: fixed;
+  top: clamp(114px, 15.5vh, 166px);
+  right: clamp(26px, 4.2vw, 66px);
+  z-index: 36;
+  width: min(calc(100vw - 48px), 322px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #1f1e19;
+  isolation: isolate;
+  animation: ptCardIn 0.28s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+/* Lớp sương khí trời vô hình tỏa mềm sau chữ — không lộ mép khung, làm dịu hẳn mây giấy cắt phía sau */
+.pt-hotspot-card::before {
+  content: '';
+  position: absolute;
+  inset: -34px -48px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(244, 238, 224, 0.86) 0%,
+    rgba(244, 238, 224, 0.56) 46%,
+    rgba(244, 238, 224, 0) 78%
+  );
+  filter: blur(12px);
+}
+
+.pt-overlay[data-tod='dusk'] .pt-hotspot-card::before {
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(228, 174, 122, 0.88) 0%,
+    rgba(228, 174, 122, 0.56) 46%,
+    rgba(228, 174, 122, 0) 78%
+  );
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card {
+  color: #f4eddc;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card::before {
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(16, 26, 40, 0.86) 0%,
+    rgba(16, 26, 40, 0.54) 48%,
+    rgba(16, 26, 40, 0) 78%
+  );
+}
+
+@keyframes ptCardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pt-hotspot-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.pt-hotspot-card__era {
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c422b;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card__era {
+  color: #e6bf7c;
+}
+
+.pt-hotspot-card__close {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.62;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.pt-hotspot-card__close:hover {
+  opacity: 1;
+  color: #9c422b;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card__close:hover {
+  color: #e6bf7c;
+}
+
+.pt-hotspot-card__title {
+  margin: 0 0 7px;
+  font-family: var(--font-serif, 'Newsreader', 'Cormorant Garamond', Georgia, serif);
+  font-size: 20.5px;
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+
+.pt-hotspot-card__detail {
+  margin: 0;
+  font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', Georgia, serif);
+  font-size: 14.2px;
+  line-height: 1.66;
+  opacity: 0.94;
+  text-wrap: pretty;
+}
+
+@media (max-width: 767px) {
+  .pt-hotspot-card {
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 84px;
+    width: auto;
+    padding: 15px 17px;
+    border: 1px solid rgba(92, 74, 54, 0.2);
+    background: rgba(245, 238, 224, 0.96);
+  }
+
+  .pt-hotspot-card::before {
+    display: none;
+  }
+
+  .pt-overlay[data-tod='night'] .pt-hotspot-card {
+    border-color: rgba(235, 218, 184, 0.18);
+    background: rgba(22, 32, 44, 0.95);
+  }
 }
 
 .pt-stage-loader {

@@ -18,6 +18,8 @@ const SceneSettlement = memo(function SceneSettlement({
   prevStep = 0,
   isBuilding = false,
   isLit = false,
+  egretPhase = 'idle',
+  onEgretTap,
   onBuildStep,
   onToggleLight,
 }) {
@@ -67,7 +69,32 @@ const SceneSettlement = memo(function SceneSettlement({
         <span className="pt-s3-shore-reflection" aria-hidden="true" />
         <img className="pt-s3-tiny-jetty" src={`${ASSET_BASE}/c3-tiny-jetty.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
         <img className="pt-s3-jetty-reeds" src={`${ASSET_BASE}/c1-reeds-mid-l.webp`} alt="" aria-hidden="true" decoding="async" />
-        <img className="pt-s3-meadow-egret" src={`${ASSET_BASE}/c1-egret-perched.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
+        <div className="pt-s3-egret-mirror">
+          <div
+            className="pt-island-egret pt-s3-meadow-egret"
+            data-phase={egretPhase}
+            data-cursor="touch"
+            role="button"
+            tabIndex={active ? 0 : -1}
+            aria-label="Cò trắng ven bãi muối — chạm để cò bay lên"
+            onClick={onEgretTap}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (typeof onEgretTap === 'function') onEgretTap(e);
+              }
+            }}
+          >
+            <img
+              className="pt-island-egret__perched"
+              src={`${ASSET_BASE}/c1-egret-perched.webp?v=3`}
+              alt=""
+              decoding="async"
+            />
+            <span className="pt-island-egret__takeoff" aria-hidden="true" />
+            <span className="pt-island-egret__flight" aria-hidden="true" />
+          </div>
+        </div>
         <div
           className={`pt-s3-stilt-house${isDone ? ' is-complete' : ' is-building'}`}
           data-cursor="touch"

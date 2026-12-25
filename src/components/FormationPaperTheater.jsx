@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { viHeading, viText } from '../shared/viTypography';
@@ -114,13 +114,31 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   const [s3StartTod, setS3StartTod] = useState('day');
   const [s3CelebrateKey, setS3CelebrateKey] = useState(0);
   const s3BuildTimerRef = useRef(0);
-  const [s4Stage, setS4Stage] = useState(1);
+  const [s4Stage, setS4Stage] = useState(0);
   const s4TimerRef = useRef(0);
   const [egretPhase, setEgretPhase] = useState('idle');
   const egretPhaseRef = useRef('idle');
   const egretTimersRef = useRef([]);
+  const [s3EgretPhase, setS3EgretPhase] = useState('idle');
+  const s3EgretPhaseRef = useRef('idle');
+  const s3EgretTimersRef = useRef([]);
   const [tod, setTod] = useState('day');
   const [isStageReady, setIsStageReady] = useState(false);
+  const [openHotspotId, setOpenHotspotId] = useState(null);
+  const openHotspotIdRef = useRef(null);
+  openHotspotIdRef.current = openHotspotId;
+  const hotspotsById = useMemo(() => {
+    const map = {};
+    (storyData?.hotspots || []).forEach((h) => {
+      if (h?.id) map[h.id] = h;
+    });
+    return map;
+  }, [storyData]);
+  const openHotspot = openHotspotId ? hotspotsById[openHotspotId] || null : null;
+  const toggleHotspot = useCallback((id) => {
+    if (!id) return;
+    setOpenHotspotId((prev) => (prev === id ? null : id));
+  }, []);
   const [litScenes, setLitScenes] = useState({ s2: false, s3: false, s4: false });
   const toggleSceneLight = useCallback((key) => {
     if (todRef.current !== 'night' && todRef.current !== 'dusk') return;
@@ -232,6 +250,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     playSfx,
     playFishSplash,
     playWingFlaps,
+    playPaperPopupSequence,
+    playPaperFoldDownSequence,
+    playTempleChime,
   } = usePaperAudio(sceneIdxRef, todRef, calmModeRef);
 
   const toggleCalmMode = useCallback(() => {
@@ -322,8 +343,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && typeof onClose === 'function') {
-        onClose();
+      if (e.key === 'Escape') {
+        if (openHotspotIdRef.current) {
+          setOpenHotspotId(null);
+          return;
+        }
+        if (typeof onClose === 'function') onClose();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
         goScene((c) => c + 1);
@@ -347,19 +372,22 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       window.clearTimeout(s4TimerRef.current);
       s4TimerRef.current = 0;
     }
-    if (sceneIdx !== 3) return undefined;
+    if (sceneIdx !== 3) {
+      // Đưa sẵn về mốc 1910 khi đang ở cảnh khác để lần sau mở Cảnh 04 chỉ bật dựng lên (không bị ụp xuống)
+      setS4Stage(calmModeRef.current ? 1 : 0);
+      return undefined;
+    }
 
     if (calmModeRef.current) {
       setS4Stage(1);
       return undefined;
     }
 
-    setS4Stage(0);
     s4TimerRef.current = window.setTimeout(() => {
       s4TimerRef.current = 0;
       setS4Stage(1);
-      playSfx('timber', 0.2);
-    }, 1150);
+      playPaperPopupSequence();
+    }, 950);
 
     return () => {
       if (s4TimerRef.current) {
@@ -367,7 +395,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         s4TimerRef.current = 0;
       }
     };
-  }, [sceneIdx, playSfx]);
+  }, [sceneIdx, playPaperPopupSequence]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -860,16 +888,52 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       pulseClass(ship.querySelector('.pt-ship-ripple'), 'is-active');
       if (ship.classList.contains('pt-fleet-ship--hero')) {
         toggleSceneLight('s2');
+        toggleHotspot('hs-ghe-sam');
       }
       playSfx('boat', 0.36);
     },
-    [playSfx, toggleSceneLight]
+    [playSfx, toggleSceneLight, toggleHotspot]
   );
 
   const clearEgretTimers = useCallback(() => {
     egretTimersRef.current.forEach((id) => window.clearTimeout(id));
     egretTimersRef.current = [];
   }, []);
+
+  const clearS3EgretTimers = useCallback(() => {
+    s3EgretTimersRef.current.forEach((id) => window.clearTimeout(id));
+    s3EgretTimersRef.current = [];
+  }, []);
+
+  const triggerS3EgretFlight = useCallback(() => {
+    if (s3EgretPhaseRef.current !== 'idle' || calmModeRef.current || sceneIdxRef.current !== 2) {
+      return;
+    }
+    clearS3EgretTimers();
+    const setPhase = (phase) => {
+      s3EgretPhaseRef.current = phase;
+      setS3EgretPhase(phase);
+    };
+    setPhase('prep');
+    s3EgretTimersRef.current = [
+      window.setTimeout(() => {
+        setPhase('takeoff');
+        playWingFlaps({ count: 6, interval: 0.25, baseGain: 0.24, fadeOut: true });
+      }, 240),
+      window.setTimeout(() => setPhase('flyOut'), 960),
+      window.setTimeout(() => setPhase('away'), 4560),
+      window.setTimeout(() => setPhase('flyIn'), 7560),
+      window.setTimeout(() => {
+        setPhase('landing');
+        playWingFlaps({ count: 3, interval: 0.28, baseGain: 0.12, fadeOut: true });
+      }, 11760),
+      window.setTimeout(() => setPhase('settle'), 12600),
+      window.setTimeout(() => {
+        s3EgretTimersRef.current = [];
+        setPhase('idle');
+      }, 12940),
+    ];
+  }, [clearS3EgretTimers, playWingFlaps]);
 
   const triggerEgretFlight = useCallback(() => {
     if (egretPhaseRef.current !== 'idle' || calmModeRef.current || sceneIdxRef.current !== 0) {
@@ -903,18 +967,37 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
   useEffect(() => {
     panTargetRef.current = 0;
+    setOpenHotspotId(null);
     if (sceneIdx !== 0) {
       clearEgretTimers();
       egretPhaseRef.current = 'idle';
       setEgretPhase('idle');
       return undefined;
     }
-    const img = new Image();
-    img.src = `${ASSET_BASE}/c1-egret-takeoff-8f.webp?v=2`;
+    const imgTakeoff = new Image();
+    imgTakeoff.src = `${ASSET_BASE}/c1-egret-takeoff-8f.webp?v=2`;
+    const imgFlight = new Image();
+    imgFlight.src = `${ASSET_BASE}/c1-egret-flight-6f.webp`;
     return () => {
       clearEgretTimers();
     };
   }, [sceneIdx, clearEgretTimers]);
+
+  useEffect(() => {
+    if (sceneIdx !== 2) {
+      clearS3EgretTimers();
+      s3EgretPhaseRef.current = 'idle';
+      setS3EgretPhase('idle');
+      return undefined;
+    }
+    const imgTakeoff = new Image();
+    imgTakeoff.src = `${ASSET_BASE}/c1-egret-takeoff-8f.webp?v=2`;
+    const imgFlight = new Image();
+    imgFlight.src = `${ASSET_BASE}/c1-egret-flight-6f.webp`;
+    return () => {
+      clearS3EgretTimers();
+    };
+  }, [sceneIdx, clearS3EgretTimers]);
 
   useEffect(() => {
     if (calmMode && egretPhaseRef.current !== 'idle') {
@@ -922,7 +1005,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       egretPhaseRef.current = 'idle';
       setEgretPhase('idle');
     }
-  }, [calmMode, clearEgretTimers]);
+    if (calmMode && s3EgretPhaseRef.current !== 'idle') {
+      clearS3EgretTimers();
+      s3EgretPhaseRef.current = 'idle';
+      setS3EgretPhase('idle');
+    }
+  }, [calmMode, clearEgretTimers, clearS3EgretTimers]);
 
   const handleIslandTap = useCallback(
     (e) => {
@@ -946,10 +1034,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
   const handleHallTap = useCallback(
     (e) => {
-      pulseClass(e.currentTarget, 'is-tapped');
-      playSfx('timber', 0.24);
+      if (e?.currentTarget) pulseClass(e.currentTarget, 'is-tapped');
+      playTempleChime();
     },
-    [playSfx]
+    [playTempleChime]
   );
 
   const handleS3BuildStep = useCallback(
@@ -1047,6 +1135,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         egretTimersRef.current.forEach((id) => window.clearTimeout(id));
         egretTimersRef.current = [];
       }
+      if (s3EgretTimersRef.current.length) {
+        s3EgretTimersRef.current.forEach((id) => window.clearTimeout(id));
+        s3EgretTimersRef.current = [];
+      }
     };
   }, []);
 
@@ -1056,10 +1148,15 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         window.clearTimeout(s4TimerRef.current);
         s4TimerRef.current = 0;
       }
-      setS4Stage(nextStage);
-      if (nextStage >= 1) playSfx('timber', 0.2);
+      setS4Stage((prev) => {
+        if (prev !== nextStage) {
+          if (nextStage >= 1) playPaperPopupSequence();
+          else playPaperFoldDownSequence();
+        }
+        return nextStage;
+      });
     },
-    [playSfx]
+    [playPaperPopupSequence, playPaperFoldDownSequence]
   );
 
   const beat1 = beats[0];
@@ -1579,9 +1676,15 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           prevStep={s3PrevStep}
           isBuilding={s3IsBuilding}
           isLit={litScenes.s3}
+          egretPhase={s3EgretPhase}
+          onEgretTap={() => {
+            playSfx('leaf', 0.28);
+            triggerS3EgretFlight();
+          }}
           onBuildStep={handleS3BuildStep}
           onToggleLight={() => {
             toggleSceneLight('s3');
+            toggleHotspot('hs-stilt');
           }}
         />
 
@@ -1589,9 +1692,16 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           active={sceneIdx === 3}
           stageIdx={s4Stage}
           isLit={litScenes.s4}
-          onHallTap={() => {
+          onHallTap={(e) => {
             toggleSceneLight('s4');
-            handleHallTap();
+            toggleHotspot('hs-nha-lon');
+            handleHallTap(e);
+          }}
+          onCenserTap={() => {
+            playTempleChime();
+          }}
+          onBlossomTap={() => {
+            playSfx('leaf', 0.34);
           }}
         />
 
@@ -1652,36 +1762,32 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             <h2 className="pt-title">{viHeading(beat3.title)}</h2>
             <p className="pt-caption">{viText(beat3.caption)}</p>
             <div className="pt-s3-progress" aria-live="polite">
-              <div className="pt-s3-ticks" aria-hidden="true">
-                {S3_BUILD_STEPS.map((st, idx) => (
-                  <span
-                    key={st.img}
-                    className={`pt-s3-tick${idx <= s3BuildStep ? ' is-filled' : ''}`}
-                  />
-                ))}
-              </div>
               <p className="pt-s3-build-note">
-                {s3BuildStep >= S3_BUILD_STEPS.length - 1
-                  ? 'Ngôi nhà sàn đầu tiên đã sáng bếp lửa'
-                  : s3IsBuilding
-                    ? s3StartTod === 'day'
-                      ? 'Từ sáng tới chiều… rồi tối lửa tắt đèn'
-                      : s3StartTod === 'dusk'
-                        ? 'Qua đêm đèn dầu… đón bình minh mái mới'
-                        : 'Từ đêm tới sáng… chiều xuống nhà vừa xong'
-                    : 'Chạm vào móng nhà để góp sức dựng nhà cùng bà con'}
+                <span>
+                  {s3BuildStep >= S3_BUILD_STEPS.length - 1
+                    ? 'Ngôi nhà sàn đầu tiên đã sáng bếp lửa'
+                    : s3IsBuilding
+                      ? s3StartTod === 'day'
+                        ? 'Từ sáng tới chiều… rồi tối lửa tắt đèn'
+                        : s3StartTod === 'dusk'
+                          ? 'Qua đêm đèn dầu… đón bình minh mái mới'
+                          : 'Từ đêm tới sáng… chiều xuống nhà vừa xong'
+                      : 'Chạm vào móng nhà để góp sức dựng nhà cùng bà con'}
+                </span>
                 {s3BuildStep >= S3_BUILD_STEPS.length - 1 && (
-                  <button
-                    type="button"
-                    className="pt-s3-build-action"
-                    onClick={handleS3Reset}
-                  >
-                    Dựng lại
-                  </button>
+                  <>
+                    <span className="pt-s3-build-sep" aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      className="pt-s3-build-action"
+                      onClick={handleS3Reset}
+                    >
+                      ↺ Dựng lại
+                    </button>
+                  </>
                 )}
               </p>
             </div>
-            <div className="pt-copy-rule" aria-hidden="true" />
           </article>
         )}
 
@@ -1694,25 +1800,26 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             </span>
             <h2 className="pt-title">{viHeading(beat4.title)}</h2>
             <p className="pt-caption">{viText(beat4.caption)}</p>
-            <p className="pt-s4-stage-note">
-              <strong>{NHALON_STAGES[s4Stage]?.year}</strong> — {NHALON_STAGES[s4Stage]?.note}
-            </p>
-            <div className="pt-s4-milestones" role="tablist" aria-label="Giai đoạn xây dựng Nhà Lớn Long Sơn">
-              {NHALON_STAGES.map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={s4Stage === st.id}
-                  className={`pt-s4-ms-btn${s4Stage === st.id ? ' is-active' : ''}`}
-                  onClick={() => handleSelectS4Stage(st.id)}
-                  title={st.note}
-                >
-                  {st.year}
-                </button>
-              ))}
+            <div className="pt-s4-timeline">
+              <div className="pt-s4-milestones" role="tablist" aria-label="Giai đoạn xây dựng Nhà Lớn Long Sơn">
+                {NHALON_STAGES.map((st, idx) => (
+                  <span key={st.id} className="pt-s4-ms-wrap">
+                    {idx > 0 && <span className="pt-s4-ms-slash" aria-hidden="true">/</span>}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={s4Stage === st.id}
+                      className={`pt-s4-ms-btn${s4Stage === st.id ? ' is-active' : ''}`}
+                      onClick={() => handleSelectS4Stage(st.id)}
+                      title={st.note}
+                    >
+                      {st.year}
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <p className="pt-s4-stage-note">{NHALON_STAGES[s4Stage]?.note}</p>
             </div>
-            <div className="pt-copy-rule" aria-hidden="true" />
           </article>
         )}
 
@@ -1771,6 +1878,29 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           className="pt-crumple-hd pt-crumple-hd--4"
         />
       </div>
+
+      {openHotspot && (
+        <aside
+          className="pt-hotspot-card"
+          data-variant="marginalia"
+          role="dialog"
+          aria-label={openHotspot.label}
+        >
+          <div className="pt-hotspot-card__head">
+            <span className="pt-hotspot-card__era">{viText(openHotspot.era)}</span>
+            <button
+              type="button"
+              className="pt-hotspot-card__close"
+              onClick={() => setOpenHotspotId(null)}
+              aria-label={isEn ? 'Close note' : 'Đóng ghi chú'}
+            >
+              ×
+            </button>
+          </div>
+          <h3 className="pt-hotspot-card__title">{viHeading(openHotspot.label)}</h3>
+          <p className="pt-hotspot-card__detail">{viText(openHotspot.detail)}</p>
+        </aside>
+      )}
 
       <nav ref={navRef} className="pt-scene-nav" aria-label="Chuyển cảnh lịch sử">
         <button
