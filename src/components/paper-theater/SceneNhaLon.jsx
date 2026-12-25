@@ -18,14 +18,52 @@ const SceneNhaLon = memo(function SceneNhaLon({
       data-s4-stage={stageIdx}
       aria-hidden={!active}
     >
+      <div className="pt-s4-foothill" aria-hidden="true">
+        <img className="pt-s4-foothill-img" src={`${ASSET_BASE}/c3-mountain-foothill.webp?v=2`} alt="" decoding="async" />
+      </div>
+
       <div className="pt-s4-back-woods" aria-hidden="true">
         <img className="pt-s4-tree pt-s4-tree--l" src={`${ASSET_BASE}/c1-mangrove-b.webp`} alt="" decoding="async" />
+        <img className="pt-s4-tree pt-s4-tree--mid-r" src={`${ASSET_BASE}/c1-mangrove-b.webp`} alt="" decoding="async" />
         <img className="pt-s4-tree pt-s4-tree--r" src={`${ASSET_BASE}/c1-mangrove-a.webp`} alt="" decoding="async" />
       </div>
 
+      {/* Lớp Lầu Cấm 2 tầng & hàng dừa phía sau — hiện lên cùng mốc 1929 hoàn thiện quần thể */}
+      <div className={`pt-s4-pavilions${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+        <img
+          className="pt-s4-pav pt-s4-pav--left"
+          src={`${ASSET_BASE}/c4-lau-cam-left.webp?v=2`}
+          alt=""
+          decoding="async"
+        />
+        <img
+          className="pt-s4-pav pt-s4-pav--right"
+          src={`${ASSET_BASE}/c4-lau-cam-right.webp?v=3`}
+          alt=""
+          decoding="async"
+        />
+      </div>
+
+      {/* Lớp Dãy Nhà Hội / Nhà Khách hai cánh kèm cây hoa sứ trắng cổ thụ */}
+      <div className={`pt-s4-side-halls${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+        <img
+          className="pt-s4-side pt-s4-side--left"
+          src={`${ASSET_BASE}/c4-hall-left.webp?v=2`}
+          alt=""
+          decoding="async"
+        />
+        <img
+          className="pt-s4-side pt-s4-side--right"
+          src={`${ASSET_BASE}/c4-hall-right.webp?v=2`}
+          alt=""
+          decoding="async"
+        />
+      </div>
+
       <div className="pt-s4-ground-plane" aria-hidden="true">
+        <img className="pt-s4-garden-strip" src={`${ASSET_BASE}/c3-shore-meadow.webp?v=4`} alt="" decoding="async" />
+        <img className="pt-s4-village-road" src={`${ASSET_BASE}/c4-village-road.webp?v=5`} alt="" decoding="async" />
         <span className="pt-s4-courtyard-reflection" aria-hidden="true" />
-        <img className="pt-s4-courtyard-img" src={`${ASSET_BASE}/c4-courtyard-ground.webp`} alt="" decoding="async" />
       </div>
 
       <div className="pt-s4-hall-plane">
@@ -34,7 +72,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
           data-cursor="touch"
           role="button"
           tabIndex={active ? 0 : -1}
-          aria-label="Nhà Thánh Long Sơn 1910 — chạm để nghe âm thanh gỗ cổ"
+          aria-label="Nhà Thánh Long Sơn 1910 — chạm để thắp ánh sáng ấm"
           onClick={onHallTap}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -43,16 +81,26 @@ const SceneNhaLon = memo(function SceneNhaLon({
             }
           }}
         >
-          <div className="pt-s4-incense" aria-hidden="true">
+          <span className="pt-s4-ground-shadow pt-s4-ground-shadow--hall" aria-hidden="true" />
+          <span className="pt-s4-hall-glow" aria-hidden="true" />
+          <img src={`${ASSET_BASE}/c3-nha-thanh-1910.webp`} alt="Nhà Thánh Long Sơn 1910" decoding="async" />
+        </div>
+
+        {/* Lư hương đồng cổ & chậu hoa sứ giữa sân trong — làn khói hương mỏng bay lên */}
+        <div className={`pt-s4-censer${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+          <div className="pt-s4-incense">
             <span className="pt-s4-incense__wisp pt-s4-incense__wisp--1" />
             <span className="pt-s4-incense__wisp pt-s4-incense__wisp--2" />
           </div>
-          <span className="pt-s4-hall-glow" aria-hidden="true" />
-          <img src={`${ASSET_BASE}/c3-nha-thanh-1910.webp`} alt="Nhà Thánh Long Sơn 1910" decoding="async" />
+          <img src={`${ASSET_BASE}/c4-censer.webp?v=2`} alt="" decoding="async" />
         </div>
       </div>
 
       <div className="pt-s4-gate-plane">
+        <div className={`pt-s4-wall-line${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+          <span className="pt-s4-wall-seg pt-s4-wall-seg--l" />
+          <span className="pt-s4-wall-seg pt-s4-wall-seg--r" />
+        </div>
         <div
           className={`pt-s4-tam-quan${stageIdx >= 1 ? ' is-built' : ''}`}
           data-cursor="touch"
@@ -67,6 +115,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
             }
           }}
         >
+          <span className="pt-s4-ground-shadow pt-s4-ground-shadow--gate" aria-hidden="true" />
           <span className="pt-s4-gate-glow" aria-hidden="true" />
           <img src={`${ASSET_BASE}/c3-tam-quan-1929.webp`} alt="Cổng Tam Quan Nhà Lớn Long Sơn 1929" decoding="async" />
         </div>

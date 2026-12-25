@@ -203,6 +203,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       const s = soundBtnRef.current?.getBoundingClientRect();
       const c = calmBtnRef.current?.getBoundingClientRect();
       const n = navRef.current?.getBoundingClientRect();
+      const orb = stageRef.current?.querySelector('.pt-sun-hit')?.getBoundingClientRect();
       if (!s || !c) return;
       const textX = Math.min(window.innerWidth - 260, Math.round(c.right + 54));
       setGuideAnchors({
@@ -215,12 +216,14 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         soundY: Math.round(s.bottom + 76),
         navX: n ? Math.round(n.right + 10) : Math.round(window.innerWidth * 0.5 + 115),
         navY: n ? Math.round(n.top + n.height / 2) : window.innerHeight - 62,
+        orbX: orb ? Math.round(orb.right + 12) : Math.round(window.innerWidth * 0.84),
+        orbY: orb ? Math.round(orb.top + orb.height / 2) : 136,
       });
     };
     measure();
     window.addEventListener('resize', measure, { passive: true });
     return () => window.removeEventListener('resize', measure);
-  }, [showGuide, isStageReady, calmMode, isEn]);
+  }, [showGuide, isStageReady, calmMode, isEn, tod, sceneIdx]);
   const {
     soundOn,
     soundOnRef,
@@ -656,7 +659,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         stage.style.setProperty('--pt-my', curY.toFixed(4));
       }
 
-      const panGoal = sceneIdxRef.current === 0 ? panTargetRef.current : 0;
+      const canPanNow = sceneIdxRef.current === 0 || window.innerWidth <= 920;
+      const panGoal = canPanNow ? panTargetRef.current : 0;
       panCurRef.current += (panGoal - panCurRef.current) * Math.min(1, dt * (calm ? 12 : 8.5));
       if (Number.isNaN(lastPan) || Math.abs(panCurRef.current - lastPan) > 0.0005) {
         lastPan = panCurRef.current;
@@ -700,15 +704,18 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     const onPointerDown = (e) => {
       if (e.pointerType !== 'mouse') return;
       if (cursorRef.current) cursorRef.current.classList.add('is-down');
-      if (e.button === 0 && sceneIdxRef.current === 0 && !e.target?.closest?.('button, [role="button"], .pt-topbar, .pt-scene-nav')) {
+      const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
+      if (e.button === 0 && canPan && !e.target?.closest?.('button, [role="button"], .pt-topbar, .pt-scene-nav')) {
         dragRef.current = { active: true, startX: e.clientX, startPan: panTargetRef.current };
       }
     };
 
     const onPointerDragMove = (e) => {
-      if (e.pointerType === 'mouse' && dragRef.current.active && sceneIdxRef.current === 0) {
+      const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
+      if (e.pointerType === 'mouse' && dragRef.current.active && canPan) {
         const dx = dragRef.current.startX - e.clientX;
-        panTargetRef.current = Math.max(-1, Math.min(1, dragRef.current.startPan + dx / 420));
+        const divisor = window.innerWidth <= 920 ? 240 : 420;
+        panTargetRef.current = Math.max(-1, Math.min(1, dragRef.current.startPan + dx / divisor));
       }
     };
 
@@ -784,6 +791,13 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         'c4-courtyard-ground.webp',
         'c3-nha-thanh-1910.webp',
         'c3-tam-quan-1929.webp',
+        'c4-lau-cam-left.webp?v=2',
+        'c4-lau-cam-right.webp?v=3',
+        'c4-hall-left.webp?v=2',
+        'c4-hall-right.webp?v=2',
+        'c4-censer.webp?v=2',
+        'c4-wall-tile.webp?v=2',
+        'c4-village-road.webp?v=5',
       ].forEach((img) => {
         const pre = new Image();
         pre.decoding = 'async';
@@ -819,17 +833,20 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   }, [dismissGuide]);
 
   const handleTouchStart = useCallback((e) => {
+    const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
     const x = e.touches?.[0]?.clientX;
-    if (typeof x !== 'number' || sceneIdxRef.current !== 0) return;
+    if (typeof x !== 'number' || !canPan) return;
+    if (e.target?.closest?.('button, .pt-topbar, .pt-scene-nav')) return;
     dragRef.current = { active: true, startX: x, startPan: panTargetRef.current };
   }, []);
 
   const handleTouchMove = useCallback((e) => {
-    if (!dragRef.current.active || sceneIdxRef.current !== 0) return;
+    const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
+    if (!dragRef.current.active || !canPan) return;
     const x = e.touches?.[0]?.clientX;
     if (typeof x !== 'number') return;
     const dx = dragRef.current.startX - x;
-    panTargetRef.current = Math.max(-1, Math.min(1, dragRef.current.startPan + dx / 360));
+    panTargetRef.current = Math.max(-1, Math.min(1, dragRef.current.startPan + dx / 240));
   }, []);
 
   const handleTouchEnd = useCallback(() => {
@@ -885,6 +902,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   }, [clearEgretTimers, playWingFlaps]);
 
   useEffect(() => {
+    panTargetRef.current = 0;
     if (sceneIdx !== 0) {
       clearEgretTimers();
       egretPhaseRef.current = 'idle';
@@ -938,7 +956,6 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     (e) => {
       if (e?.currentTarget) pulseClass(e.currentTarget, 'is-tapped');
       if (s3BuildStep >= S3_BUILD_STEPS.length - 1) {
-        playSfx('timber', 0.2);
         return;
       }
       if (s3IsBuilding) return;
@@ -1197,6 +1214,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         <div className="pt-night-mist" aria-hidden="true" />
         <div className="pt-moon-beam" aria-hidden="true" />
         <div className="pt-sun" aria-hidden="true" />
+        <div className="pt-moon" aria-hidden="true" />
         <button
           type="button"
           className="pt-sun-hit"
@@ -1564,7 +1582,6 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           onBuildStep={handleS3BuildStep}
           onToggleLight={() => {
             toggleSceneLight('s3');
-            playSfx('timber', 0.16);
           }}
         />
 
@@ -1868,6 +1885,23 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
+                  {/* Mũi tên chỉ thẳng Mặt trời / Mặt trăng theo vị trí thật */}
+                  <path
+                    d={`M ${guideAnchors.orbX + 90} ${guideAnchors.orbY + 26} C ${guideAnchors.orbX + 54} ${guideAnchors.orbY + 34}, ${guideAnchors.orbX + 26} ${guideAnchors.orbY + 14}, ${guideAnchors.orbX} ${guideAnchors.orbY}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeDasharray="4.5 5"
+                  />
+                  <path
+                    d={`M ${guideAnchors.orbX + 10} ${guideAnchors.orbY - 5} L ${guideAnchors.orbX} ${guideAnchors.orbY} L ${guideAnchors.orbX + 8} ${guideAnchors.orbY + 8}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
 
                 <p
@@ -1890,24 +1924,24 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
                 >
                   {isEn ? 'Tap arrows or numbers to change scenes' : 'Bấm mũi tên hoặc chọn số để chuyển cảnh'}
                 </p>
+
+                <p
+                  className="pt-guide__note pt-guide__note--pinned"
+                  style={{
+                    left: Math.min(window.innerWidth - 230, guideAnchors.orbX + 96),
+                    top: guideAnchors.orbY + 14,
+                  }}
+                >
+                  {isEn
+                    ? tod === 'night'
+                      ? 'Tap the moon to shift day, dusk, and night'
+                      : 'Tap the sun to shift day, dusk, and night'
+                    : tod === 'night'
+                      ? 'Chạm mặt trăng để đổi sáng, chiều, đêm'
+                      : 'Chạm mặt trời để đổi sáng, chiều, đêm'}
+                </p>
               </>
             )}
-
-            <div className="pt-guide__item pt-guide__item--sun">
-              <p className="pt-guide__note pt-guide__note--right">
-                {isEn ? 'Tap the sun to shift day, dusk, and night' : 'Chạm mặt trời để đổi sáng, chiều, đêm'}
-              </p>
-              <svg className="pt-guide__arrow pt-guide__arrow--sun" viewBox="0 0 112 68" fill="none" aria-hidden="true">
-                <path
-                  d="M 8 46 C 46 54, 80 38, 102 10"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeDasharray="4.5 5"
-                />
-                <path d="M 92 12 L 103 8.5 L 105 19.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
 
             <div className="pt-guide__item pt-guide__item--explore">
               <p className="pt-guide__note pt-guide__note--center">
