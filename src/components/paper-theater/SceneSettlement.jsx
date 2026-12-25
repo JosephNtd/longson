@@ -22,11 +22,19 @@ const SceneSettlement = memo(function SceneSettlement({
   onEgretTap,
   onBuildStep,
   onToggleLight,
+  onSaltTap,
 }) {
   const [showCue, setShowCue] = useState(false);
+  const [saltBurst, setSaltBurst] = useState(0);
   const isDone = buildStep === S3_BUILD_STEPS.length - 1;
   const curStep = S3_BUILD_STEPS[buildStep] || S3_BUILD_STEPS[0];
   const baseStep = S3_BUILD_STEPS[prevStep] || S3_BUILD_STEPS[0];
+
+  const handleSaltClick = (e) => {
+    e.stopPropagation();
+    setSaltBurst((k) => k + 1);
+    if (typeof onSaltTap === 'function') onSaltTap(e);
+  };
 
   useEffect(() => {
     if (!active) {
@@ -129,7 +137,7 @@ const SceneSettlement = memo(function SceneSettlement({
                 className={`pt-s3-touch-hint${cueVisible ? ' is-visible' : ''}`}
                 aria-hidden="true"
               >
-                Góp sức dựng nhà cùng bà con
+                Chạm dựng nhà
               </span>
             </>
           )}
@@ -195,7 +203,52 @@ const SceneSettlement = memo(function SceneSettlement({
           <img src={`${ASSET_BASE}/c3-timber-frame-1900.webp`} alt="Cư dân dựng khung nhà gỗ đầu tiên" decoding="async" />
         </div>
 
-        <div className="pt-s3-salt-cluster" aria-hidden="true">
+        <div
+          className="pt-s3-salt-worker-wrap"
+          data-cursor="touch"
+          role="button"
+          tabIndex={active ? 0 : -1}
+          aria-label="Diêm dân ấp Bà Trao cào muối — chạm để tìm hiểu nghề làm muối xưa"
+          onClick={handleSaltClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSaltClick(e);
+            }
+          }}
+        >
+          <span className="pt-s3-contact-shadow" aria-hidden="true" />
+          <img
+            className="pt-s3-salt-worker"
+            src={`${ASSET_BASE}/c3-salt-worker.webp`}
+            alt="Diêm dân ấp Bà Trao cào muối"
+            decoding="async"
+          />
+        </div>
+
+        <div
+          className="pt-s3-salt-cluster"
+          data-cursor="touch"
+          role="button"
+          tabIndex={active ? 0 : -1}
+          aria-label="Ụ muối ven bờ ấp Bà Trao — chạm để tìm hiểu nghề làm muối xưa"
+          onClick={handleSaltClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSaltClick(e);
+            }
+          }}
+        >
+          {saltBurst > 0 && (
+            <span key={`salt-${saltBurst}`} className="pt-s3-salt-sparkles" aria-hidden="true">
+              <i className="pt-s3-spark pt-s3-spark--1" />
+              <i className="pt-s3-spark pt-s3-spark--2" />
+              <i className="pt-s3-spark pt-s3-spark--3" />
+              <i className="pt-s3-spark pt-s3-spark--4" />
+              <i className="pt-s3-spark pt-s3-spark--5" />
+            </span>
+          )}
           <img src={`${ASSET_BASE}/c3-salt-eyelevel.webp`} alt="Ụ muối ven bờ ấp Bà Trao" decoding="async" />
         </div>
       </div>

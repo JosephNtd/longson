@@ -12,9 +12,11 @@ const SceneNhaLon = memo(function SceneNhaLon({
   active,
   stageIdx,
   isLit = false,
+  autoIncenseKey = 0,
   onHallTap,
   onCenserTap,
   onBlossomTap,
+  onVillagersTap,
 }) {
   const [incenseLit, setIncenseLit] = useState(false);
   const [petalBurst, setPetalBurst] = useState(0);
@@ -127,6 +129,17 @@ const SceneNhaLon = memo(function SceneNhaLon({
       }
     };
   }, [active, stageIdx]);
+
+  useEffect(() => {
+    if (!autoIncenseKey || !active || stageIdx < 1) return undefined;
+    setIncenseLit(true);
+    if (incenseTimerRef.current) window.clearTimeout(incenseTimerRef.current);
+    incenseTimerRef.current = window.setTimeout(() => {
+      incenseTimerRef.current = 0;
+      setIncenseLit(false);
+    }, 6500);
+    return undefined;
+  }, [autoIncenseKey, active, stageIdx]);
 
   const handleCenserClick = (e) => {
     e.stopPropagation();
@@ -243,6 +256,11 @@ const SceneNhaLon = memo(function SceneNhaLon({
             <span className="pt-s4-lantern pt-s4-lantern--2" />
             <span className="pt-s4-lantern pt-s4-lantern--3" />
             <span className="pt-s4-lantern pt-s4-lantern--4" />
+          </div>
+          {/* Câu liễn đỏ giấy truyền thống dán trên cột chính Nhà Thánh dịp Lễ Vía Ông & Tết */}
+          <div className={`pt-s4-couplets${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+            <span className="pt-s4-couplet pt-s4-couplet--l" />
+            <span className="pt-s4-couplet pt-s4-couplet--r" />
           </div>
         </div>
 
@@ -362,6 +380,28 @@ const SceneNhaLon = memo(function SceneNhaLon({
             <span className="pt-s4-lantern pt-s4-lantern--gl" />
             <span className="pt-s4-lantern pt-s4-lantern--gr" />
           </div>
+        </div>
+
+        {/* Cư dân Long Sơn mặc áo bà ba đen, tóc búi tó, đi chân đất tiến về Cổng Tam Quan (1929) */}
+        <div
+          className={`pt-s4-villagers${stageIdx >= 1 ? ' is-built' : ''}`}
+          data-cursor="touch"
+          role="button"
+          tabIndex={active && stageIdx >= 1 ? 0 : -1}
+          aria-label="Cư dân Long Sơn áo bà ba đen, tóc búi tó, đi chân đất — chạm để tìm hiểu nếp sống Đạo Ông Trần"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (typeof onVillagersTap === 'function') onVillagersTap(e);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (typeof onVillagersTap === 'function') onVillagersTap(e);
+            }
+          }}
+        >
+          <span className="pt-s4-villagers__shadow" aria-hidden="true" />
+          <img src={`${ASSET_BASE}/c4-villagers-ao-ba-ba.webp`} alt="Cư dân Long Sơn mặc áo bà ba đen đi chân đất" decoding="async" />
         </div>
       </div>
 

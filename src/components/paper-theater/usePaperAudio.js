@@ -226,6 +226,102 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     }
   }, [calmModeRef]);
 
+  const playPaperStageOpen = useCallback(
+    (variant = 'estuary') => {
+      if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
+      try {
+        // 1. Một nhịp tiếng giấy lật thật rất êm ở đầu màn mở sách
+        const pageEl = sfxPoolRef.current.pageTurn;
+        if (pageEl) {
+          pageEl.volume = 0.22;
+          pageEl.currentTime = 0;
+          const p = pageEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+          audioCtxRef.current = new AudioCtx();
+        }
+        const ctx = audioCtxRef.current;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const now = ctx.currentTime;
+        // 2. Chuỗi 5 nốt Ngũ cung Nam Bộ giả lập tiếng gảy Đàn Tranh / ống tre ấm áp khớp 5 nhịp Pop-Up
+        const notes =
+          variant === 'fleet'
+            ? [
+                { delay: 0.04, freq: 329.63, dur: 0.95, gain: 0.058 }, // E4
+                { delay: 0.16, freq: 392.0, dur: 0.95, gain: 0.062 },  // G4
+                { delay: 0.28, freq: 440.0, dur: 1.0, gain: 0.066 },   // A4
+                { delay: 0.4, freq: 493.88, dur: 1.05, gain: 0.07 },   // B4
+                { delay: 0.53, freq: 659.25, dur: 1.45, gain: 0.075 }, // E5
+              ]
+            : [
+                { delay: 0.04, freq: 293.66, dur: 0.95, gain: 0.056 }, // D4
+                { delay: 0.17, freq: 329.63, dur: 0.95, gain: 0.06 },  // E4
+                { delay: 0.3, freq: 392.0, dur: 1.0, gain: 0.064 },    // G4
+                { delay: 0.43, freq: 440.0, dur: 1.05, gain: 0.068 },  // A4
+                { delay: 0.57, freq: 587.33, dur: 1.45, gain: 0.074 }, // D5
+              ];
+
+        notes.forEach(({ delay, freq, dur, gain }) => {
+          const t = now + delay;
+
+          // Bộ lọc lowpass tự dịu xuống theo độ ngân dây đàn (tạo âm sắc tơ ấm, không chói điện tử)
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(Math.min(2800, freq * 5.2), t);
+          lp.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.6), t + dur * 0.72);
+          lp.Q.setValueAtTime(0.9, t);
+
+          const masterG = ctx.createGain();
+          masterG.gain.setValueAtTime(0.0001, t);
+          masterG.gain.linearRampToValueAtTime(gain, t + 0.009);
+          masterG.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          // Sóng chính (sine ấm) + pha nhẹ triangle cho độ gảy dây
+          const osc1 = ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, t);
+
+          const osc2 = ctx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq, t);
+          const triG = ctx.createGain();
+          triG.gain.setValueAtTime(0.32, t);
+
+          // Hòa âm bậc 2 ngân ngắn tạo ánh trong trẻo đặc trưng Đàn Tranh
+          const harm = ctx.createOscillator();
+          harm.type = 'sine';
+          harm.frequency.setValueAtTime(freq * 2, t);
+          const harmG = ctx.createGain();
+          harmG.gain.setValueAtTime(0.2, t);
+          harmG.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.42);
+
+          osc1.connect(lp);
+          osc2.connect(triG);
+          triG.connect(lp);
+          harm.connect(harmG);
+          harmG.connect(lp);
+          lp.connect(masterG);
+          masterG.connect(ctx.destination);
+
+          osc1.start(t);
+          osc2.start(t);
+          harm.start(t);
+          osc1.stop(t + dur + 0.04);
+          osc2.stop(t + dur + 0.04);
+          harm.stop(t + dur * 0.46);
+        });
+      } catch {
+        // Ignore Web Audio errors
+      }
+    },
+    [calmModeRef]
+  );
+
   const playTempleChime = useCallback(() => {
     if (!soundOnRef.current || document.hidden) return;
     try {
@@ -382,6 +478,7 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     playWingFlaps,
     playPaperPopupSequence,
     playPaperFoldDownSequence,
+    playPaperStageOpen,
     playTempleChime,
   };
 }

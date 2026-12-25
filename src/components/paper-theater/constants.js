@@ -95,6 +95,66 @@ export const FALLING_LEAVES = [
 
 export const FIREFLIES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
+export const DUSK_MOTES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+export const SEA_GULLS = ['1', '2', '3'];
+
+export const SCENE_DISCOVERY_KEYS = [
+  ['s1-island', 's1-egret', 's1-water'],
+  ['s2-hero', 's2-escort', 's2-tod'],
+  ['s3-house', 's3-salt', 's3-egret'],
+  ['s4-hall', 's4-censer', 's4-blossom'],
+];
+
+export const EXTRA_HOTSPOTS = {
+  vi: {
+    'hs-estuary': {
+      id: 'hs-estuary',
+      era: 'Trước 1900',
+      label: 'Cửa biển ba nhánh sông',
+      detail:
+        'Dưới chân núi Nứa, ba nhánh sông Rạng, Chà Và và Dinh đan xen qua những vạt rừng đước, dừa nước nguyên sơ — nơi cò trắng và cá tôm nương náu trước khi có dấu chân người.',
+    },
+    'hs-salt': {
+      id: 'hs-salt',
+      era: '1901 – 1909',
+      label: 'Ruộng muối ấp Bà Trao',
+      detail:
+        'Cư dân khẩn hoang đắp bờ dẫn nước mặn vào ô đất nện, phơi nắng gió miền Đông kết tinh thành những ụ muối trắng ven rạch — nguồn sống đổi gạo nuôi xóm đảo thuở ban đầu.',
+    },
+    'hs-ong-tran': {
+      id: 'hs-ong-tran',
+      era: '1910 – 1929',
+      label: 'Nếp sống Đạo Ông Trần',
+      detail:
+        'Bà con Long Sơn giữ nếp mặc áo bà ba đen, tóc búi tó, đi chân đất theo gương Ông Trần — tôn trọng lối sống giản dị, trọng nghĩa khinh tài, đoàn kết và hướng tới Chân – Thiện – Mỹ.',
+    },
+  },
+  en: {
+    'hs-estuary': {
+      id: 'hs-estuary',
+      era: 'Before 1900',
+      label: 'Three-branch mangrove estuary',
+      detail:
+        'Beneath Nứa Mountain, the Rạng, Chà Và, and Dinh branches wove through untouched mangrove and nipa palms — a sanctuary of egrets and fish before settlers arrived.',
+    },
+    'hs-salt': {
+      id: 'hs-salt',
+      era: '1901 – 1909',
+      label: 'Bà Trao salt pans',
+      detail:
+        'Early settlers diked tidal flats to evaporate seawater under the eastern sun into white salt mounds — trading salt for rice to sustain the young island hamlet.',
+    },
+    'hs-ong-tran': {
+      id: 'hs-ong-tran',
+      era: '1910 – 1929',
+      label: 'Way of Ông Trần',
+      detail:
+        'Long Sơn residents uphold Ông Trần’s humble tradition: plain black áo bà ba, tied hair buns, and bare feet — symbolizing simplicity, community solidarity, and Truth, Goodness, and Beauty.',
+    },
+  },
+};
+
 export const SCENE_PLATES = [
   'Rừng ngập mặn · Sông nước · Đời sống sơ khai',
   'Vịnh Gành Rái · Đoàn thuyền Ghe Sấm · Hành trình mở đất',

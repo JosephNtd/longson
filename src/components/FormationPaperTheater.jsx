@@ -6,7 +6,9 @@ import {
   ASSET_BASE,
   BUTTERFLIES,
   DRIFT_CLOUDS,
+  DUSK_MOTES,
   EGRET_FLOCK,
+  EXTRA_HOTSPOTS,
   FALLING_LEAVES,
   FAR_DEEP_1,
   FAR_DEEP_2,
@@ -14,7 +16,9 @@ import {
   FAR_SHORES,
   FIREFLIES,
   MID_ISLETS,
+  SCENE_DISCOVERY_KEYS,
   SCENE_PLATES,
+  SEA_GULLS,
   TOD_LABELS,
   TOD_ORDER,
 } from './paper-theater/constants';
@@ -124,21 +128,39 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   const s3EgretTimersRef = useRef([]);
   const [tod, setTod] = useState('day');
   const [isStageReady, setIsStageReady] = useState(false);
+  const [s1Open, setS1Open] = useState(false);
+  const [s2Open, setS2Open] = useState(true);
+  const prevSceneForOpenRef = useRef(-1);
   const [openHotspotId, setOpenHotspotId] = useState(null);
   const openHotspotIdRef = useRef(null);
   openHotspotIdRef.current = openHotspotId;
   const hotspotsById = useMemo(() => {
-    const map = {};
+    const map = { ...(EXTRA_HOTSPOTS[isEn ? 'en' : 'vi'] || EXTRA_HOTSPOTS.vi) };
     (storyData?.hotspots || []).forEach((h) => {
       if (h?.id) map[h.id] = h;
     });
     return map;
-  }, [storyData]);
+  }, [storyData, isEn]);
   const openHotspot = openHotspotId ? hotspotsById[openHotspotId] || null : null;
   const toggleHotspot = useCallback((id) => {
     if (!id) return;
     setOpenHotspotId((prev) => (prev === id ? null : id));
   }, []);
+  const [discovered, setDiscovered] = useState(() => new Set());
+  const markDiscovered = useCallback((key) => {
+    if (!key) return;
+    setDiscovered((prev) => {
+      if (prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+  }, []);
+  const [waterRipples, setWaterRipples] = useState([]);
+  const [s2WindKey, setS2WindKey] = useState(0);
+  const [autoIncenseKey, setAutoIncenseKey] = useState(0);
+  const [cinemaPlaying, setCinemaPlaying] = useState(false);
+  const cinemaTimersRef = useRef([]);
   const [litScenes, setLitScenes] = useState({ s2: false, s3: false, s4: false });
   const toggleSceneLight = useCallback((key) => {
     if (todRef.current !== 'night' && todRef.current !== 'dusk') return;
@@ -177,8 +199,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
   useEffect(() => {
     let alive = true;
-    const minDelay = new Promise((res) => window.setTimeout(res, 260));
-    const maxTimeout = new Promise((res) => window.setTimeout(res, 950));
+    const minDelay = new Promise((res) => window.setTimeout(res, 240));
+    const maxTimeout = new Promise((res) => window.setTimeout(res, 1800));
     const critical = [
       'c1-nui-nua-tile.webp',
       'c1-wave-horizon-tile.webp',
@@ -186,10 +208,22 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       'c1-wave-mid-tile.webp',
       'c1-wave-front-tile.webp',
       'c1-islet-mound.webp?v=3',
+      'c1-islet-twin-far.webp?v=2',
+      'c1-islet-twin-mid.webp?v=2',
       'c1-mangrove-a.webp',
       'c1-mangrove-b.webp',
       'c1-fg-tree-left.webp',
-      'c1-fg-reeds-right.webp',
+      'c1-fg-tree-right.webp',
+      'c1-reeds-left.webp',
+      'c1-reeds-right.webp',
+      'c1-nipa-palms-fg.webp',
+      'c1-mudbank.webp',
+      'c1-rocks.webp',
+      'c1-cloud-2.webp',
+      'c1-cloud-3.webp',
+      'c1-cloud-streak.webp',
+      'c1-cloud-billow.webp',
+      'c1-egret-perched.webp?v=3',
     ];
     const preloadAll = Promise.all(
       critical.map(
@@ -204,11 +238,15 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       )
     );
     Promise.all([minDelay, Promise.race([preloadAll, maxTimeout])]).then(() => {
-      if (alive) {
+      if (!alive) return;
+      // Double rAF để chắc chắn mọi ảnh đã đẩy lên GPU rồi mới mở màn che và bật Pop-Up ngay lập tức (0ms trễ trắng!)
+      window.requestAnimationFrame(() => {
+        if (!alive) return;
         window.requestAnimationFrame(() => {
-          if (alive) setIsStageReady(true);
+          if (!alive) return;
+          setIsStageReady(true);
         });
-      }
+      });
     });
     return () => {
       alive = false;
@@ -252,8 +290,42 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     playWingFlaps,
     playPaperPopupSequence,
     playPaperFoldDownSequence,
+    playPaperStageOpen,
     playTempleChime,
   } = usePaperAudio(sceneIdxRef, todRef, calmModeRef);
+
+  useEffect(() => {
+    if (!isStageReady) return undefined;
+    if (calmModeRef.current || sceneIdx !== 0) {
+      setS1Open(true);
+      return undefined;
+    }
+    setS1Open(false);
+    // Bật Pop-Up ngay khung hình đầu tiên khi màn che loader vừa bắt đầu tan → KHÔNG BAO GIỜ lộ khoảng trắng trống!
+    const raf = window.requestAnimationFrame(() => {
+      setS1Open(true);
+      playPaperStageOpen('estuary');
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isStageReady, sceneIdx, playPaperStageOpen]);
+
+  useEffect(() => {
+    if (!isStageReady) return undefined;
+    const prev = prevSceneForOpenRef.current;
+    prevSceneForOpenRef.current = sceneIdx;
+
+    // Cảnh 03 → 02 là băng chuyền nối tiếp liền mạch (Ghe Sấm trượt lùi về vịnh) → KHÔNG gập/bật Pop-Up lại!
+    if (calmModeRef.current || sceneIdx !== 1 || prev === 2) {
+      setS2Open(true);
+      return undefined;
+    }
+    setS2Open(false);
+    const raf = window.requestAnimationFrame(() => {
+      setS2Open(true);
+      playPaperStageOpen('fleet');
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isStageReady, sceneIdx, playPaperStageOpen]);
 
   const toggleCalmMode = useCallback(() => {
     setCalmMode((prev) => {
@@ -886,13 +958,35 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       const ship = e.currentTarget;
       pulseClass(ship.querySelector('.pt-ship-rocker'), 'is-rocked');
       pulseClass(ship.querySelector('.pt-ship-ripple'), 'is-active');
+      setS2WindKey((k) => k + 1);
       if (ship.classList.contains('pt-fleet-ship--hero')) {
         toggleSceneLight('s2');
         toggleHotspot('hs-ghe-sam');
+        markDiscovered('s2-hero');
+      } else {
+        markDiscovered('s2-escort');
       }
       playSfx('boat', 0.36);
     },
-    [playSfx, toggleSceneLight, toggleHotspot]
+    [playSfx, toggleSceneLight, toggleHotspot, markDiscovered]
+  );
+
+  const handleWaterTap = useCallback(
+    (e) => {
+      if (sceneIdxRef.current !== 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      const id = Date.now() + Math.random();
+      setWaterRipples((prev) => [...prev.slice(-4), { id, x, y }]);
+      window.setTimeout(() => {
+        setWaterRipples((prev) => prev.filter((r) => r.id !== id));
+      }, 1150);
+      playSfx('fish', 0.24);
+      markDiscovered('s1-water');
+    },
+    [playSfx, markDiscovered]
   );
 
   const clearEgretTimers = useCallback(() => {
@@ -1017,8 +1111,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       pulseClass(e.currentTarget, 'is-rustled');
       playSfx('leaf', 0.38);
       triggerEgretFlight();
+      toggleHotspot('hs-estuary');
+      markDiscovered('s1-island');
     },
-    [playSfx, triggerEgretFlight]
+    [playSfx, triggerEgretFlight, toggleHotspot, markDiscovered]
   );
 
   const handleEgretTap = useCallback(
@@ -1028,8 +1124,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       if (island) pulseClass(island, 'is-rustled');
       playSfx('leaf', 0.34);
       triggerEgretFlight();
+      markDiscovered('s1-egret');
     },
-    [playSfx, triggerEgretFlight]
+    [playSfx, triggerEgretFlight, markDiscovered]
   );
 
   const handleHallTap = useCallback(
@@ -1142,6 +1239,123 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     };
   }, []);
 
+  useEffect(() => {
+    if (s4TimerRef.current) {
+      window.clearTimeout(s4TimerRef.current);
+      s4TimerRef.current = 0;
+    }
+    if (sceneIdx !== 3) {
+      setS4Stage(0);
+      return undefined;
+    }
+    if (calmModeRef.current) {
+      setS4Stage(1);
+      return undefined;
+    }
+    setS4Stage(0);
+    s4TimerRef.current = window.setTimeout(() => {
+      s4TimerRef.current = 0;
+      setS4Stage(1);
+      playPaperPopupSequence();
+    }, 850);
+    return () => {
+      if (s4TimerRef.current) {
+        window.clearTimeout(s4TimerRef.current);
+        s4TimerRef.current = 0;
+      }
+    };
+  }, [sceneIdx, playPaperPopupSequence]);
+
+  const stopCinema = useCallback(() => {
+    if (cinemaTimersRef.current.length) {
+      cinemaTimersRef.current.forEach((id) => window.clearTimeout(id));
+      cinemaTimersRef.current = [];
+    }
+    setCinemaPlaying(false);
+  }, []);
+
+  const startCinema = useCallback(() => {
+    stopCinema();
+    if (calmModeRef.current) return;
+    setShowGuide(false);
+    setCinemaPlaying(true);
+
+    const schedule = (ms, fn) => {
+      const id = window.setTimeout(fn, ms);
+      cinemaTimersRef.current.push(id);
+    };
+
+    // Hồi I (0s): Cảnh 01 Bình minh cửa sông → cò trắng bay lên
+    todRef.current = 'day';
+    setTod('day');
+    syncAmbience(0, soundOnRef.current, 'day');
+    if (sceneIdxRef.current !== 0) goScene(0);
+    schedule(2600, () => {
+      if (sceneIdxRef.current === 0) triggerEgretFlight();
+    });
+
+    // Hồi II (8.2s): Lật sang Cảnh 02 Vịnh Gành Rái lúc chiều hoàng hôn + làn gió biển
+    schedule(8200, () => {
+      goScene(1);
+    });
+    schedule(9600, () => {
+      todRef.current = 'dusk';
+      setTod('dusk');
+      syncAmbience(1, soundOnRef.current, 'dusk');
+      setS2WindKey((k) => k + 1);
+      playSfx('boat', 0.3);
+    });
+
+    // Hồi III (16.4s): Trượt nối tiếp vào Cảnh 03 Ấp Bà Trao → tự dựng 8 bước nhà sàn từ chiều tới đêm
+    schedule(16400, () => {
+      goScene(2);
+    });
+    schedule(18200, () => {
+      if (sceneIdxRef.current === 2) {
+        setS3PrevStep(0);
+        setS3BuildStep(0);
+      }
+    });
+    schedule(18550, () => {
+      if (sceneIdxRef.current === 2) handleS3BuildStep();
+    });
+
+    // Hồi IV (26.2s): Sang Cảnh 04 Đêm Nhà Lớn Long Sơn → Pop-Up 1910 → 1929 → Thắp 3 nén nhang khói "Bình an"
+    schedule(26200, () => {
+      todRef.current = 'night';
+      setTod('night');
+      syncAmbience(3, soundOnRef.current, 'night');
+      goScene(3);
+    });
+    schedule(28600, () => {
+      if (sceneIdxRef.current === 3) {
+        setAutoIncenseKey((k) => k + 1);
+        playTempleChime();
+      }
+    });
+
+    // Kết thúc cuộn phim êm ái ở 36s
+    schedule(36000, () => {
+      cinemaTimersRef.current = [];
+      setCinemaPlaying(false);
+    });
+  }, [
+    stopCinema,
+    goScene,
+    syncAmbience,
+    soundOnRef,
+    triggerEgretFlight,
+    playSfx,
+    handleS3BuildStep,
+    playTempleChime,
+  ]);
+
+  useEffect(() => {
+    if (calmMode && cinemaPlaying) stopCinema();
+  }, [calmMode, cinemaPlaying, stopCinema]);
+
+  useEffect(() => () => stopCinema(), [stopCinema]);
+
   const handleSelectS4Stage = useCallback(
     (nextStage) => {
       if (s4TimerRef.current) {
@@ -1222,6 +1436,26 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           )}
         </button>
         <button
+          type="button"
+          className={`pt-cinema-btn${cinemaPlaying ? ' is-active' : ''}`}
+          onClick={() => (cinemaPlaying ? stopCinema() : startCinema())}
+          disabled={calmMode}
+          aria-pressed={cinemaPlaying}
+          aria-label={cinemaPlaying ? (isEn ? 'Stop story' : 'Dừng kể chuyện') : (isEn ? 'Play 4-act story' : 'Kể sử truyện 4 hồi')}
+          title={cinemaPlaying ? (isEn ? 'Stop story' : 'Dừng kể chuyện') : (isEn ? 'Auto-play the 4-act paper story' : 'Tự động trình diễn sử truyện 4 hồi')}
+        >
+          {cinemaPlaying ? (
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1.5" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <polygon points="7 5 19 12 7 19 7 5" />
+            </svg>
+          )}
+          <span>{cinemaPlaying ? (isEn ? 'Stop' : 'Dừng kể') : (isEn ? 'Story' : 'Kể chuyện')}</span>
+        </button>
+        <button
           ref={calmBtnRef}
           type="button"
           className={`pt-calm-btn${calmMode ? ' is-active' : ''}`}
@@ -1266,6 +1500,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         data-scene={sceneIdx}
         data-tod={tod}
         data-calm={calmMode ? 'true' : 'false'}
+        data-s1-open={s1Open ? 'true' : 'false'}
+        data-s2-open={s2Open ? 'true' : 'false'}
         data-timelapse={s3IsBuilding && !calmMode ? 'true' : 'false'}
       >
         <div className="pt-sky-warmth" aria-hidden="true" />
@@ -1316,7 +1552,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           type="button"
           className="pt-sun-hit"
           data-cursor="touch"
-          onClick={cycleTod}
+          onClick={() => {
+            cycleTod();
+            if (sceneIdxRef.current === 1) markDiscovered('s2-tod');
+          }}
           aria-label={TOD_LABELS[tod]}
           title={TOD_LABELS[tod]}
         />
@@ -1348,7 +1587,31 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           <div className="pt-mountain-strip__tile" />
         </div>
         <div className="pt-horizon-mist" aria-hidden="true" />
+        <div className="pt-foothill-mist" aria-hidden="true">
+          <span className="pt-foothill-mist__band pt-foothill-mist__band--1" />
+          <span className="pt-foothill-mist__band pt-foothill-mist__band--2" />
+        </div>
         <div className="pt-estuary-sheen" aria-hidden="true" />
+        {sceneIdx < 3 && (
+          <div className="pt-water-glint" aria-hidden="true">
+            <span className="pt-glint-bar pt-glint-bar--1" />
+            <span className="pt-glint-bar pt-glint-bar--2" />
+            <span className="pt-glint-bar pt-glint-bar--3" />
+            <span className="pt-glint-bar pt-glint-bar--4" />
+            <span className="pt-glint-bar pt-glint-bar--5" />
+            <span className="pt-glint-bar pt-glint-bar--6" />
+            {/* Cột phản chiếu ánh nắng / ánh trăng vỡ lăn tăn trên mặt sông đồng bộ tọa độ Mặt Trời & Mặt Trăng */}
+            <div className="pt-orb-reflection">
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--1" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--2" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--3" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--4" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--5" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--6" />
+              <i className="pt-orb-ref__bar pt-orb-ref__bar--7" />
+            </div>
+          </div>
+        )}
 
         <div className="pt-wing pt-wing--deep-1" aria-hidden="true">
           {FAR_DEEP_1.map((item) => (
@@ -1532,6 +1795,13 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             <div className="pt-island-moss-ferns" aria-hidden="true">
               <img src={`${ASSET_BASE}/c1-moss-ferns.webp?v=4`} alt="" decoding="async" />
             </div>
+            <img
+              className="pt-island-nipa"
+              src={`${ASSET_BASE}/c1-nipa-palms-fg.webp`}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+            />
             <div
               className="pt-island-egret"
               data-phase={egretPhase}
@@ -1670,6 +1940,47 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           </div>
         )}
 
+        {sceneIdx === 0 && (
+          <div
+            className="pt-s1-water-hit"
+            aria-hidden="true"
+            onClick={handleWaterTap}
+          >
+            {waterRipples.map((r) => (
+              <span
+                key={r.id}
+                className="pt-water-tap-ripple"
+                style={{ left: `${r.x.toFixed(1)}%`, top: `${r.y.toFixed(1)}%` }}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        )}
+
+        {sceneIdx === 1 && !calmMode && (
+          <div className="pt-s2-gulls" aria-hidden="true">
+            {SEA_GULLS.map((id) => (
+              <svg key={id} className={`pt-s2-gull pt-s2-gull--${id}`} viewBox="0 0 36 16" fill="none">
+                <path
+                  d="M 2 11 Q 10 2, 18 9 Q 26 2, 34 11"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ))}
+          </div>
+        )}
+
+        {sceneIdx === 1 && s2WindKey > 0 && !calmMode && (
+          <svg key={`wind-${s2WindKey}`} className="pt-s2-wind-gust" viewBox="0 0 900 220" fill="none" aria-hidden="true">
+            <path className="pt-wind-line pt-wind-line--1" pathLength="100" d="M 40 72 C 210 56, 420 88, 680 62 C 760 54, 820 42, 856 30" />
+            <path className="pt-wind-line pt-wind-line--2" pathLength="100" d="M 110 124 C 310 108, 520 140, 790 112" />
+            <path className="pt-wind-line pt-wind-line--3" pathLength="100" d="M 70 168 C 250 158, 440 182, 690 160" />
+          </svg>
+        )}
+
         <SceneSettlement
           active={sceneIdx === 2}
           buildStep={s3BuildStep}
@@ -1680,11 +1991,21 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           onEgretTap={() => {
             playSfx('leaf', 0.28);
             triggerS3EgretFlight();
+            markDiscovered('s3-egret');
           }}
-          onBuildStep={handleS3BuildStep}
+          onBuildStep={(e) => {
+            markDiscovered('s3-house');
+            handleS3BuildStep(e);
+          }}
           onToggleLight={() => {
             toggleSceneLight('s3');
             toggleHotspot('hs-stilt');
+            markDiscovered('s3-house');
+          }}
+          onSaltTap={() => {
+            playSfx('leaf', 0.22);
+            toggleHotspot('hs-salt');
+            markDiscovered('s3-salt');
           }}
         />
 
@@ -1692,16 +2013,25 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           active={sceneIdx === 3}
           stageIdx={s4Stage}
           isLit={litScenes.s4}
+          autoIncenseKey={autoIncenseKey}
           onHallTap={(e) => {
             toggleSceneLight('s4');
             toggleHotspot('hs-nha-lon');
             handleHallTap(e);
+            markDiscovered('s4-hall');
           }}
           onCenserTap={() => {
             playTempleChime();
+            markDiscovered('s4-censer');
           }}
           onBlossomTap={() => {
             playSfx('leaf', 0.34);
+            markDiscovered('s4-blossom');
+          }}
+          onVillagersTap={() => {
+            playSfx('leaf', 0.24);
+            toggleHotspot('hs-ong-tran');
+            markDiscovered('s4-hall');
           }}
         />
 
@@ -1828,13 +2158,39 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           <span>Long Sơn xưa</span>
         </div>
 
+        <div key={`stamp-${sceneIdx}`} className="pt-chapter-stamp" aria-hidden="true">
+          <span>
+            {['HỒI I', 'HỒI II', 'HỒI III', 'HỒI IV'][sceneIdx] || 'HỒI I'} · {viText(beats[sceneIdx]?.era || '')}
+          </span>
+        </div>
+
         <div className="pt-bottom-plate" aria-hidden="true">
           <span className="pt-plate-line" />
           <span>{SCENE_PLATES[sceneIdx] || SCENE_PLATES[0]}</span>
+          {SCENE_DISCOVERY_KEYS[sceneIdx] && (
+            <span
+              className="pt-discovery-dots"
+              title={
+                isEn
+                  ? `Discovered ${SCENE_DISCOVERY_KEYS[sceneIdx].filter((k) => discovered.has(k)).length}/${SCENE_DISCOVERY_KEYS[sceneIdx].length} moments`
+                  : `Đã khám phá ${SCENE_DISCOVERY_KEYS[sceneIdx].filter((k) => discovered.has(k)).length}/${SCENE_DISCOVERY_KEYS[sceneIdx].length} dấu ấn`
+              }
+            >
+              {SCENE_DISCOVERY_KEYS[sceneIdx].map((k) => (
+                <i key={k} className={`pt-discovery-dot${discovered.has(k) ? ' is-found' : ''}`} />
+              ))}
+            </span>
+          )}
           <span className="pt-plate-line" />
         </div>
 
         <div className="pt-moon-path" aria-hidden="true" />
+
+        <div className="pt-dusk-motes" aria-hidden="true">
+          {DUSK_MOTES.map((id) => (
+            <span key={id} className={`pt-dusk-mote pt-dusk-mote--${id}`} />
+          ))}
+        </div>
 
         <div className="pt-fireflies" aria-hidden="true">
           {FIREFLIES.map((id) => (
@@ -1843,6 +2199,14 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         </div>
 
         <div className="pt-tod-wash" aria-hidden="true" />
+        <div className="pt-lightbox-lamp" aria-hidden="true" />
+        <div className="pt-lightbox-frame" aria-hidden="true" />
+        <div className="pt-proscenium-frame" aria-hidden="true">
+          <span className="pt-pf-corner pt-pf-corner--tl" />
+          <span className="pt-pf-corner pt-pf-corner--tr" />
+          <span className="pt-pf-corner pt-pf-corner--bl" />
+          <span className="pt-pf-corner pt-pf-corner--br" />
+        </div>
         <div className="pt-grain" aria-hidden="true" />
       </section>
 
@@ -1906,7 +2270,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         <button
           type="button"
           className="pt-scene-btn"
-          onClick={() => goScene((c) => c - 1)}
+          onClick={() => {
+            stopCinema();
+            goScene((c) => c - 1);
+          }}
           disabled={sceneIdx === 0 || isTransitioning}
           aria-label="Cảnh trước"
           title="Cảnh trước"
@@ -1925,7 +2292,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
               role="tab"
               aria-selected={sceneIdx === idx}
               className={`pt-scene-dot ${sceneIdx === idx ? 'is-active' : ''}`}
-              onClick={() => goScene(idx)}
+              onClick={() => {
+                stopCinema();
+                goScene(idx);
+              }}
               disabled={isTransitioning}
               aria-label={`${b.num} · ${b.era}`}
             >
@@ -1937,7 +2307,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         <button
           type="button"
           className="pt-scene-btn pt-scene-btn--next"
-          onClick={() => goScene((c) => c + 1)}
+          onClick={() => {
+            stopCinema();
+            goScene((c) => c + 1);
+          }}
           disabled={sceneIdx >= totalScenes - 1 || isTransitioning}
           aria-label="Cảnh tiếp theo"
           title="Cảnh tiếp theo"
@@ -2154,6 +2527,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           </p>
         </div>
       </div>
+
+      {cinemaPlaying && (
+        <div className="pt-cinema-bar" aria-hidden="true">
+          <span className="pt-cinema-bar__fill" />
+        </div>
+      )}
 
       <div ref={cursorRef} className="pt-cursor" aria-hidden="true">
         <span ref={cursorRingRef} className="pt-cursor__ring">
