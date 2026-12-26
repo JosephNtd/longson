@@ -146,52 +146,51 @@ function buildJourneySegments(stageEl) {
   if (W < 960) return buildJourneySegmentsMobile(W, H, relRect);
 
   const portal = relRect('.ch1-portal-stage');
-  const ledger = relRect('.ch1-ledger-band') || relRect('.essay-inner');
-  const contextNote = relRect('.ch1-context-note');
-  const statsRow = relRect('.general-stats-row');
+  const book = relRect('.ch1-book');
   const historyShell = relRect('.ch1-history-shell');
-  if (!ledger) return [];
+  if (!portal && !historyShell) return [];
 
-  const rightMargin = Math.min(W - 36, Math.max(ledger.right + 36, W * 0.93));
-  const noteOpenX = contextNote
-    ? Math.min(rightMargin - 20, Math.max(contextNote.right + 76, W * 0.74))
-    : W * 0.82;
-  const leftEndX = Math.max(84, ledger.left + 48);
+  // Keep footprints monotonically descending along the right margin outside the booklet
+  const bookRight = book ? book.right : W * 0.92;
+  const rightMargin = Math.min(W - 28, Math.max(bookRight + 34, W * 0.94));
+  const leftEndX = Math.max(96, book ? book.left + 64 : W * 0.14);
 
-  const yStart = 20;
-  const yPortalMid = portal ? portal.top + (portal.bottom - portal.top) * 0.55 : ledger.top * 0.5;
-  const yNoteMid = contextNote
-    ? contextNote.top + (contextNote.bottom - contextNote.top) * 0.52
-    : ledger.top + 60;
-  const yStatsBottom = statsRow ? statsRow.bottom : ledger.bottom - 20;
-  const yCorridor = historyShell
-    ? Math.min(historyShell.top - 22, yStatsBottom + Math.max(24, (historyShell.top - yStatsBottom) * 0.45))
-    : Math.min(H - 28, yStatsBottom + 34);
+  const yStart = 28;
+  const yEnd = historyShell
+    ? Math.max(yStart + 360, historyShell.top - 28)
+    : Math.max(yStart + 360, H - 36);
+  const span = yEnd - yStart;
 
-  const segs = [];
+  const y1 = yStart + span * 0.34;
+  const y2 = yStart + span * 0.68;
+  const yTurn = Math.max(y2 + 120, yEnd - 84);
 
-  segs.push([
-    [W * 0.84, yStart],
-    [W * 0.91, yStart + 70],
-    [rightMargin + 8, yPortalMid - 80],
-    [rightMargin - 4, Math.max(yStart + 140, yNoteMid - 70)],
-  ]);
-
-  segs.push([
-    [rightMargin - 4, Math.max(yStart + 140, yNoteMid - 70)],
-    [noteOpenX, yNoteMid - 10],
-    [noteOpenX + 26, yNoteMid + 75],
-    [rightMargin - 10, Math.max(yNoteMid + 95, yCorridor - 28)],
-  ]);
-
-  segs.push([
-    [rightMargin - 10, Math.max(yNoteMid + 95, yCorridor - 28)],
-    [W * 0.68, yCorridor + 14],
-    [W * 0.36, yCorridor - 12],
-    [leftEndX, Math.min(H - 22, yCorridor + 6)],
-  ]);
-
-  return segs;
+  return [
+    [
+      [rightMargin - 10, yStart],
+      [rightMargin + 8, yStart + span * 0.12],
+      [rightMargin - 12, yStart + span * 0.24],
+      [rightMargin, y1],
+    ],
+    [
+      [rightMargin, y1],
+      [rightMargin + 10, y1 + (y2 - y1) * 0.35],
+      [rightMargin - 10, y1 + (y2 - y1) * 0.7],
+      [rightMargin - 2, y2],
+    ],
+    [
+      [rightMargin - 2, y2],
+      [rightMargin + 8, y2 + (yTurn - y2) * 0.4],
+      [rightMargin - 6, y2 + (yTurn - y2) * 0.78],
+      [rightMargin - 12, yTurn],
+    ],
+    [
+      [rightMargin - 12, yTurn],
+      [W * 0.72, yEnd + 4],
+      [W * 0.36, yEnd - 12],
+      [leftEndX, Math.min(H - 22, yEnd)],
+    ],
+  ];
 }
 
 export default function BarefootTrail({

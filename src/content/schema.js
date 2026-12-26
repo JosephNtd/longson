@@ -511,8 +511,8 @@ export const SECTIONS = [
     about: 'Vị trí, diện tích và bốn con số về xã đảo.',
     cover: 'generalInfo.portalImage',
     blocks: [
-      { title: 'Mở đầu chương', paths: ['generalInfo.kicker', 'generalInfo.portalTitleLines', 'generalInfo.portalLead', 'generalInfo.portalImage', 'generalInfo.portalCaption', 'generalInfo.portalImageAlt'], at: { sel: '.ch1-portal-stage', p: 0.95 } },
-      { title: 'Vị trí và bốn con số', paths: ['generalInfo.contextNote', 'generalInfo.stats'], at: { sel: '.ch1-ledger-band' } },
+      { title: 'Mở đầu chương', paths: ['generalInfo.kicker', 'generalInfo.portalTitleLines', 'generalInfo.portalLead', 'generalInfo.portalImage', 'generalInfo.portalCaption', 'generalInfo.portalImageAlt'], at: { sel: '.ch1-portal-stage', p: 0.12 } },
+      { title: 'Vị trí và bốn con số', paths: ['generalInfo.contextNote', 'generalInfo.stats'], at: { sel: '.ch1-portal-stage', p: 0.48 } },
     ],
   },
   {

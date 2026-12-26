@@ -741,8 +741,11 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
 
       <ChapterGeneral
         generalInfo={story.generalInfo}
+        heroHighlights={story.hero?.highlights}
         folioPillsRef={folioPillsRef}
         onOpenDossier={handleOpenDossier}
+        onNavigate={scrollToSection}
+        onOpenMap={handleOpenMap}
       />
 
       <ChapterTourism

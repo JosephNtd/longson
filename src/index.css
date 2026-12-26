@@ -1,6 +1,7 @@
 :root {
   --font-serif: 'Newsreader', Georgia, serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --bg-paper: #F5F1E8;
   --ink: #191B19;
   --ink-soft: #4F534E;
   --accent: #9C422B;
