@@ -19,6 +19,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
     let mapApi = null;
     let rafId = 0;
     let mountTimerId = 0;
+    const mountAc = new AbortController();
 
     const mountNode = document.createElement('div');
     mountNode.style.width = '100%';
@@ -43,6 +44,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
           alwaysShowIntro: true,
           fullscreen: true,
           ...config,
+          signal: mountAc.signal,
         })
           .then((api) => {
             if (cancelled) {
@@ -63,6 +65,7 @@ export default function LongSonMapModal({ onClose, standalone = false, lang = 'v
 
     return () => {
       cancelled = true;
+      mountAc.abort();
       if (rafId) window.cancelAnimationFrame(rafId);
       if (mountTimerId) window.clearTimeout(mountTimerId);
       document.body.style.overflow = prevBodyOverflow;

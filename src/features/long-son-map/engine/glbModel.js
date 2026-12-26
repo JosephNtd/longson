@@ -20,7 +20,7 @@ const GLB_VS = `
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorldPos;
-  varying float vLocalY;
+  varying vec3 vLocalPos;
   varying vec2 vPadLocal;
 
   void main() {
@@ -40,7 +40,7 @@ const GLB_VS = `
       vWorldPos = worldPos;
       vUv = aUv;
       vNormal = vec3(0.0, 1.0, 0.0);
-      vLocalY = 0.0;
+      vLocalPos = vec3(0.0);
       gl_Position = uViewProj * vec4(worldPos, 1.0);
       return;
     }
@@ -53,7 +53,7 @@ const GLB_VS = `
     vUv = aUv;
     vNormal = rotNorm;
     vWorldPos = worldPos;
-    vLocalY = raw.y;
+    vLocalPos = raw;
     vPadLocal = vec2(0.0);
     gl_Position = uViewProj * vec4(worldPos, 1.0);
   }
@@ -64,7 +64,7 @@ const GLB_FS = `
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorldPos;
-  varying float vLocalY;
+  varying vec3 vLocalPos;
   varying vec2 vPadLocal;
 
   uniform sampler2D uTex;
@@ -78,6 +78,8 @@ const GLB_FS = `
   uniform float uPop;
   uniform float uAlpha;
   uniform vec2 uShadowShift;
+  uniform float uNight;
+  uniform float uNightGlow;
 
   float sdRoundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
@@ -127,8 +129,19 @@ const GLB_FS = `
     float diff = max(dot(n, l), 0.0);
 
     float cel = mix(0.85, 1.04, smoothstep(0.18, 0.34, diff));
-    float baseAo = mix(0.78, 1.0, smoothstep(0.0, 3.8, vLocalY));
+    float baseAo = mix(0.78, 1.0, smoothstep(0.0, 3.8, vLocalPos.y));
     vec3 col = tex * cel * baseAo * uSunCol;
+
+    // Chỉ ửng ánh đèn vàng dịu từ lõi gian chính Nhà Lớn (tường rào sân ngoài giữ tối tự nhiên)
+    if (uNightGlow > 0.5 && uNight > 0.01) {
+      float radial = length(vLocalPos.xz);
+      float innerHall = 1.0 - smoothstep(4.2, 8.8, radial);
+      float wallBand = smoothstep(0.4, 1.8, vLocalPos.y) * (1.0 - smoothstep(4.0, 7.6, vLocalPos.y));
+      float warmMask = innerHall * wallBand * (0.45 + 0.55 * (1.0 - abs(n.y)));
+      vec3 lanternWarm = vec3(1.0, 0.80, 0.48) * max(tex, vec3(0.36));
+      col = mix(col, lanternWarm, warmMask * uNight * 0.58);
+      col += vec3(0.18, 0.11, 0.03) * innerHall * wallBand * uNight * 0.45;
+    }
 
     gl_FragColor = vec4(mix(col, uSkyCol, fog), uAlpha);
   }
@@ -144,10 +157,18 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
   const BOB_AMP = opts.bobAmp ?? 0.0;
   const MIN_TILT = opts.minTilt ?? 31;
   const MIN_ZOOM = opts.minZoom ?? 1.45;
+  const NIGHT_GLOW = opts.nightGlow ? 1.0 : 0.0;
 
+  let disposed = false;
+  let fetchAc = null;
+  let pendingImg = null;
+  let pendingBlobUrl = null;
+
+  const vs = compileShader(gl.VERTEX_SHADER, GLB_VS);
+  const fs = compileShader(gl.FRAGMENT_SHADER, GLB_FS);
   const prog = gl.createProgram();
-  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, GLB_VS));
-  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, GLB_FS));
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     console.error('GLB shader link error:', gl.getProgramInfoLog(prog));
@@ -176,7 +197,9 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
     uEyePos: gl.getUniformLocation(prog, 'uEyePos'),
     uFogStrength: gl.getUniformLocation(prog, 'uFogStrength'),
     uSkyCol: gl.getUniformLocation(prog, 'uSkyCol'),
-    uAlpha: gl.getUniformLocation(prog, 'uAlpha')
+    uAlpha: gl.getUniformLocation(prog, 'uAlpha'),
+    uNight: gl.getUniformLocation(prog, 'uNight'),
+    uNightGlow: gl.getUniformLocation(prog, 'uNightGlow')
   };
 
   let ready = false;
@@ -204,12 +227,22 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, padIbo);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
 
+  function revokePendingBlob() {
+    if (pendingBlobUrl) {
+      URL.revokeObjectURL(pendingBlobUrl);
+      pendingBlobUrl = null;
+    }
+  }
+
   async function load(url = `${tilesBase}/nha_lon.glb?v=5`, onReady = null) {
-    if (isLowPerf) return;
+    if (isLowPerf || disposed) return;
     try {
-      const res = await fetch(url);
-      if (!res.ok) return;
+      fetchAc?.abort();
+      fetchAc = new AbortController();
+      const res = await fetch(url, { signal: fetchAc.signal });
+      if (!res.ok || disposed) return;
       const buf = await res.arrayBuffer();
+      if (disposed || !gl || gl.isContextLost()) return;
       const dv = new DataView(buf);
       if (dv.getUint32(0, true) !== 0x46546C67) return;
       const jLen = dv.getUint32(12, true);
@@ -254,8 +287,13 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
       const imgBytes = bin.subarray(imgBv.byteOffset || 0, (imgBv.byteOffset || 0) + imgBv.byteLength);
       const blob = new Blob([imgBytes], { type: imgInfo.mimeType || 'image/webp' });
       const imgUrl = URL.createObjectURL(blob);
+      pendingBlobUrl = imgUrl;
       const img = new Image();
+      pendingImg = img;
       img.onload = () => {
+        revokePendingBlob();
+        pendingImg = null;
+        if (disposed || !gl || gl.isContextLost()) return;
         tex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + TEX_UNIT);
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -270,16 +308,21 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        URL.revokeObjectURL(imgUrl);
         ready = true;
-        if (onReady) onReady();
+        if (onReady && !disposed) onReady();
+      };
+      img.onerror = () => {
+        revokePendingBlob();
+        pendingImg = null;
       };
       img.src = imgUrl;
-    } catch (_) {}
+    } catch (_) {
+      revokePendingBlob();
+    }
   }
 
   function draw(basis, cam, light, demTex, demScale, now = 0) {
-    if (isLowPerf || !ready) return;
+    if (disposed || isLowPerf || !ready) return;
     const tiltFactor = Math.max(0, Math.min(1, (cam.tilt - MIN_TILT) / 14));
     const zoomFactor = Math.max(0, Math.min(1, (cam.zoom - MIN_ZOOM) / 0.8));
     const rawPop = tiltFactor * zoomFactor;
@@ -306,6 +349,8 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
     gl.uniform1f(locs.uPop, pop);
     gl.uniform1f(locs.uPadMode, PAD_MODE);
     gl.uniform1f(locs.uBob, bob);
+    gl.uniform1f(locs.uNight, light.night ?? 0);
+    gl.uniform1f(locs.uNightGlow, NIGHT_GLOW);
     gl.uniform2f(locs.uOrigin, ORIGIN_X, ORIGIN_Z);
     gl.uniform1f(locs.uScale, modelScale);
     gl.uniform1f(locs.uXzScale, xzScale);
@@ -316,7 +361,7 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
     gl.uniform3fv(locs.uEyePos, basis.eye);
     const fogTilt = Math.max(0, (cam.tilt - 10) / 50);
     gl.uniform1f(locs.uFogStrength, 0.00011 + fogTilt * 0.00072);
-    const hT = Math.max(0, Math.min(1, fogTilt * 0.38));
+    const hT = Math.max(0, Math.min(1, fogTilt * 0.38)) * (1 - (light.night ?? 0));
     gl.uniform3f(
       locs.uSkyCol,
       light.sky[0] + (0.96 - light.sky[0]) * hT,
@@ -381,9 +426,39 @@ export function createGlbLandmarkLayer(gl, compileShader, isLowPerf = false, til
       gl.drawElements(gl.TRIANGLES, idxCount, idxType, 0);
     }
 
+    gl.disableVertexAttribArray(locs.aPos);
     gl.disableVertexAttribArray(locs.aUv);
     gl.disableVertexAttribArray(locs.aNormal);
   }
 
-  return { load, draw };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    ready = false;
+    fetchAc?.abort();
+    fetchAc = null;
+    if (pendingImg) {
+      pendingImg.onload = null;
+      pendingImg.onerror = null;
+      pendingImg.src = '';
+      pendingImg = null;
+    }
+    revokePendingBlob();
+    if (gl && !gl.isContextLost()) {
+      if (posVbo) gl.deleteBuffer(posVbo);
+      if (uvVbo) gl.deleteBuffer(uvVbo);
+      if (normVbo) gl.deleteBuffer(normVbo);
+      if (ibo) gl.deleteBuffer(ibo);
+      if (tex) gl.deleteTexture(tex);
+      gl.deleteBuffer(padPosVbo);
+      gl.deleteBuffer(padDummyVbo);
+      gl.deleteBuffer(padIbo);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    }
+    posVbo = uvVbo = normVbo = ibo = tex = null;
+  }
+
+  return { load, draw, dispose };
 }

@@ -21,7 +21,14 @@ function makeRadialSprite(size, innerRgba, midRgba, outerRgba) {
 }
 
 export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScreen, reducedMotion, tilesBase = './tiles') {
+  let disposed = false;
   const ctx = atmoCanvas.getContext('2d');
+
+  // Clone mutable entity states per instance so module-level config arrays stay immutable
+  const clouds = CLOUDS.map((c) => ({ ...c, pushX: 0, pushY: 0 }));
+  const birds = BIRDS.map((b) => ({ ...b }));
+  const sunMotes = SUN_MOTES.map((m) => ({ ...m }));
+  const parallaxMist = PARALLAX_MIST.map((m) => ({ ...m }));
 
   const CLOUD_SPRITES = Array.from({ length: 10 }, (_, idx) => {
     const im = new Image();
@@ -37,6 +44,7 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
   const WM_W = 256, WM_H = 164;
   const wmImg = new Image();
   wmImg.onload = () => {
+    if (disposed) return;
     const c = document.createElement('canvas');
     c.width = WM_W; c.height = WM_H;
     const wctx = c.getContext('2d');
@@ -44,6 +52,8 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     const raw = wctx.getImageData(0, 0, WM_W, WM_H).data;
     waterMaskData = new Uint8Array(WM_W * WM_H);
     for (let i = 0; i < waterMaskData.length; i++) waterMaskData[i] = raw[i * 4];
+    c.width = 0;
+    c.height = 0;
   };
   wmImg.src = `${tilesBase}/water_mask.png`;
 
@@ -86,7 +96,9 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     return !!(state.flightTrail || state.activeRipple || state.introParting || waterWakes.length > 0);
   }
 
-  function draw(basis, cam, w, h, atmoDpr, now) {
+  function draw(basis, cam, w, h, atmoDpr, now, light = null) {
+    if (disposed || !ctx) return;
+    const night = light?.night ?? 0;
     const dt = Math.min(0.05, (now - state.lastAtmoTime) / 1000);
     state.lastAtmoTime = now;
 
@@ -99,8 +111,8 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     ctx.scale(atmoDpr, atmoDpr);
 
     const cosTilt = Math.max(0.35, Math.cos((cam.tilt * Math.PI) / 180));
-    for (let i = 0; i < PARALLAX_MIST.length; i++) {
-      const m = PARALLAX_MIST[i];
+    for (let i = 0; i < parallaxMist.length; i++) {
+      const m = parallaxMist[i];
       m.x += m.vx * dt;
       m.y += m.vy * dt;
       if (m.x > MAP_W + 420) m.x = -420;
@@ -116,7 +128,7 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     ctx.globalAlpha = 1;
 
     const perspY = 0.80 + 0.20 * Math.sin((cam.tilt * Math.PI) / 180);
-    CLOUDS.forEach((cl) => {
+    clouds.forEach((cl) => {
       cl.x += cl.vx * dt;
       cl.y += cl.vy * dt;
       if (cl.x > MAP_W + 420) cl.x = -420;
@@ -155,7 +167,7 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
       }
 
       ctx.save();
-      ctx.globalAlpha = cl.alpha * closeFade;
+      ctx.globalAlpha = cl.alpha * closeFade * (1 - night * 0.42);
       ctx.translate(skyP.sx + cl.pushX, skyP.sy + cl.pushY);
       if (cl.flipX) ctx.scale(-1, 1);
       ctx.drawImage(spr, -drawW * 0.5, -drawH * 0.55, drawW, drawH);
@@ -194,7 +206,7 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     }
 
     const tSec = now * 0.0042;
-    BIRDS.forEach((b) => {
+    birds.forEach((b) => {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.x > MAP_W + 150) b.x = -150;
@@ -387,8 +399,41 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
         ctx.beginPath();
         ctx.moveTo(-1, 2); ctx.lineTo(-1, -9); ctx.lineTo(-7.5, 0.5); ctx.closePath();
         ctx.fill(); ctx.stroke();
+        // Đèn mũi ghe sáng ấm khi chiều tối / đêm (giống ghe gỗ trên footer)
+        if (night > 0.22) {
+          const glowA = Math.min(1, (night - 0.22) / 0.55);
+          ctx.fillStyle = `rgba(255, 224, 148, ${(0.36 * glowA).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(9.5, 1.5, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(255, 244, 196, ${(0.92 * glowA).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(9.5, 1.5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       });
+      ctx.globalAlpha = 1;
+    }
+
+    // Làn khói nhang mảnh từ mái Nhà Lớn Long Sơn (chỉ hiện khi phóng to đủ gần Nhà Lớn)
+    if (cam.zoom > 1.8 && cam.tilt > 28 && Math.hypot(cam.x - 1182, cam.y - 657) < 480) {
+      const nlZoomA = Math.min(1, (cam.zoom - 1.8) / 1.4);
+      const nlTiltA = Math.min(1, (cam.tilt - 28) / 16);
+      const nlAlpha = nlZoomA * nlTiltA * (0.48 + night * 0.14);
+      const wispCount = 7;
+      for (let i = 0; i < wispCount; i++) {
+        const u = ((tSwim * 0.22 + i / wispCount) % 1);
+        const driftX = 1181.5 + Math.sin(u * 4.2 + tSwim * 0.9 + i) * (1.2 + u * 3.8) + u * 4.5;
+        const driftZ = 656.5 + Math.cos(u * 3.1 + tSwim * 0.7) * (0.8 + u * 1.8) - u * 1.6;
+        const riseY = 9.5 + u * 16.5;
+        const ps = projectToScreen(driftX, 0.0, driftZ, basis, w, h, riseY);
+        if (!ps.visible || ps.sx < -40 || ps.sx > w + 40 || ps.sy < -40 || ps.sy > h + 40) continue;
+        const fade = Math.sin(u * Math.PI) * (1 - u * 0.35);
+        const sz = (7.5 + u * 19.0) * Math.min(1.5, Math.max(0.55, ps.scale * 0.72));
+        ctx.globalAlpha = nlAlpha * fade;
+        ctx.drawImage(MIST_PUFF_SPRITE, ps.sx - sz * 0.5, ps.sy - sz * 0.5, sz, sz);
+      }
       ctx.globalAlpha = 1;
     }
 
@@ -396,7 +441,7 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
       const zAlpha = Math.max((cam.zoom - 2.4) / 1.6, (cam.tilt - 30) / 16);
       const moteAlpha = Math.min(1.0, zAlpha) * 0.52;
       const halfSpanX = 240, halfSpanY = 180;
-      SUN_MOTES.forEach((m, mi) => {
+      sunMotes.forEach((m, mi) => {
         m.x += (m.vx + 4.5) * dt;
         m.y += m.vy * dt;
         const rx = (((m.x - cam.x + halfSpanX) % (halfSpanX * 2)) + halfSpanX * 2) % (halfSpanX * 2) - halfSpanX;
@@ -537,5 +582,33 @@ export function createAtmosphereEngine(atmoCanvas, screenMarkers, projectToScree
     }
   }
 
-  return { state, draw, resetClock, hasTransientEffects, isWater, setPointerScreen, addWaterWake };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    wmImg.onload = null;
+    wmImg.onerror = null;
+    wmImg.src = '';
+    CLOUD_SPRITES.forEach((im) => {
+      im.onload = null;
+      im.onerror = null;
+      im.src = '';
+    });
+    CLOUD_SHADOW_SPRITE.width = 0;
+    CLOUD_SHADOW_SPRITE.height = 0;
+    MIST_PUFF_SPRITE.width = 0;
+    MIST_PUFF_SPRITE.height = 0;
+    INTRO_MIST_SPRITE.width = 0;
+    INTRO_MIST_SPRITE.height = 0;
+    if (atmoCanvas) {
+      atmoCanvas.width = 0;
+      atmoCanvas.height = 0;
+    }
+    waterMaskData = null;
+    waterWakes.length = 0;
+    state.flightTrail = null;
+    state.activeRipple = null;
+    state.introParting = null;
+  }
+
+  return { state, draw, resetClock, hasTransientEffects, isWater, setPointerScreen, addWaterWake, dispose };
 }

@@ -93,6 +93,13 @@ export default function PreviewPage() {
           if (!stopped()) map?.openStory(at.id);
           return;
         }
+        // Nếu người dùng vừa mở bản đồ trong trang thì tự đóng lại để hiện đúng mục đang chọn sửa.
+        const mapClose = document.querySelector('.ls-map-modal-close');
+        if (mapClose) {
+          mapClose.click();
+          await sleep(120);
+          if (stopped()) return;
+        }
         if (at.click) {
           const tab = await waitFor(() => document.querySelectorAll(at.click[0])[at.click[1]], stopped);
           if (tab && !stopped() && !tab.matches('.is-active, .is-expanded')) tab.click();

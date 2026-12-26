@@ -343,6 +343,35 @@ export function createMapMarkup(t = (key) => key) {
       </span>
       <span class="explorer-label">${t('audioLabel')}</span>
     </button>
+    <div class="sky-time-control" id="skyTimeControl">
+      <button class="sky-time-btn" id="btnSkyTime" type="button" title="${t('timeTitle')}" aria-expanded="false">
+        <span class="explorer-ring">
+          <svg class="sky-ico-sun" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M8 2.2 V3.6 M8 12.4 V13.8 M2.2 8 H3.6 M12.4 8 H13.8 M3.9 3.9 L4.9 4.9 M11.1 11.1 L12.1 12.1 M12.1 3.9 L11.1 4.9 M4.9 11.1 L3.9 12.1" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+          </svg>
+          <svg class="sky-ico-moon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M11.6 10.6 A4.6 4.6 0 1 1 6.2 3.4 A3.7 3.7 0 0 0 11.6 10.6 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="explorer-label" id="skyTimeBtnLabel">${t('timeLabel')}</span>
+      </button>
+      <div class="sky-time-drawer" id="skyTimeDrawer" aria-hidden="true">
+        <div class="sky-time-meta">
+          <span class="sky-time-clock" id="skyTimeClock">12:00</span>
+          <span class="sky-time-sep" aria-hidden="true">·</span>
+          <span class="sky-time-period" id="skyTimePeriod">${t('timeAuto')}</span>
+          <button class="sky-time-auto" id="btnSkyTimeAuto" type="button">${t('timeAuto')}</button>
+        </div>
+        <div class="sky-time-ruler">
+          <span class="sky-time-line" aria-hidden="true"></span>
+          <span class="sky-time-ticks" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <input class="sky-time-slider" id="skyTimeSlider" type="range" min="0" max="1435" step="5" value="720" aria-label="${t('timeTitle')}" />
+        </div>
+      </div>
+    </div>
     <div class="zoom-badge" id="zoomBadge">1.00× · 0° · ${t('dirs')[0]}</div>
   </div>
 

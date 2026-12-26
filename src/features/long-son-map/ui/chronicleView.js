@@ -57,11 +57,16 @@ export function createChronicleView(opts) {
   let flipCleanupTimer = null;
   let shuffleTimer1 = null;
   let shuffleTimer2 = null;
+  let shuffleRafId = 0;
+  let ghostRaf1 = 0;
+  let ghostRaf2 = 0;
+  let destroyed = false;
 
   function setMedia(idx, immediate = false) {
     const item = activeMediaList[idx];
     if (!item) return;
 
+    if (shuffleRafId) { cancelAnimationFrame(shuffleRafId); shuffleRafId = 0; }
     if (shuffleTimer1) { clearTimeout(shuffleTimer1); shuffleTimer1 = null; }
     if (shuffleTimer2) { clearTimeout(shuffleTimer2); shuffleTimer2 = null; }
 
@@ -92,18 +97,23 @@ export function createChronicleView(opts) {
     cMainImg.classList.remove('is-tuck-back', 'is-pull-out');
     cMainImg.classList.add('active');
 
-    requestAnimationFrame(() => {
+    shuffleRafId = requestAnimationFrame(() => {
+      shuffleRafId = 0;
+      if (destroyed) return;
       cMainImg.classList.add('is-pull-out');
       shuffleTimer1 = setTimeout(() => {
+        shuffleTimer1 = null;
+        if (destroyed) return;
         cMainImg.classList.remove('is-pull-out');
         cMainImg.classList.add('is-tuck-back');
         chronicleStage.classList.add('is-shuffling-tuck');
         shuffleTimer2 = setTimeout(() => {
+          shuffleTimer2 = null;
+          if (destroyed) return;
           cMainImg.className = `active tone-${item.tone || 'natural'}`;
           cMainImg.src = item.img;
           cMainImg.alt = item.cap || '';
           chronicleStage.classList.remove('is-shuffling', 'is-shuffling-tuck');
-          shuffleTimer2 = null;
         }, 250);
       }, 240);
     });
@@ -419,8 +429,14 @@ export function createChronicleView(opts) {
         cHeroGhost.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         cHeroGhost.style.opacity = '1';
 
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
+        if (ghostRaf1) { cancelAnimationFrame(ghostRaf1); ghostRaf1 = 0; }
+        if (ghostRaf2) { cancelAnimationFrame(ghostRaf2); ghostRaf2 = 0; }
+        ghostRaf1 = requestAnimationFrame(() => {
+          ghostRaf1 = 0;
+          if (destroyed) return;
+          ghostRaf2 = requestAnimationFrame(() => {
+            ghostRaf2 = 0;
+            if (destroyed) return;
             cHeroGhost.classList.add('is-flying');
             cHeroGhost.style.transform = 'translate3d(0, 0, 0) rotate(-0.45deg) scale(1, 1)';
           });
@@ -463,10 +479,14 @@ export function createChronicleView(opts) {
   function isLightboxOpen() { return cLightbox.classList.contains('open'); }
 
   function destroy() {
-    if (flipCleanupTimer) clearTimeout(flipCleanupTimer);
-    if (shuffleTimer1) clearTimeout(shuffleTimer1);
-    if (shuffleTimer2) clearTimeout(shuffleTimer2);
-    if (chapterObserver) chapterObserver.disconnect();
+    destroyed = true;
+    if (shuffleRafId) { cancelAnimationFrame(shuffleRafId); shuffleRafId = 0; }
+    if (ghostRaf1) { cancelAnimationFrame(ghostRaf1); ghostRaf1 = 0; }
+    if (ghostRaf2) { cancelAnimationFrame(ghostRaf2); ghostRaf2 = 0; }
+    if (flipCleanupTimer) { clearTimeout(flipCleanupTimer); flipCleanupTimer = null; }
+    if (shuffleTimer1) { clearTimeout(shuffleTimer1); shuffleTimer1 = null; }
+    if (shuffleTimer2) { clearTimeout(shuffleTimer2); shuffleTimer2 = null; }
+    if (chapterObserver) { chapterObserver.disconnect(); chapterObserver = null; }
   }
 
   return {

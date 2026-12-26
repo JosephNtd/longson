@@ -77,9 +77,12 @@ function createShadowCanvas() {
 }
 
 export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = './tiles', isLowPerf = false) {
+  let disposed = false;
+  const vs = compileShader(gl.VERTEX_SHADER, TREE_VS);
+  const fs = compileShader(gl.FRAGMENT_SHADER, TREE_FS);
   const prog = gl.createProgram();
-  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, TREE_VS));
-  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, TREE_FS));
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
   gl.linkProgram(prog);
 
   const locs = {
@@ -113,6 +116,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
   let spriteReady = false;
   const spriteImg = new Image();
   spriteImg.onload = () => {
+    if (disposed || !gl || gl.isContextLost()) return;
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, spriteTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, spriteImg);
@@ -133,7 +137,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
   let treeVerts = null;
 
   function buildFromOverviewImage(img) {
-    if (!img || !img.width) return;
+    if (disposed || !gl || gl.isContextLost() || !img || !img.width) return;
     const sw = 480;
     const sh = 300;
     const c = document.createElement('canvas');
@@ -251,15 +255,17 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
       }
     });
 
+    // Pre-allocate dynamic VBOs once so draw() updates in-place via bufferSubData (no per-frame GPU reallocation)
     gl.bindBuffer(gl.ARRAY_BUFFER, shadowVbo);
     gl.bufferData(gl.ARRAY_BUFFER, shadowVerts, gl.DYNAMIC_DRAW);
-    gl.bufferData(gl.ARRAY_BUFFER, shadowVerts, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, treeVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, treeVerts.byteLength, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   }
 
   function draw(basis, cam, light, demTex, demScale, now = 0) {
-    if (isLowPerf || !spriteReady || trees.length === 0) return;
+    if (disposed || isLowPerf || !spriteReady || trees.length === 0) return;
     const tiltFactor = Math.max(0, Math.min(1, (cam.tilt - 32) / 14));
     const zoomFactor = Math.max(0, Math.min(1, (cam.zoom - 1.5) / 0.8));
     const rawPop = tiltFactor * zoomFactor;
@@ -348,7 +354,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.bindBuffer(gl.ARRAY_BUFFER, shadowVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, shadowVerts, gl.DYNAMIC_DRAW);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, shadowVerts);
     gl.enableVertexAttribArray(locs.aPos);
     gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, stride, 0);
     gl.enableVertexAttribArray(locs.aUv);
@@ -365,7 +371,7 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.bindBuffer(gl.ARRAY_BUFFER, treeVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, treeVerts, gl.DYNAMIC_DRAW);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, treeVerts);
     gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, stride, 0);
     gl.vertexAttribPointer(locs.aUv, 2, gl.FLOAT, false, stride, 12);
     gl.activeTexture(gl.TEXTURE7);
@@ -377,8 +383,31 @@ export function createPaperTreeLayer(gl, compileShader, isMobile, tilesBase = '.
     gl.uniform1f(locs.uSwayAmp, 1.15 * pop);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
 
+    gl.disableVertexAttribArray(locs.aPos);
     gl.disableVertexAttribArray(locs.aUv);
   }
 
-  return { buildFromOverviewImage, draw };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    spriteReady = false;
+    spriteImg.onload = null;
+    spriteImg.onerror = null;
+    spriteImg.src = '';
+    trees = [];
+    shadowVerts = null;
+    treeVerts = null;
+    if (gl && !gl.isContextLost()) {
+      gl.deleteTexture(shadowTex);
+      gl.deleteTexture(spriteTex);
+      gl.deleteBuffer(shadowVbo);
+      gl.deleteBuffer(treeVbo);
+      gl.deleteBuffer(ibo);
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    }
+  }
+
+  return { buildFromOverviewImage, draw, dispose };
 }

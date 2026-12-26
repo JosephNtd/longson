@@ -18,6 +18,26 @@ export function createAmbientAudio() {
   };
 
   let lastRippleSoundAt = 0;
+  let lastSpatialPushAt = 0;
+  let lastSurfGainTarget = -1;
+  let lastSurfFreqTarget = -1;
+  let lastForestGainTarget = -1;
+
+  function disconnectOnEnd(osc, ...nodes) {
+    osc.onended = () => {
+      try { osc.disconnect(); } catch (_) {}
+      for (const n of nodes) {
+        try { n.disconnect(); } catch (_) {}
+      }
+      osc.onended = null;
+    };
+  }
+
+  function scheduleParamTarget(param, target, now, timeConstant) {
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.setTargetAtTime(target, now, timeConstant);
+  }
 
   function scheduleBirdChirp() {
     if (!active || !ctx || !masterGain) return;
@@ -43,6 +63,7 @@ export function createAmbientAudio() {
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
         osc.connect(g);
         g.connect(masterGain);
+        disconnectOnEnd(osc, g);
         osc.start(t0);
         osc.stop(t0 + 0.14);
       }
@@ -80,6 +101,8 @@ export function createAmbientAudio() {
         osc2.connect(g2);
         g2.connect(g);
         g.connect(masterGain);
+        disconnectOnEnd(osc1, g);
+        disconnectOnEnd(osc2, g2);
 
         osc1.start(now);
         osc2.start(now);
@@ -176,15 +199,32 @@ export function createAmbientAudio() {
     spatial.altitude = altW;
 
     if (!active || !ctx || ctx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (nowMs - lastSpatialPushAt < 120) return;
+
+    const nextSurfGain = 0.48 * waterW * altW;
+    const nextSurfFreq = 340 + waterW * 180 + zoomIn * 90;
+    const nextForestGain = 0.06 + 0.36 * forestW * altW;
+    const changed =
+      Math.abs(nextSurfGain - lastSurfGainTarget) > 0.004 ||
+      Math.abs(nextSurfFreq - lastSurfFreqTarget) > 2.5 ||
+      Math.abs(nextForestGain - lastForestGainTarget) > 0.004;
+    if (!changed) return;
+
+    lastSpatialPushAt = nowMs;
+    lastSurfGainTarget = nextSurfGain;
+    lastSurfFreqTarget = nextSurfFreq;
+    lastForestGainTarget = nextForestGain;
+
     const now = ctx.currentTime;
     if (surfGain) {
-      surfGain.gain.setTargetAtTime(0.48 * waterW * altW, now, 0.35);
+      scheduleParamTarget(surfGain.gain, nextSurfGain, now, 0.35);
     }
     if (surfFilter) {
-      surfFilter.frequency.setTargetAtTime(340 + waterW * 180 + zoomIn * 90, now, 0.35);
+      scheduleParamTarget(surfFilter.frequency, nextSurfFreq, now, 0.35);
     }
     if (forestGain) {
-      forestGain.gain.setTargetAtTime(0.06 + 0.36 * forestW * altW, now, 0.35);
+      scheduleParamTarget(forestGain.gain, nextForestGain, now, 0.35);
     }
   }
 
@@ -201,6 +241,7 @@ export function createAmbientAudio() {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
     osc.connect(g);
     g.connect(masterGain);
+    disconnectOnEnd(osc, g);
     osc.start(now);
     osc.stop(now + 0.07);
   }
@@ -223,6 +264,7 @@ export function createAmbientAudio() {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
     osc.connect(g);
     g.connect(masterGain);
+    disconnectOnEnd(osc, g);
     osc.start(now);
     osc.stop(now + 0.09);
   }
@@ -240,6 +282,7 @@ export function createAmbientAudio() {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
     osc.connect(g);
     g.connect(masterGain);
+    disconnectOnEnd(osc, g);
     osc.start(now);
     osc.stop(now + 0.04);
   }
@@ -250,6 +293,10 @@ export function createAmbientAudio() {
     const now = ctx.currentTime;
     if (active) {
       if (ctx.state === 'suspended') ctx.resume();
+      lastSpatialPushAt = 0;
+      lastSurfGainTarget = -1;
+      lastSurfFreqTarget = -1;
+      lastForestGainTarget = -1;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
       masterGain.gain.linearRampToValueAtTime(0.24, now + 0.6);
@@ -258,6 +305,8 @@ export function createAmbientAudio() {
     } else {
       clearTimeout(birdTimer);
       clearTimeout(chimeTimer);
+      birdTimer = null;
+      chimeTimer = null;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(masterGain.gain.value, now);
       masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
@@ -269,9 +318,13 @@ export function createAmbientAudio() {
     active = false;
     clearTimeout(birdTimer);
     clearTimeout(chimeTimer);
+    birdTimer = null;
+    chimeTimer = null;
     try {
-      noiseNodes.forEach((n) => n.stop());
+      noiseNodes.forEach((n) => { n.stop(); n.disconnect(); });
       lfoNode?.stop();
+      lfoNode?.disconnect();
+      masterGain?.disconnect();
       ctx?.close();
     } catch (_) {}
     noiseNodes = [];

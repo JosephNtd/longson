@@ -17,12 +17,24 @@ const SceneSettlement = memo(function SceneSettlement({
   buildStep = 0,
   prevStep = 0,
   isBuilding = false,
+  isLit = false,
+  egretPhase = 'idle',
+  onEgretTap,
   onBuildStep,
+  onToggleLight,
+  onSaltTap,
 }) {
   const [showCue, setShowCue] = useState(false);
+  const [saltBurst, setSaltBurst] = useState(0);
   const isDone = buildStep === S3_BUILD_STEPS.length - 1;
   const curStep = S3_BUILD_STEPS[buildStep] || S3_BUILD_STEPS[0];
   const baseStep = S3_BUILD_STEPS[prevStep] || S3_BUILD_STEPS[0];
+
+  const handleSaltClick = (e) => {
+    e.stopPropagation();
+    setSaltBurst((k) => k + 1);
+    if (typeof onSaltTap === 'function') onSaltTap(e);
+  };
 
   useEffect(() => {
     if (!active) {
@@ -42,7 +54,7 @@ const SceneSettlement = memo(function SceneSettlement({
   const cueVisible = active && buildStep === 0 && !isBuilding && showCue;
 
   return (
-    <div className={`pt-s3-world${active ? ' is-active' : ''}`} aria-hidden={!active}>
+    <div className={`pt-s3-world${active ? ' is-active' : ''}${isLit ? ' is-lit' : ''}`} aria-hidden={!active}>
       <div className="pt-s3-foothill-paper" aria-hidden="true">
         <img
           className="pt-s3-foothill-slope"
@@ -62,9 +74,35 @@ const SceneSettlement = memo(function SceneSettlement({
       </div>
 
       <div className="pt-s3-village-plane">
+        <span className="pt-s3-shore-reflection" aria-hidden="true" />
         <img className="pt-s3-tiny-jetty" src={`${ASSET_BASE}/c3-tiny-jetty.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
         <img className="pt-s3-jetty-reeds" src={`${ASSET_BASE}/c1-reeds-mid-l.webp`} alt="" aria-hidden="true" decoding="async" />
-        <img className="pt-s3-meadow-egret" src={`${ASSET_BASE}/c1-egret-perched.webp?v=3`} alt="" aria-hidden="true" decoding="async" />
+        <div className="pt-s3-egret-mirror">
+          <div
+            className="pt-island-egret pt-s3-meadow-egret"
+            data-phase={egretPhase}
+            data-cursor="touch"
+            role="button"
+            tabIndex={active ? 0 : -1}
+            aria-label="Cò trắng ven bãi muối — chạm để cò bay lên"
+            onClick={onEgretTap}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (typeof onEgretTap === 'function') onEgretTap(e);
+              }
+            }}
+          >
+            <img
+              className="pt-island-egret__perched"
+              src={`${ASSET_BASE}/c1-egret-perched.webp?v=3`}
+              alt=""
+              decoding="async"
+            />
+            <span className="pt-island-egret__takeoff" aria-hidden="true" />
+            <span className="pt-island-egret__flight" aria-hidden="true" />
+          </div>
+        </div>
         <div
           className={`pt-s3-stilt-house${isDone ? ' is-complete' : ' is-building'}`}
           data-cursor="touch"
@@ -75,7 +113,13 @@ const SceneSettlement = memo(function SceneSettlement({
               ? 'Ngôi nhà sàn đầu tiên đã hoàn thiện'
               : 'Góp sức dựng nhà cùng bà con'
           }
-          onClick={onBuildStep}
+          onClick={(e) => {
+            if (isDone && typeof onToggleLight === 'function') {
+              onToggleLight(e);
+            } else if (typeof onBuildStep === 'function') {
+              onBuildStep(e);
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -93,11 +137,12 @@ const SceneSettlement = memo(function SceneSettlement({
                 className={`pt-s3-touch-hint${cueVisible ? ' is-visible' : ''}`}
                 aria-hidden="true"
               >
-                Góp sức dựng nhà cùng bà con
+                Chạm dựng nhà
               </span>
             </>
           )}
           <span className="pt-s3-contact-shadow" aria-hidden="true" />
+          <span className="pt-s3-site-glow" aria-hidden="true" />
           {isDone && (
             <>
               <div className="pt-s3-smoke" aria-hidden="true">
@@ -149,16 +194,61 @@ const SceneSettlement = memo(function SceneSettlement({
           {buildStep > 0 && <span key={`dust-${buildStep}`} className="pt-s3-build-dust" aria-hidden="true" />}
         </div>
 
-        <div
-          className="pt-s3-builders"
-          data-cursor="touch"
-          onClick={onBuildStep}
-        >
+        <div className="pt-s3-builders" aria-hidden="true">
           <span className="pt-s3-contact-shadow pt-s3-contact-shadow--wide" aria-hidden="true" />
+          <span className="pt-s3-oil-lamp" aria-hidden="true">
+            <span className="pt-s3-oil-lamp__flame" />
+          </span>
+          <span className="pt-s3-builders-glow" aria-hidden="true" />
           <img src={`${ASSET_BASE}/c3-timber-frame-1900.webp`} alt="Cư dân dựng khung nhà gỗ đầu tiên" decoding="async" />
         </div>
 
-        <div className="pt-s3-salt-cluster" aria-hidden="true">
+        <div
+          className="pt-s3-salt-worker-wrap"
+          data-cursor="touch"
+          role="button"
+          tabIndex={active ? 0 : -1}
+          aria-label="Diêm dân ấp Bà Trao cào muối — chạm để tìm hiểu nghề làm muối xưa"
+          onClick={handleSaltClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSaltClick(e);
+            }
+          }}
+        >
+          <span className="pt-s3-contact-shadow" aria-hidden="true" />
+          <img
+            className="pt-s3-salt-worker"
+            src={`${ASSET_BASE}/c3-salt-worker.webp`}
+            alt="Diêm dân ấp Bà Trao cào muối"
+            decoding="async"
+          />
+        </div>
+
+        <div
+          className="pt-s3-salt-cluster"
+          data-cursor="touch"
+          role="button"
+          tabIndex={active ? 0 : -1}
+          aria-label="Ụ muối ven bờ ấp Bà Trao — chạm để tìm hiểu nghề làm muối xưa"
+          onClick={handleSaltClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleSaltClick(e);
+            }
+          }}
+        >
+          {saltBurst > 0 && (
+            <span key={`salt-${saltBurst}`} className="pt-s3-salt-sparkles" aria-hidden="true">
+              <i className="pt-s3-spark pt-s3-spark--1" />
+              <i className="pt-s3-spark pt-s3-spark--2" />
+              <i className="pt-s3-spark pt-s3-spark--3" />
+              <i className="pt-s3-spark pt-s3-spark--4" />
+              <i className="pt-s3-spark pt-s3-spark--5" />
+            </span>
+          )}
           <img src={`${ASSET_BASE}/c3-salt-eyelevel.webp`} alt="Ụ muối ven bờ ấp Bà Trao" decoding="async" />
         </div>
       </div>

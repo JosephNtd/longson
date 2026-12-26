@@ -76,6 +76,7 @@ const BRIDGE_FS = `
   uniform vec3 uSkyCol;
   uniform float uAlpha;
   uniform float uShadowPass;
+  uniform float uNight;
 
   float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -133,8 +134,22 @@ const BRIDGE_FS = `
     } else if (matId < 3.5) {
       albedo = vec3(0.56, 0.48, 0.38);
     } else if (matId < 4.5) {
-      vec3 lamp = mix(vec3(0.99, 0.93, 0.78), uSkyCol, fog);
+      vec3 lampDay = vec3(0.98, 0.93, 0.80);
+      vec3 lampNight = vec3(1.0, 0.91, 0.58);
+      vec3 lamp = mix(lampDay, lampNight, uNight);
+      lamp = mix(lamp, uSkyCol, fog * (1.0 - uNight * 0.55));
       gl_FragColor = vec4(lamp, uAlpha);
+      return;
+    } else if (matId < 5.5) {
+      // Quầng đèn cột cầu & vệt phản chiếu vàng trên mặt nước lúc hoàng hôn / đêm
+      vec2 uv = vMat.yz * 2.0 - 1.0;
+      float d = length(uv);
+      float halo = (1.0 - smoothstep(0.05, 1.0, d));
+      halo = halo * halo;
+      float a = halo * vMat.w * uNight * uAlpha * (1.0 - fog);
+      if (a < 0.008) discard;
+      vec3 glowCol = mix(vec3(1.0, 0.82, 0.42), vec3(1.0, 0.94, 0.72), halo);
+      gl_FragColor = vec4(glowCol, a);
       return;
     } else {
       albedo = vMat.yzw;
@@ -156,6 +171,7 @@ const BRIDGE_FS = `
 function buildBridgeGeometry() {
   const mesh = { positions: [], normals: [], mats: [], indices: [] };
   const shadow = { positions: [], normals: [], mats: [], indices: [] };
+  const glow = { positions: [], normals: [], mats: [], indices: [] };
 
   function pushQuad(target, p0, p1, p2, p3, normal, m0, m1, m2, m3) {
     const base = target.positions.length / 3;
@@ -304,7 +320,37 @@ function buildBridgeGeometry() {
       pushBox(mesh, x, baseY, pz, 0.08, poleH, 0.08, 3, 0.88, 1.0);
       const armZ = pz - side * 0.65;
       pushBox(mesh, x, baseY + poleH - 0.08, (pz + armZ) * 0.5, 0.07, 0.09, 0.65, 3, 0.95, 1.0);
-      pushBox(mesh, x, baseY + poleH - 0.18, armZ - side * 0.18, 0.24, 0.15, 0.16, 4, 1.0, 1.0);
+      const lampZ = armZ - side * 0.18;
+      const lampY = baseY + poleH - 0.18;
+      pushBox(mesh, x, lampY, lampZ, 0.24, 0.15, 0.16, 4, 1.0, 1.0);
+
+      // Quầng sáng đèn cầu (chữ thập 2 mặt phẳng vuông góc để nhìn đẹp từ mọi góc xoay)
+      const hr = 1.85;
+      const cy = lampY + 0.06;
+      pushQuad(
+        glow,
+        [x - hr, cy - hr, lampZ], [x + hr, cy - hr, lampZ], [x + hr, cy + hr, lampZ], [x - hr, cy + hr, lampZ],
+        [0, 0, 1],
+        [5, 0, 0, 0.52], [5, 1, 0, 0.52], [5, 1, 1, 0.52], [5, 0, 1, 0.52]
+      );
+      pushQuad(
+        glow,
+        [x, cy - hr, lampZ - hr], [x, cy - hr, lampZ + hr], [x, cy + hr, lampZ + hr], [x, cy + hr, lampZ - hr],
+        [1, 0, 0],
+        [5, 0, 0, 0.52], [5, 1, 0, 0.52], [5, 1, 1, 0.52], [5, 0, 1, 0.52]
+      );
+      // Vệt phản chiếu ánh đèn vàng mảnh và dịu trên mặt nước sông Chà Và dưới cầu
+      if (x > 1564 && x < 1698) {
+        const rw = 0.85;
+        const rl = 3.2;
+        const rz = lampZ + side * 1.4;
+        pushQuad(
+          glow,
+          [x - rw, 0.12, rz - rl], [x + rw, 0.12, rz - rl], [x + rw, 0.12, rz + rl], [x - rw, 0.12, rz + rl],
+          [0, 1, 0],
+          [5, 0, 0, 0.15], [5, 1, 0, 0.15], [5, 1, 1, 0.15], [5, 0, 1, 0.15]
+        );
+      }
     }
   }
 
@@ -352,10 +398,235 @@ function buildBridgeGeometry() {
   return {
     mesh: pack(mesh),
     shadow: pack(shadow),
+    glow: pack(glow),
   };
 }
 
+// ---------- Giao thông sa bàn 2 chiều trên Cầu Chà Và (100% tính trên GPU theo uTime) ----------
+
+const TRAFFIC_VS = `
+  attribute vec3 aPos;    // tọa độ cục bộ quanh tâm xe (+x là hướng mũi xe)
+  attribute vec3 aNormal;
+  attribute vec4 aColor;  // rgb màu thân xe, a = loại (0: thân xe, 1: đèn pha, 2: đèn hậu, 3: chùm sáng đèn pha)
+  attribute vec4 aVeh;    // x = phase, y = speed, z = dir (+1/-1), w = laneZ
+
+  uniform mat4 uViewProj;
+  uniform float uPop;
+  uniform float uTime;
+
+  varying vec3 vNormal;
+  varying vec3 vWorldPos;
+  varying vec4 vColor;
+  varying float vEdgeFade;
+
+  float bridgeDeckY(float t) {
+    float s = sin(3.14159265 * clamp(t, 0.0, 1.0));
+    return ${H_BASE.toFixed(2)} + ${H_MAX.toFixed(2)} * pow(max(0.0, s), 1.32);
+  }
+
+  void main() {
+    float rawT = fract(aVeh.x + uTime * aVeh.y);
+    float dir = aVeh.z;
+    float t = dir > 0.0 ? rawT : (1.0 - rawT);
+
+    float x0 = ${X0.toFixed(1)} + t * ${SPAN_LEN.toFixed(1)};
+    float y0 = bridgeDeckY(t) * uPop;
+
+    // Tính độ dốc mặt cầu để thân xe bám đúng độ vồng nhịp cầu
+    float dt = 0.004 * dir;
+    float tAhead = clamp(t + dt, 0.0, 1.0);
+    float dx = (tAhead - t) * ${SPAN_LEN.toFixed(1)};
+    float dy = (bridgeDeckY(tAhead) - bridgeDeckY(t)) * uPop;
+    float segLen = max(0.001, length(vec2(dx, dy)));
+    float tx = dx / segLen;
+    float ty = dy / segLen;
+    // Vector pháp tuyến hướng lên vuông góc với đường dốc
+    float nx = -ty * dir;
+    float ny = abs(tx);
+
+    vec3 worldPos = vec3(
+      x0 + aPos.x * tx + aPos.y * nx,
+      y0 + aPos.x * ty + aPos.y * ny,
+      ${Z_CENTER.toFixed(1)} + aVeh.w + aPos.z * dir
+    );
+
+    vec3 rotN = vec3(
+      aNormal.x * tx + aNormal.y * nx,
+      aNormal.x * ty + aNormal.y * ny,
+      aNormal.z * dir
+    );
+
+    vWorldPos = worldPos;
+    vNormal = rotN;
+    vColor = aColor;
+    vEdgeFade = smoothstep(0.015, 0.08, t) * (1.0 - smoothstep(0.92, 0.985, t));
+    gl_Position = uViewProj * vec4(worldPos, 1.0);
+  }
+`;
+
+const TRAFFIC_FS = `
+  precision highp float;
+  varying vec3 vNormal;
+  varying vec3 vWorldPos;
+  varying vec4 vColor;
+  varying float vEdgeFade;
+
+  uniform vec3 uSunDir;
+  uniform vec3 uSunCol;
+  uniform vec3 uEyePos;
+  uniform float uFogStrength;
+  uniform vec3 uSkyCol;
+  uniform float uAlpha;
+  uniform float uNight;
+  uniform float uBeamPass;
+
+  void main() {
+    float dist = length(vWorldPos - uEyePos);
+    float rawFog = 1.0 - exp(-max(0.0, dist - 560.0) * uFogStrength);
+    float fog = smoothstep(0.0, 0.95, clamp(rawFog, 0.0, 1.0));
+    float vis = uAlpha * vEdgeFade;
+    if (vis < 0.01) discard;
+
+    if (uBeamPass > 0.5) {
+      // Chùm đèn pha hình quạt mềm (vColor.rg = uv dọc/ngang, tan dần ra rìa & mũi)
+      float u = clamp(vColor.r, 0.0, 1.0);
+      float v = abs(vColor.g * 2.0 - 1.0);
+      float along = pow(1.0 - u, 1.65) * smoothstep(0.0, 0.10, u);
+      float across = 1.0 - smoothstep(0.15, 1.0, v);
+      float a = along * across * uNight * 0.44 * vis * (1.0 - fog);
+      if (a < 0.008) discard;
+      vec3 beamCol = mix(vec3(1.0, 0.88, 0.58), vec3(1.0, 0.96, 0.82), 1.0 - u);
+      gl_FragColor = vec4(beamCol, a);
+      return;
+    }
+
+    float kind = vColor.a;
+    if (kind > 1.5) {
+      // Đèn hậu đỏ ấm
+      vec3 tail = mix(vec3(0.58, 0.20, 0.18), vec3(1.0, 0.30, 0.22), uNight);
+      gl_FragColor = vec4(mix(tail, uSkyCol, fog * 0.5), vis);
+      return;
+    }
+    if (kind > 0.5) {
+      // Đèn pha trắng vàng ấm
+      vec3 head = mix(vec3(0.92, 0.89, 0.82), vec3(1.0, 0.95, 0.78), uNight);
+      gl_FragColor = vec4(mix(head, uSkyCol, fog * 0.4), vis);
+      return;
+    }
+
+    vec3 n = normalize(vNormal);
+    vec3 l = normalize(vec3(uSunDir.x, abs(uSunDir.y) + 0.58, uSunDir.z));
+    float lit = smoothstep(-0.15, 0.50, dot(n, l));
+    vec3 shade = mix(vec3(0.76, 0.72, 0.66), uSunCol * 1.02, lit);
+    // Ban đêm hạ sáng thân xe để tạo bóng gọn giống bản vẽ footer, làm nổi đèn pha
+    vec3 nightTint = mix(vec3(1.0), vec3(0.52, 0.58, 0.72), uNight);
+    vec3 col = mix(vColor.rgb * shade * nightTint, uSkyCol, fog);
+    gl_FragColor = vec4(col, vis);
+  }
+`;
+
+function buildTrafficGeometry() {
+  const solid = { positions: [], normals: [], colors: [], vehs: [], indices: [] };
+  const beams = { positions: [], normals: [], colors: [], vehs: [], indices: [] };
+
+  function pushBox(cx, y0, cz, bx, by, bz, rgba, vehMeta) {
+    const x0 = cx - bx, x1 = cx + bx;
+    const y1 = y0 + by;
+    const z0 = cz - bz, z1 = cz + bz;
+    const faces = [
+      { pts: [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], n: [0, 1, 0] },
+      { pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], n: [0, 0, 1] },
+      { pts: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], n: [0, 0, -1] },
+      { pts: [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], n: [1, 0, 0] },
+      { pts: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], n: [-1, 0, 0] },
+    ];
+    for (const f of faces) {
+      const base = solid.positions.length / 3;
+      for (const p of f.pts) {
+        solid.positions.push(p[0], p[1], p[2]);
+        solid.normals.push(f.n[0], f.n[1], f.n[2]);
+        solid.colors.push(rgba[0], rgba[1], rgba[2], rgba[3]);
+        solid.vehs.push(vehMeta[0], vehMeta[1], vehMeta[2], vehMeta[3]);
+      }
+      solid.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+
+  function pushHeadlightBeam(frontX, halfW, vehMeta) {
+    const base = beams.positions.length / 3;
+    const y = 0.20;
+    const len = 4.2;
+    // vColor.rg lưu tọa độ UV (u: 0->1 theo chiều dài chùm sáng, v: 0->1 theo chiều ngang)
+    const pts = [
+      { p: [frontX + 0.04, y, -halfW * 0.65], uv: [0, 0] },
+      { p: [frontX + len,  y, -halfW * 1.55], uv: [1, 0] },
+      { p: [frontX + len,  y,  halfW * 1.55], uv: [1, 1] },
+      { p: [frontX + 0.04, y,  halfW * 0.65], uv: [0, 1] },
+    ];
+    for (const item of pts) {
+      beams.positions.push(item.p[0], item.p[1], item.p[2]);
+      beams.normals.push(0, 1, 0);
+      beams.colors.push(item.uv[0], item.uv[1], 0, 3);
+      beams.vehs.push(vehMeta[0], vehMeta[1], vehMeta[2], vehMeta[3]);
+    }
+    beams.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+
+  // 4 phương tiện chạy chậm, thưa thớt theo 2 chiều (tông màu giấy trầm ấm ăn khớp cầu & footer)
+  const fleet = [
+    { type: 'truck', phase: 0.08, speed: 0.024, dir:  1, laneZ:  1.65, body: [0.58, 0.63, 0.54, 0], cab: [0.78, 0.72, 0.62, 0] },
+    { type: 'car',   phase: 0.36, speed: 0.034, dir: -1, laneZ: -1.65, body: [0.68, 0.44, 0.36, 0], cab: [0.80, 0.75, 0.66, 0] },
+    { type: 'car',   phase: 0.64, speed: 0.031, dir:  1, laneZ:  1.65, body: [0.42, 0.50, 0.58, 0], cab: [0.76, 0.75, 0.70, 0] },
+    { type: 'moto',  phase: 0.84, speed: 0.041, dir: -1, laneZ: -1.25, body: [0.32, 0.30, 0.28, 0], cab: [0.70, 0.58, 0.44, 0] },
+  ];
+
+  const DARK_TRIM = [0.24, 0.22, 0.20, 0];
+  const HEAD_LIGHT = [1, 0.96, 0.82, 1];
+  const TAIL_LIGHT = [0.96, 0.30, 0.24, 2];
+
+  for (const v of fleet) {
+    const meta = [v.phase, v.speed, v.dir, v.laneZ];
+    if (v.type === 'truck') {
+      pushBox(-0.56, 0.22, 0, 1.18, 0.96, 0.74, v.body, meta);
+      pushBox( 0.96, 0.22, 0, 0.44, 0.72, 0.68, v.cab, meta);
+      pushBox( 0.0,  0.06, 0, 1.38, 0.16, 0.66, DARK_TRIM, meta);
+      pushBox( 1.41, 0.38, -0.42, 0.05, 0.12, 0.13, HEAD_LIGHT, meta);
+      pushBox( 1.41, 0.38,  0.42, 0.05, 0.12, 0.13, HEAD_LIGHT, meta);
+      pushBox(-1.75, 0.36, -0.44, 0.05, 0.11, 0.13, TAIL_LIGHT, meta);
+      pushBox(-1.75, 0.36,  0.44, 0.05, 0.11, 0.13, TAIL_LIGHT, meta);
+      pushHeadlightBeam(1.42, 0.65, meta);
+    } else if (v.type === 'car') {
+      pushBox( 0.0,  0.20, 0, 1.24, 0.42, 0.64, v.body, meta);
+      pushBox(-0.08, 0.60, 0, 0.68, 0.35, 0.54, v.cab, meta);
+      pushBox( 0.0,  0.06, 0, 1.06, 0.15, 0.60, DARK_TRIM, meta);
+      pushBox( 1.25, 0.34, -0.38, 0.05, 0.11, 0.12, HEAD_LIGHT, meta);
+      pushBox( 1.25, 0.34,  0.38, 0.05, 0.11, 0.12, HEAD_LIGHT, meta);
+      pushBox(-1.25, 0.34, -0.38, 0.05, 0.10, 0.12, TAIL_LIGHT, meta);
+      pushBox(-1.25, 0.34,  0.38, 0.05, 0.10, 0.12, TAIL_LIGHT, meta);
+      pushHeadlightBeam(1.26, 0.54, meta);
+    } else {
+      pushBox( 0.0,  0.12, 0, 0.54, 0.32, 0.20, v.body, meta);
+      pushBox(-0.06, 0.42, 0, 0.24, 0.38, 0.18, v.cab, meta);
+      pushBox( 0.54, 0.38, 0, 0.05, 0.11, 0.11, HEAD_LIGHT, meta);
+      pushBox(-0.54, 0.30, 0, 0.05, 0.09, 0.09, TAIL_LIGHT, meta);
+      pushHeadlightBeam(0.56, 0.26, meta);
+    }
+  }
+
+  const packT = (t) => ({
+    positions: new Float32Array(t.positions),
+    normals: new Float32Array(t.normals),
+    colors: new Float32Array(t.colors),
+    vehs: new Float32Array(t.vehs),
+    indices: new Uint16Array(t.indices),
+  });
+
+  return { solid: packT(solid), beams: packT(beams) };
+}
+
 export function createChaVaBridgeLayer(gl, isLowPerf) {
+  let disposed = false;
+
   function compile(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -363,15 +634,19 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
     return sh;
   }
 
-  function link(vs, fs) {
-    const p = gl.createProgram();
-    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    return p;
-  }
+  const vs = compile(gl.VERTEX_SHADER, BRIDGE_VS);
+  const fs = compile(gl.FRAGMENT_SHADER, BRIDGE_FS);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
 
-  const prog = link(BRIDGE_VS, BRIDGE_FS);
+  const tVs = compile(gl.VERTEX_SHADER, TRAFFIC_VS);
+  const tFs = compile(gl.FRAGMENT_SHADER, TRAFFIC_FS);
+  const trafficProg = gl.createProgram();
+  gl.attachShader(trafficProg, tVs);
+  gl.attachShader(trafficProg, tFs);
+  gl.linkProgram(trafficProg);
 
   const locs = {
     aPos: gl.getAttribLocation(prog, 'aPos'),
@@ -386,6 +661,25 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
     uFogStrength: gl.getUniformLocation(prog, 'uFogStrength'),
     uSkyCol: gl.getUniformLocation(prog, 'uSkyCol'),
     uAlpha: gl.getUniformLocation(prog, 'uAlpha'),
+    uNight: gl.getUniformLocation(prog, 'uNight'),
+  };
+
+  const tLocs = {
+    aPos: gl.getAttribLocation(trafficProg, 'aPos'),
+    aNormal: gl.getAttribLocation(trafficProg, 'aNormal'),
+    aColor: gl.getAttribLocation(trafficProg, 'aColor'),
+    aVeh: gl.getAttribLocation(trafficProg, 'aVeh'),
+    uViewProj: gl.getUniformLocation(trafficProg, 'uViewProj'),
+    uPop: gl.getUniformLocation(trafficProg, 'uPop'),
+    uTime: gl.getUniformLocation(trafficProg, 'uTime'),
+    uSunDir: gl.getUniformLocation(trafficProg, 'uSunDir'),
+    uSunCol: gl.getUniformLocation(trafficProg, 'uSunCol'),
+    uEyePos: gl.getUniformLocation(trafficProg, 'uEyePos'),
+    uFogStrength: gl.getUniformLocation(trafficProg, 'uFogStrength'),
+    uSkyCol: gl.getUniformLocation(trafficProg, 'uSkyCol'),
+    uAlpha: gl.getUniformLocation(trafficProg, 'uAlpha'),
+    uNight: gl.getUniformLocation(trafficProg, 'uNight'),
+    uBeamPass: gl.getUniformLocation(trafficProg, 'uBeamPass'),
   };
 
   function upload(g) {
@@ -404,9 +698,30 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
     };
   }
 
+  function uploadTraffic(g) {
+    const mk = (target, data) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+      return b;
+    };
+    return {
+      pos: mk(gl.ARRAY_BUFFER, g.positions),
+      norm: mk(gl.ARRAY_BUFFER, g.normals),
+      col: mk(gl.ARRAY_BUFFER, g.colors),
+      veh: mk(gl.ARRAY_BUFFER, g.vehs),
+      ibo: mk(gl.ELEMENT_ARRAY_BUFFER, g.indices),
+      count: g.indices.length,
+    };
+  }
+
   const built = buildBridgeGeometry();
   const meshBuf = upload(built.mesh);
   const shadowBuf = upload(built.shadow);
+  const glowBuf = upload(built.glow);
+  const builtTraffic = buildTrafficGeometry();
+  const trafficSolidBuf = uploadTraffic(builtTraffic.solid);
+  const trafficBeamBuf = uploadTraffic(builtTraffic.beams);
 
   function bindGeo(b, l) {
     gl.bindBuffer(gl.ARRAY_BUFFER, b.pos);
@@ -432,7 +747,8 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
     gl.uniform3fv(l.uEyePos, basis.eye);
     const fogTilt = Math.max(0, (cam.tilt - 10) / 50);
     gl.uniform1f(l.uFogStrength, 0.00011 + fogTilt * 0.00072);
-    const hT = Math.max(0, Math.min(1, fogTilt * 0.38));
+    const night = light.night ?? 0;
+    const hT = Math.max(0, Math.min(1, fogTilt * 0.38)) * (1 - night);
     gl.uniform3f(
       l.uSkyCol,
       light.sky[0] + (0.96 - light.sky[0]) * hT,
@@ -440,10 +756,11 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
       light.sky[2] + (0.80 - light.sky[2]) * hT
     );
     gl.uniform1f(l.uAlpha, alpha);
+    gl.uniform1f(l.uNight, light.night ?? 0);
   }
 
   function draw(basis, cam, light, now) {
-    if (isLowPerf) return;
+    if (disposed || isLowPerf) return;
     const tiltFactor = Math.max(0, Math.min(1, (cam.tilt - 24) / 16));
     const zoomFactor = Math.max(0, Math.min(1, (cam.zoom - 1.35) / 0.85));
     const rawPop = tiltFactor * zoomFactor;
@@ -489,9 +806,100 @@ export function createChaVaBridgeLayer(gl, isLowPerf) {
       gl.drawElements(gl.TRIANGLES, meshBuf.count, gl.UNSIGNED_SHORT, 0);
     }
 
+    const night = light.night ?? 0;
+    if (night > 0.06 && glowBuf.count > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.uniform1f(locs.uShadowPass, 0.0);
+      bindGeo(glowBuf, locs);
+      gl.drawElements(gl.TRIANGLES, glowBuf.count, gl.UNSIGNED_SHORT, 0);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    gl.disableVertexAttribArray(locs.aPos);
     gl.disableVertexAttribArray(locs.aNormal);
     gl.disableVertexAttribArray(locs.aMat);
+
+    // Vẽ xe sa bàn chạy 2 chiều trên mặt cầu (tách riêng lượt thân xe đục & lượt chùm sáng mềm)
+    if (pop > 0.25 && trafficSolidBuf.count > 0) {
+      const tAlpha = alpha * Math.min(1, (pop - 0.25) / 0.45);
+      gl.useProgram(trafficProg);
+      gl.enable(gl.DEPTH_TEST);
+      setCommonUniforms(tLocs, basis, cam, light, pop, tAlpha);
+      gl.uniform1f(tLocs.uTime, now * 0.001);
+
+      const bindTrafficBuf = (b) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.pos);
+        gl.enableVertexAttribArray(tLocs.aPos);
+        gl.vertexAttribPointer(tLocs.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.norm);
+        gl.enableVertexAttribArray(tLocs.aNormal);
+        gl.vertexAttribPointer(tLocs.aNormal, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.col);
+        gl.enableVertexAttribArray(tLocs.aColor);
+        gl.vertexAttribPointer(tLocs.aColor, 4, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.veh);
+        gl.enableVertexAttribArray(tLocs.aVeh);
+        gl.vertexAttribPointer(tLocs.aVeh, 4, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ibo);
+      };
+
+      // Lượt 1: Thân xe đục (có depth-write chuẩn, không nhìn xuyên)
+      gl.uniform1f(tLocs.uBeamPass, 0.0);
+      bindTrafficBuf(trafficSolidBuf);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(true);
+      gl.drawElements(gl.TRIANGLES, trafficSolidBuf.count, gl.UNSIGNED_SHORT, 0);
+
+      // Lượt 2: Quạt sáng đèn pha mềm trên mặt cầu lúc hoàng hôn / đêm
+      if (night > 0.08 && trafficBeamBuf.count > 0) {
+        gl.uniform1f(tLocs.uBeamPass, 1.0);
+        bindTrafficBuf(trafficBeamBuf);
+        gl.depthMask(false);
+        gl.drawElements(gl.TRIANGLES, trafficBeamBuf.count, gl.UNSIGNED_SHORT, 0);
+        gl.depthMask(true);
+      }
+
+      gl.disable(gl.BLEND);
+      gl.disableVertexAttribArray(tLocs.aPos);
+      gl.disableVertexAttribArray(tLocs.aNormal);
+      gl.disableVertexAttribArray(tLocs.aColor);
+      gl.disableVertexAttribArray(tLocs.aVeh);
+    }
   }
 
-  return { draw };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (gl && !gl.isContextLost()) {
+      for (const b of [meshBuf, shadowBuf, glowBuf]) {
+        gl.deleteBuffer(b.pos);
+        gl.deleteBuffer(b.norm);
+        gl.deleteBuffer(b.mat);
+        gl.deleteBuffer(b.ibo);
+      }
+      for (const b of [trafficSolidBuf, trafficBeamBuf]) {
+        gl.deleteBuffer(b.pos);
+        gl.deleteBuffer(b.norm);
+        gl.deleteBuffer(b.col);
+        gl.deleteBuffer(b.veh);
+        gl.deleteBuffer(b.ibo);
+      }
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.deleteProgram(trafficProg);
+      gl.deleteShader(tVs);
+      gl.deleteShader(tFs);
+    }
+  }
+
+  return { draw, dispose };
 }
