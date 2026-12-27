@@ -195,31 +195,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     }
   }, []);
 
-  const [calmMode, setCalmMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const saved = window.localStorage.getItem('pt-calm-mode');
-      if (saved === '1') return true;
-      if (saved === '0') return false;
-    } catch {
-      // Ignore storage access errors
-    }
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-  const calmModeRef = useRef(calmMode);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e) => {
-      if (e.matches) {
-        calmModeRef.current = true;
-        setCalmMode(true);
-      }
-    };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  // Always start animated by default; only enable Gentle/static mode when user explicitly toggles it
+  const [calmMode, setCalmMode] = useState(false);
+  const calmModeRef = useRef(false);
 
   useEffect(() => {
     if (typeof onSceneChange === 'function') {
