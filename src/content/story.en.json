@@ -80,7 +80,7 @@
         "label": "Total area of the island commune (Long Sơn & Gò Găng)"
       },
       {
-        "value": "Mt Nứa · 138 m",
+        "value": "Mt Nứa · 183 m",
         "label": "The eastern anchor that shields the island from sea winds"
       },
       {
@@ -322,14 +322,14 @@
       "Estuary mudflats · Green mussel posts"
     ],
     "seasonLabel": "Season & signature taste",
-    "hoverHint": "Drag across the plate to turn it",
-    "bridgeStopLabel": "Docking at Chà Và · Ashore at the foot of Nứa Mountain",
+    "hoverHint": "Move across the plate to turn it",
+    "bridgeStopLabel": "From the grill · To the estuary & mountain table",
     "featuredDishes": [
       {
         "origin": "Raft cages on the Chà Và River",
         "title": "Grilled milk oysters with scallion oil",
         "poeticLine": "Oysters raised naturally on estuary silt are shucked on the spot, straight from the cage. They go onto a charcoal grill until the edges just firm up, then get a drizzle of sizzling scallion oil and a sprinkle of crispy fried shallots, crushed peanuts and slices of red chilli, to be eaten hot in the river breeze.",
-        "marginalNote": "The dry season, from the 11th to the 4th lunar month, is when the oysters are at their plumpest and sweetest.",
+        "marginalNote": "The dry season, from the 11th to the 4th lunar month (approx. Dec–May), is when oysters are plumpest.",
         "frames": [
           {
             "alt": "Long Sơn milk oysters, freshly shucked"
@@ -421,25 +421,9 @@
     ],
     "landSpread": {
       "riverTitle": "A meal beside the brackish water",
-      "riverLead": "Beyond seafood on the charcoal grill, a meal in Long Sơn carries on with the simple, rustic dishes of the Chà Và and Dinh rivers.",
-      "wheelWatermark": "GRILLED CHICKEN & BAMBOO-TUBE RICE · MULLET SALAD · COBIA HOT POT · CLAY-POT OYSTER PORRIDGE · SUN-DRIED CÁ DỨA · ",
+      "riverLead": "Beyond seafood on the charcoal grill, a meal in Long Sơn carries on with the simple, rustic dishes of the Chà Và estuary and the foot of Nứa Mountain.",
+      "wheelWatermark": "MULLET SALAD · COBIA HOT POT · CLAY-POT OYSTER PORRIDGE · GRILLED CHICKEN & BAMBOO-TUBE RICE · SUN-DRIED CÁ DỨA · ",
       "dishes": [
-        {
-          "tag": "Foot of Nứa Mountain",
-          "name": "Long Sơn grilled chicken & bamboo-tube rice",
-          "imageAlt": "Long Sơn grilled chicken with crisp golden skin, served with rice cooked in bamboo tubes",
-          "detail": "Leaving the water for the slopes below Nứa Mountain, the smell of kitchen smoke turns into the aroma of free-range chicken grilled over charcoal. The skin is golden, the meat firm, eaten with soft, fragrant rice cooked in fresh bamboo tubes (cơm lam) and a small bowl of hand-pounded chilli-lime salt.",
-          "callouts": [
-            {
-              "label": "Free-range chicken from the foot of Nứa Mountain",
-              "sub": "Charcoal-grilled for crisp golden skin"
-            },
-            {
-              "label": "Rice cooked in fresh bamboo tubes",
-              "sub": "Soft, fragrant sticky rice infused with young bamboo"
-            }
-          ]
-        },
         {
           "tag": "Floating-raft starter",
           "name": "Mullet salad with toasted rice powder & wild greens",
@@ -464,7 +448,7 @@
           "tag": "A hot pot in the middle of the raft",
           "name": "Cobia hot pot with sour bamboo shoots",
           "imageAlt": "A steaming cobia hot pot with sour bamboo shoots on a wooden table",
-          "detail": "Cobia raised in raft cages in flowing water has thick flesh, crisp skin and no fishy smell; it is simmered with tomato, pineapple or sour bamboo shoots and field water spinach.",
+          "detail": "Cobia raised in raft cages in flowing water has thick flesh, crisp skin and no fishy smell; it is simmered in a hot pot with sour bamboo shoots, tomato, pineapple and field water spinach.",
           "callouts": [
             {
               "label": "Cobia raised in flowing-water cages",
@@ -489,6 +473,22 @@
             {
               "label": "Toasted rice & mung beans in a clay pot",
               "sub": "Keeps warm through a windy river afternoon"
+            }
+          ]
+        },
+        {
+          "tag": "Foot of Nứa Mountain",
+          "name": "Long Sơn grilled chicken & bamboo-tube rice",
+          "imageAlt": "Long Sơn grilled chicken with crisp golden skin, served with rice cooked in bamboo tubes",
+          "detail": "Leaving the water for the slopes below Nứa Mountain, the smell of kitchen smoke turns into the aroma of free-range chicken grilled over charcoal. The skin is golden, the meat firm, eaten with soft, fragrant rice cooked in fresh bamboo tubes (cơm lam) and a small bowl of hand-pounded chilli-lime salt.",
+          "callouts": [
+            {
+              "label": "Free-range chicken from the foot of Nứa Mountain",
+              "sub": "Charcoal-grilled for crisp golden skin"
+            },
+            {
+              "label": "Rice cooked in fresh bamboo tubes",
+              "sub": "Soft, fragrant sticky rice infused with young bamboo"
             }
           ]
         },

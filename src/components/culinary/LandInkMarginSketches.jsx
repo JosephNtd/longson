@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 export const LAND_SKETCH_MOTIONS = {
   'ga-nuong': {
@@ -23,17 +23,35 @@ export const LAND_SKETCH_MOTIONS = {
   },
 };
 
+const MOTION_PRESETS = Object.values(LAND_SKETCH_MOTIONS);
+
+export function getLandSketchMotion(dishId, idx = 0) {
+  return LAND_SKETCH_MOTIONS[dishId] || MOTION_PRESETS[idx % MOTION_PRESETS.length];
+}
+
 const LandInkMarginSketches = memo(function LandInkMarginSketches({
   dishes,
   leftRefs,
   rightRefs,
 }) {
-  if (!dishes?.length) return null;
+  const [isWide, setIsWide] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1181px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1181px)');
+    const onChange = (e) => setIsWide(e.matches);
+    setIsWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  if (!isWide || !dishes?.length) return null;
 
   return (
     <div className="land-ink-margins" aria-hidden="true">
       {dishes.map((dish, idx) => {
-        const motion = LAND_SKETCH_MOTIONS[dish.id];
+        const motion = getLandSketchMotion(dish.id, idx);
         const sketches = dish.sketches;
         if (!motion || !sketches) return null;
         return (
@@ -48,7 +66,7 @@ const LandInkMarginSketches = memo(function LandInkMarginSketches({
                 left: `${motion.leftMotion.edge}px`,
               }}
             >
-              <img src={sketches.left} alt="" loading="eager" decoding="async" />
+              <img src={sketches.left} alt="" loading="lazy" decoding="async" />
             </div>
             <div
               ref={(el) => {
@@ -60,7 +78,7 @@ const LandInkMarginSketches = memo(function LandInkMarginSketches({
                 right: `${motion.rightMotion.edge}px`,
               }}
             >
-              <img src={sketches.right} alt="" loading="eager" decoding="async" />
+              <img src={sketches.right} alt="" loading="lazy" decoding="async" />
             </div>
           </div>
         );

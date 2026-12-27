@@ -118,7 +118,7 @@
         "label": "Tổng diện tích xã đảo (Long Sơn & Gò Găng)"
       },
       {
-        "value": "Núi Nứa · 138 m",
+        "value": "Núi Nứa · 183 m",
         "label": "Điểm tựa sườn Đông chắn gió biển"
       },
       {
@@ -429,7 +429,7 @@
     ],
     "seasonLabel": "Mùa vụ & Vị đặc trưng",
     "hoverHint": "Rê ngang trên đĩa để xoay xem",
-    "bridgeStopLabel": "Cập bến Chà Và · Lên bờ chân Núi Nứa",
+    "bridgeStopLabel": "Từ vỉ than đầu bè · Vào mâm cơm cửa sông",
     "featuredDishes": [
       {
         "id": "hau-sua",
@@ -551,33 +551,9 @@
     ],
     "landSpread": {
       "riverTitle": "Mâm cơm bên dòng nước lợ",
-      "riverLead": "Ngoài hải sản nướng trên vỉ than, bữa ăn ở Long Sơn nối tiếp bằng những món mộc mạc của cửa sông Chà Và và sông Dinh.",
-      "wheelWatermark": "GÀ NƯỚNG CƠM LAM · GỎI CÁ ĐỐI · LẨU CÁ BỚP · CHÁO HÀU NỒI ĐẤT · CÁ DỨA MỘT NẮNG · ",
+      "riverLead": "Ngoài hải sản nướng trên vỉ than, bữa ăn ở Long Sơn nối tiếp bằng những món mộc mạc của cửa sông Chà Và và chân núi Nứa.",
+      "wheelWatermark": "GỎI CÁ ĐỐI · LẨU CÁ BỚP · CHÁO HÀU NỒI ĐẤT · GÀ NƯỚNG CƠM LAM · CÁ DỨA MỘT NẮNG · ",
       "dishes": [
-        {
-          "id": "ga-nuong",
-          "tag": "Chân Núi Nứa",
-          "name": "Gà nướng Long Sơn & cơm lam ống tre",
-          "image": "/images/culinary/grilled-chicken.webp",
-          "imageAlt": "Gà nướng Long Sơn da vàng giòn ăn cùng cơm lam ống tre",
-          "detail": "Rời mặt nước bước lên triền đất dưới chân núi Nứa, mùi khói bếp lại chuyển sang hương gà thả vườn nướng than hoa. Da gà vàng rộm, thịt chắc, ăn cùng cơm lam dẻo thơm trong ống tre tươi và chén muối ớt chanh giã tay.",
-          "callouts": [
-            {
-              "side": "left-top",
-              "label": "Gà thả vườn chân Núi Nứa",
-              "sub": "Nướng than hoa cho lớp da vàng giòn"
-            },
-            {
-              "side": "right-bottom",
-              "label": "Cơm lam ống tre tươi",
-              "sub": "Gạo nếp dẻo thơm quyện mùi tre non"
-            }
-          ],
-          "sketches": {
-            "left": "/images/sketches/com-lam.svg",
-            "right": "/images/sketches/chen-muoi-ot.svg"
-          }
-        },
         {
           "id": "goi-ca-doi",
           "tag": "Khai vị bè nổi",
@@ -613,7 +589,7 @@
           "name": "Lẩu cá bớp măng chua",
           "image": "/images/culinary/lau-ca-bop.webp",
           "imageAlt": "Nồi lẩu cá bớp nấu măng chua nóng hổi trên bàn gỗ",
-          "detail": "Cá bớp nuôi lồng bè trên dòng nước chảy nên thịt dày, da giòn và không tanh; nấu ngót với cà chua, thơm hoặc măng chua cùng rau muống đồng.",
+          "detail": "Cá bớp nuôi lồng bè trên dòng nước chảy nên thịt dày, da giòn và không tanh; nấu lẩu cùng măng chua, cà chua, thơm và rau muống đồng.",
           "callouts": [
             {
               "side": "left-top",
@@ -653,6 +629,30 @@
           "sketches": {
             "left": "/images/sketches/nieu-dat-chao-hau.svg",
             "right": "/images/sketches/dua-tieu-hanh.svg"
+          }
+        },
+        {
+          "id": "ga-nuong",
+          "tag": "Chân Núi Nứa",
+          "name": "Gà nướng Long Sơn & cơm lam ống tre",
+          "image": "/images/culinary/grilled-chicken.webp",
+          "imageAlt": "Gà nướng Long Sơn da vàng giòn ăn cùng cơm lam ống tre",
+          "detail": "Rời mặt nước bước lên triền đất dưới chân núi Nứa, mùi khói bếp lại chuyển sang hương gà thả vườn nướng than hoa. Da gà vàng rộm, thịt chắc, ăn cùng cơm lam dẻo thơm trong ống tre tươi và chén muối ớt chanh giã tay.",
+          "callouts": [
+            {
+              "side": "left-top",
+              "label": "Gà thả vườn chân Núi Nứa",
+              "sub": "Nướng than hoa cho lớp da vàng giòn"
+            },
+            {
+              "side": "right-bottom",
+              "label": "Cơm lam ống tre tươi",
+              "sub": "Gạo nếp dẻo thơm quyện mùi tre non"
+            }
+          ],
+          "sketches": {
+            "left": "/images/sketches/com-lam.svg",
+            "right": "/images/sketches/chen-muoi-ot.svg"
           }
         },
         {

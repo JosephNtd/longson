@@ -222,8 +222,10 @@ const DISH_DESIGNS = {
   },
 };
 
-const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
-  const design = DISH_DESIGNS[dishId] || DISH_DESIGNS['ga-nuong'];
+const DISH_DESIGN_LIST = Object.values(DISH_DESIGNS);
+
+const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, dishIndex = 0, isActive = false, callouts = [] }) {
+  const design = DISH_DESIGNS[dishId] || DISH_DESIGN_LIST[dishIndex % DISH_DESIGN_LIST.length];
 
   return (
     <>
@@ -239,13 +241,14 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
         {design.rightLeaves}
       </svg>
 
-      <div className="platter-callouts" aria-hidden="true">
-        {callouts.map((item, cIdx) => {
-          const geom = TRAIL_GEOMETRY[item.side];
+      <div className="platter-callouts" aria-hidden={isActive ? undefined : 'true'}>
+        {(callouts || []).map((item, cIdx) => {
+          const geom = TRAIL_GEOMETRY[item?.side] || TRAIL_GEOMETRY['left-mid'];
+          const sideClass = TRAIL_GEOMETRY[item?.side] ? item.side : 'left-mid';
 
           return (
-            <div key={cIdx} className={`platter-callout platter-callout--${item.side}`}>
-              <svg className="platter-callout-svg" viewBox="0 0 92 28" fill="none">
+            <div key={cIdx} className={`platter-callout platter-callout--${sideClass}`}>
+              <svg className="platter-callout-svg" viewBox="0 0 92 28" fill="none" aria-hidden="true">
                 {geom.dots.map(([cx, cy], dIdx) => (
                   <circle
                     key={dIdx}
@@ -270,9 +273,11 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
               </svg>
 
               <div className="platter-callout-text">
-                <strong className="hw-title">{renderHandChars(item.label, 'hw-char')}</strong>
+                <strong className="hw-title" aria-label={item.label}>
+                  <span aria-hidden="true">{renderHandChars(item.label, 'hw-char')}</span>
+                </strong>
 
-                <svg className="hw-underline" viewBox="0 0 120 8" preserveAspectRatio="none" fill="none">
+                <svg className="hw-underline" viewBox="0 0 120 8" preserveAspectRatio="none" fill="none" aria-hidden="true">
                   <path
                     className="hw-underline-path"
                     d="M 2 5 Q 48 1 118 4.5"
@@ -280,7 +285,9 @@ const DishOrbitDecor = memo(function DishOrbitDecor({ dishId, callouts = [] }) {
                   />
                 </svg>
 
-                <span className="hw-sub">{renderHandChars(item.sub, 'hw-sub-char')}</span>
+                <span className="hw-sub" aria-label={item.sub}>
+                  <span aria-hidden="true">{renderHandChars(item.sub, 'hw-sub-char')}</span>
+                </span>
               </div>
             </div>
           );

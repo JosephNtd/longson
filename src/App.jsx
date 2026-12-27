@@ -756,7 +756,7 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
 
       <ChapterCulinary
         culinaryShowcase={story.culinaryShowcase}
-        onOpenDossier={handleOpenDossier}
+        onScrollTo={scrollToSection}
       />
 
       <ChapterCustoms

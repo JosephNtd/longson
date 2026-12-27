@@ -87,7 +87,7 @@
   font-style: italic;
   font-size: 13.5px;
   fill: var(--ink-soft);
-  opacity: 0.38;
+  opacity: 0.76;
   transition: opacity 0.35s ease, fill 0.35s ease;
 }
 
@@ -374,7 +374,7 @@
   line-height: 0.96;
   letter-spacing: 0.025em;
   color: var(--ink);
-  opacity: 0.068;
+  opacity: 0.045;
   will-change: transform;
 }
 
@@ -402,10 +402,10 @@
 
 .culinary-field-cluster {
   position: absolute;
-  top: 50%;
-  left: clamp(-142px, -9.5vw, -76px);
-  width: 196px;
-  height: 236px;
+  top: 46%;
+  left: clamp(-74px, -4.5vw, -36px);
+  width: 176px;
+  height: 274px;
   transform: translateY(-50%);
   z-index: 4;
   pointer-events: none;
@@ -413,7 +413,7 @@
 
 .culinary-par-row.is-reversed .culinary-field-cluster {
   left: auto;
-  right: clamp(-142px, -9.5vw, -76px);
+  right: clamp(-74px, -4.5vw, -36px);
 }
 
 .culinary-field-print {
@@ -429,14 +429,14 @@
 .culinary-field-print--back {
   top: 0;
   left: 0;
-  width: 152px;
+  width: 140px;
   z-index: 1;
 }
 
 .culinary-field-print--front {
   bottom: 0;
-  right: 8px;
-  width: 132px;
+  right: 4px;
+  width: 124px;
   z-index: 2;
 }
 
@@ -460,7 +460,7 @@
 .culinary-ink-item {
   position: absolute;
   color: #2B2620;
-  opacity: 0.48;
+  opacity: 0.3;
   will-change: transform;
 }
 
@@ -492,13 +492,6 @@
   height: auto;
 }
 
-.culinary-ink-item--e {
-  top: 38%;
-  right: 1%;
-  width: clamp(80px, 7.2vw, 106px);
-  height: auto;
-}
-
 .culinary-par-row.is-reversed .culinary-ink-item--a {
   right: auto;
   left: 6%;
@@ -517,11 +510,6 @@
 .culinary-par-row.is-reversed .culinary-ink-item--d {
   left: auto;
   right: 1%;
-}
-
-.culinary-par-row.is-reversed .culinary-ink-item--e {
-  right: auto;
-  left: 1%;
 }
 
 .culinary-field-print img {
@@ -586,13 +574,19 @@
   cursor: ew-resize;
 }
 
+.culinary-par-plate-tilt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 8px;
+  border-radius: 50%;
+}
+
 .culinary-par-plate {
   position: relative;
   width: clamp(290px, 33.5vw, 440px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
-  background: #23201B;
+  background: #E8E0D2;
   box-shadow:
     0 34px 72px -26px rgba(25, 24, 20, 0.38),
     0 0 0 1px rgba(25, 27, 25, 0.09);
@@ -603,20 +597,20 @@
   position: absolute;
   bottom: -14px;
   left: 50%;
-  transform: translateX(-50%) translateY(4px);
+  transform: translateX(-50%);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 13px;
-  color: var(--ink-soft);
+  color: #4A453E;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  opacity: 0.62;
+  transition: opacity 0.28s ease, color 0.28s ease;
 }
 
 .culinary-par-plate-wrap.is-inspecting .culinary-plate-hover-hint {
-  opacity: 0.78;
-  transform: translateX(-50%) translateY(0);
+  opacity: 0.96;
+  color: var(--accent);
 }
 
 .culinary-platter-img {
@@ -627,6 +621,13 @@
   object-fit: cover;
   opacity: 0;
   will-change: opacity;
+  transform: scale(1.03);
+}
+
+/* Phóng sát đúng vành đĩa gốm cho Sò huyết & Vẹm xanh để cắt sạch viền bàn gỗ ở mép tròn */
+.culinary-par-row[data-dish-id='so-huyet'] .culinary-platter-img,
+.culinary-par-row[data-dish-id='vem-xanh'] .culinary-platter-img {
+  transform: scale(1.19);
 }
 
 .culinary-platter-img.is-base {
@@ -710,15 +711,19 @@
   color: var(--ink);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1340px) {
   .culinary-field-cluster {
     display: none;
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 959px) {
   .culinary-par-stage {
-    padding: 52px 20px 0;
+    padding: 68px 20px 0;
+  }
+
+  .culinary-par-copy {
+    padding-right: 46px;
   }
 
   .culinary-river-bridge {
@@ -835,6 +840,8 @@
 
   .culinary-river-boat {
     display: block;
+    left: 0;
+    top: 0;
     width: 40px;
     height: 18px;
   }
@@ -934,32 +941,31 @@
   .culinary-plate-touch-hint {
     display: block;
     position: absolute;
-    top: calc(100% - 8px); /* khung đĩa có padding 20px: chữ cách mép dưới đĩa 12px */
+    top: calc(100% - 8px);
     left: 50%;
     width: max-content;
-    /* 100vw - 172px: chữ kết thúc trước hai nút tròn cố định ở góc phải trên màn hẹp. */
     max-width: min(100%, calc(100vw - 172px));
-    transform: translate(-50%, var(--plate-y, 0px));
+    transform: translateX(-50%);
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: 12px;
+    font-size: 12.5px;
     line-height: 1.35;
     text-align: center;
-    color: var(--ink-soft);
-    opacity: 0.72;
+    color: #4A453E;
+    opacity: 0.84;
     pointer-events: none;
     transition: opacity 0.28s ease;
   }
 
   .culinary-par-plate-wrap.is-inspecting .culinary-plate-touch-hint {
-    opacity: 0.28;
+    opacity: 0.4;
   }
 }
 
 /* Mobile cảm ứng: dòng gợi ý nằm giữa đĩa và tên món, nới khe cho đủ chỗ. */
 @media (hover: none) and (max-width: 959px) and (prefers-reduced-motion: no-preference) {
   .culinary-par-row {
-    gap: 34px;
+    gap: 30px;
   }
 }
 
@@ -968,5 +974,22 @@
   .culinary-par-plate,
   .culinary-plate-orbit-ring {
     transform: none !important;
+  }
+
+  .culinary-river-ink-path,
+  .culinary-river-echo-path,
+  .culinary-bridge-ink-path,
+  .culinary-bridge-echo-path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .culinary-river-stop-dot {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  .culinary-river-stop-text {
+    opacity: 0.92;
+    fill: var(--ink);
   }
 }

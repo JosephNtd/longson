@@ -18,7 +18,7 @@ const VI = {
       },
       {
         "label": "Điểm tựa địa hình",
-        "value": "Núi Nứa (cao ~138 m)"
+        "value": "Núi Nứa (cao ~183 m)"
       },
       {
         "label": "Bao bọc thủy văn",
@@ -101,13 +101,13 @@ const VI = {
       },
       {
         "label": "Mùa ngon nhất",
-        "value": "Mùa khô (Tháng 11 – Tháng 4)"
+        "value": "Mùa khô (Tháng 11 – Tháng 4 Âm lịch)"
       }
     ],
     "sections": [
       {
         "heading": "Văn hóa ăn uống trên bè nổi",
-        "text": "Khách gửi xe ở bến đò gần cầu Chà Và rồi đi tàu nhỏ khoảng 5 phút ra giữa sông. Sàn bè bằng gỗ thoáng mát, khách chọn hải sản tươi cân ký tại chỗ để nhà bè nướng than hồng hoặc hấp xả ăn ngay."
+        "text": "Khách gửi xe ở bến đò gần cầu Chà Và rồi đi tàu nhỏ khoảng 5 phút ra giữa sông. Sàn bè bằng gỗ thoáng mát, khách chọn hải sản tươi cân ký tại chỗ để nhà bè nướng than hồng hoặc hấp sả ăn ngay."
       },
       {
         "heading": "Hương vị mộc mạc dưới chân núi Nứa",
@@ -166,7 +166,7 @@ const EN = {
       },
       {
         "label": "Landmark terrain",
-        "value": "Nứa Mountain (about 138 m high)"
+        "value": "Nứa Mountain (about 183 m high)"
       },
       {
         "label": "Surrounding waters",
@@ -245,7 +245,7 @@ const EN = {
       },
       {
         "label": "Best season",
-        "value": "Dry season (November – April)"
+        "value": "Dry season (11th – 4th lunar month, approx. Dec–May)"
       }
     ],
     "sections": [

@@ -1,18 +1,34 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CulinaryInkSketches from './culinary/CulinaryInkSketches.jsx';
 import CulinaryLandSpread from './culinary/CulinaryLandSpread.jsx';
 import { useI18n } from '../i18n/I18nContext';
 
-function applyFramesOpacity(frameEls, progress) {
+const STEP_THRESHOLDS = [0, 0.22, 0.44, 0.66];
+const STEP_TARGETS = [0.06, 0.36, 0.58, 0.92];
+
+function stepIndexFromProgress(progress) {
+  if (progress >= 0.66) return 3;
+  if (progress >= 0.44) return 2;
+  if (progress >= 0.22) return 1;
+  return 0;
+}
+
+// Chỉ thay đổi opacity thuần (GPU compositor) — không dùng clip-path, box-shadow hay setState trong rAF để luôn mượt 60fps.
+function applyFramesOpacity(frameEls, progress, tiltEl) {
   if (!frameEls) return;
-  const thresholds = [0, 0.22, 0.44, 0.66];
   for (let i = 1; i <= 3; i += 1) {
     const imgEl = frameEls[i];
     if (!imgEl) continue;
-    const localP = Math.max(0, Math.min(1, (progress - thresholds[i]) / 0.14));
+    const localP = Math.max(0, Math.min(1, (progress - STEP_THRESHOLDS[i]) / 0.14));
     imgEl.style.opacity = localP.toFixed(3);
+  }
+  if (tiltEl) {
+    const step = String(stepIndexFromProgress(progress) + 1);
+    if (tiltEl.getAttribute('aria-valuenow') !== step) {
+      tiltEl.setAttribute('aria-valuenow', step);
+    }
   }
 }
 
@@ -44,29 +60,80 @@ function RiverBoatSketch({ mirror = false }) {
   );
 }
 
-const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpenDossier }) {
+const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onScrollTo }) {
   const { t } = useI18n();
   const sectionRef = useRef(null);
   const dishFrameRefs = useRef({});
   const dishTiltRefs = useRef({});
   const dishRotateRefs = useRef({});
   const dishOrbitRefs = useRef({});
+  const dishStateRef = useRef({});
+  const ensureTickRef = useRef(() => {});
 
   const dishes = culinaryShowcase?.featuredDishes || [];
   const landSpread = culinaryShowcase?.landSpread || null;
+
+  const handleSelectStep = useCallback((dishId, stepIdx) => {
+    const clamped = Math.max(0, Math.min(3, stepIdx));
+    const targetP = STEP_TARGETS[clamped];
+    const st = dishStateRef.current[dishId];
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !st) {
+      applyFramesOpacity(dishFrameRefs.current[dishId], targetP, dishTiltRefs.current[dishId]);
+      return;
+    }
+
+    st.lockedP = targetP;
+    st.targetP = targetP;
+    ensureTickRef.current();
+  }, []);
+
+  // Preload 4 ảnh bước nấu khi sắp cuộn tới chương Ẩm thực (~800px), tránh tải eager lúc mở Hero.
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl || !dishes.length) return undefined;
+
+    let loaded = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || loaded) return;
+        loaded = true;
+        dishes.forEach((d) => {
+          (d.frames || []).forEach((f) => {
+            if (!f?.image) return;
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = f.image;
+          });
+        });
+        io.disconnect();
+      },
+      { rootMargin: '800px 0px' }
+    );
+    io.observe(sectionEl);
+    return () => io.disconnect();
+  }, [dishes]);
 
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return undefined;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return undefined;
+    if (prefersReducedMotion) {
+      dishes.forEach((d) => {
+        applyFramesOpacity(dishFrameRefs.current[d.id], STEP_TARGETS[3], dishTiltRefs.current[d.id]);
+      });
+      return undefined;
+    }
 
     let riverMM = null;
     const dishState = {};
     dishes.forEach((d) => {
       dishState[d.id] = {
         scrollP: 0,
+        lockedP: null,
         hoverActive: false,
         hoverBlend: 0,
         targetP: 0,
@@ -77,6 +144,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         ty: 0,
       };
     });
+    dishStateRef.current = dishState;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -320,8 +388,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
             () => totalLen,
             (pt) => {
               riverBoats.forEach((boatEl) => {
-                boatEl.style.left = `${pt.x.toFixed(1)}px`;
-                boatEl.style.top = `${pt.y.toFixed(1)}px`;
+                boatEl.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
               });
             }
           );
@@ -354,8 +421,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
               }
             });
             riverBoats.forEach((boatEl) => {
-              boatEl.style.left = '';
-              boatEl.style.top = '';
+              boatEl.style.transform = '';
             });
           };
         });
@@ -369,6 +435,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         const inkA = rowEl.querySelector('.culinary-ink-item--a');
         const inkB = rowEl.querySelector('.culinary-ink-item--b');
         const inkC = rowEl.querySelector('.culinary-ink-item--c');
+        const inkD = rowEl.querySelector('.culinary-ink-item--d');
         const rowBgTypeEl = rowEl.querySelector('.culinary-row-bg-type');
         const copyEl = rowEl.querySelector('.culinary-par-copy');
         const dishId = rowEl.getAttribute('data-dish-id');
@@ -377,15 +444,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         const isEven = rIdx % 2 === 0;
         const plateYStart = isEven ? 70 : 90;
         const plateYEnd = isEven ? -70 : -84;
-        // Mobile xếp đĩa trên chữ nên đĩa trôi nửa biên độ, khỏi đè lên tiêu đề món bên dưới.
-        // Hàm (không phải số) để mỗi lần refresh tính lại theo bề ngang hiện tại.
         const drift = () => (window.matchMedia('(max-width: 959px)').matches ? 0.5 : 1);
-        const touchHintEl = rowEl.querySelector('.culinary-plate-touch-hint');
-        const syncTouchHint = () => {
-          if (touchHintEl) {
-            touchHintEl.style.setProperty('--plate-y', `${gsap.getProperty(plateScrollEl, 'y')}px`);
-          }
-        };
         const rotStart = isEven ? -18 : 20;
         const rotEnd = isEven ? 22 : -20;
 
@@ -409,10 +468,10 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         if (printBackEl) {
           gsap.fromTo(
             printBackEl,
-            { y: 84, rotate: isEven ? -6 : 5.5 },
+            { y: 54, rotate: isEven ? -5 : 4.5 },
             {
-              y: -86,
-              rotate: isEven ? -2.5 : 2.5,
+              y: -56,
+              rotate: isEven ? -2 : 2,
               ease: 'none',
               scrollTrigger: {
                 trigger: rowEl,
@@ -426,9 +485,9 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         if (printFrontEl) {
           gsap.fromTo(
             printFrontEl,
-            { y: 124, rotate: isEven ? 4.5 : -4.5 },
+            { y: 78, rotate: isEven ? 4 : -4 },
             {
-              y: -120,
+              y: -76,
               rotate: isEven ? 1.5 : -1.5,
               ease: 'none',
               scrollTrigger: {
@@ -442,9 +501,10 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         }
 
         const inkAnimations = [
-          { el: inkA, yStart: 126, yEnd: -138, rStart: isEven ? -14 : 14, rEnd: isEven ? 16 : -16 },
-          { el: inkB, yStart: 148, yEnd: -156, rStart: isEven ? 12 : -12, rEnd: isEven ? -18 : 18 },
-          { el: inkC, yStart: 112, yEnd: -124, rStart: isEven ? -10 : 10, rEnd: isEven ? 14 : -14 },
+          { el: inkA, yStart: 64, yEnd: -68, rStart: isEven ? -10 : 10, rEnd: isEven ? 12 : -12 },
+          { el: inkB, yStart: 72, yEnd: -76, rStart: isEven ? 8 : -8, rEnd: isEven ? -12 : 12 },
+          { el: inkC, yStart: 56, yEnd: -62, rStart: isEven ? -8 : 8, rEnd: isEven ? 10 : -10 },
+          { el: inkD, yStart: 60, yEnd: -66, rStart: isEven ? 9 : -9, rEnd: isEven ? -11 : 11 },
         ];
         inkAnimations.forEach(({ el, yStart, yEnd, rStart, rEnd }) => {
           if (!el) return;
@@ -479,14 +539,12 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                 end: 'bottom 5%',
                 scrub: true,
                 invalidateOnRefresh: true,
-                onRefresh: syncTouchHint,
                 onUpdate: (self) => {
-                  syncTouchHint();
                   const st = dishState[dishId];
                   if (!st) return;
                   st.scrollP = self.progress;
-                  if (!st.hoverActive && st.hoverBlend < 0.01) {
-                    applyFramesOpacity(frameEls, self.progress);
+                  if (st.lockedP === null && !st.hoverActive && st.hoverBlend < 0.01) {
+                    applyFramesOpacity(frameEls, self.progress, dishTiltRefs.current[dishId]);
                   }
                 },
               },
@@ -615,10 +673,11 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
     const cleanups = [];
 
     const ensureTick = () => {
-      if (interactive && isVisible && !rafId) {
+      if (isVisible && !rafId) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
+    ensureTickRef.current = ensureTick;
 
     if (interactive) {
       dishes.forEach((d) => {
@@ -638,6 +697,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
           if (!st) return;
 
           st.hoverActive = true;
+          st.lockedP = null;
           st.targetP = px;
           st.tx = (px - 0.5) * 2;
           st.ty = (py - 0.5) * 2;
@@ -707,7 +767,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
     }
 
     function tick() {
-      if (!isVisible || !interactive) {
+      if (!isVisible) {
         rafId = 0;
         return;
       }
@@ -722,25 +782,29 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
         const frameEls = dishFrameRefs.current[d.id];
         if (!st || !tiltEl || !rotEl) return;
 
+        const hasManualTarget = st.hoverActive || st.lockedP !== null;
         const targetBlend = st.hoverActive ? 1 : 0;
-        st.hoverBlend += (targetBlend - st.hoverBlend) * 0.1;
+        st.hoverBlend += (targetBlend - st.hoverBlend) * 0.12;
 
-        if (st.hoverActive) {
-          st.currentP += (st.targetP - st.currentP) * 0.12;
+        const goalP = st.hoverActive ? st.targetP : st.lockedP !== null ? st.lockedP : st.scrollP;
+        const diffP = goalP - st.currentP;
+        if (Math.abs(diffP) > 0.002) {
+          st.currentP += diffP * (st.hoverActive ? 0.16 : 0.14);
+          needsNextFrame = true;
         } else {
-          st.currentP += (st.scrollP - st.currentP) * 0.08;
+          st.currentP = goalP;
         }
 
-        st.cx += (st.tx - st.cx) * 0.1;
-        st.cy += (st.ty - st.cy) * 0.1;
+        st.cx += (st.tx - st.cx) * 0.12;
+        st.cy += (st.ty - st.cy) * 0.12;
 
-        const activeMotion =
+        const activeTilt =
           st.hoverActive ||
           st.hoverBlend > 0.003 ||
           Math.abs(st.cx) > 0.003 ||
           Math.abs(st.cy) > 0.003;
 
-        if (activeMotion) {
+        if (activeTilt) {
           needsNextFrame = true;
           const rx = (-st.cy * 4.5).toFixed(2);
           const ry = (st.cx * 5.2).toFixed(2);
@@ -749,14 +813,17 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
           tiltEl.style.transform = '';
         }
 
-        if (st.hoverBlend > 0.003) {
-          const effectiveP = st.scrollP * (1 - st.hoverBlend) + st.currentP * st.hoverBlend;
-          const hoverRotDeg = ((st.currentP - 0.5) * 64 * st.hoverBlend).toFixed(2);
+        if (hasManualTarget || st.hoverBlend > 0.003) {
+          const effectiveP =
+            st.lockedP !== null
+              ? st.currentP
+              : st.scrollP * (1 - st.hoverBlend) + st.currentP * st.hoverBlend;
+          const hoverRotDeg = ((st.currentP - 0.5) * 64 * (st.hoverActive ? st.hoverBlend : 0)).toFixed(2);
           rotEl.style.transform = `rotate(${hoverRotDeg}deg)`;
           if (orbitDot) {
-            orbitDot.style.transform = `rotate(${(st.currentP * 360 * st.hoverBlend).toFixed(1)}deg)`;
+            orbitDot.style.transform = `rotate(${(effectiveP * 360 * st.hoverBlend).toFixed(1)}deg)`;
           }
-          applyFramesOpacity(frameEls, effectiveP);
+          applyFramesOpacity(frameEls, effectiveP, tiltEl);
         } else {
           if (rotEl.style.transform !== '') rotEl.style.transform = '';
           if (orbitDot && orbitDot.style.transform !== '') orbitDot.style.transform = '';
@@ -935,6 +1002,22 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                           dishTiltRefs.current[dish.id] = el;
                         }}
                         className="culinary-par-plate-tilt"
+                        tabIndex={0}
+                        role="slider"
+                        aria-label={t('culinary.stepsLabel', { title: dish.title })}
+                        aria-valuemin={1}
+                        aria-valuemax={4}
+                        aria-valuenow={1}
+                        onKeyDown={(e) => {
+                          const cur = Number(e.currentTarget.getAttribute('aria-valuenow') || 1) - 1;
+                          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            handleSelectStep(dish.id, Math.min(3, cur + 1));
+                          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            handleSelectStep(dish.id, Math.max(0, cur - 1));
+                          }
+                        }}
                       >
                         <div
                           ref={(el) => {
@@ -952,10 +1035,11 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
                                 dishFrameRefs.current[dish.id][fIdx] = el;
                               }}
                               src={frame.image}
-                              alt={frame.alt}
+                              alt={fIdx === 3 ? frame.alt : ''}
+                              aria-hidden={fIdx === 3 ? undefined : 'true'}
                               className={`culinary-platter-img ${fIdx === 0 ? 'is-base' : ''}`}
                               style={{ zIndex: fIdx + 1 }}
-                              loading={dIdx === 0 ? 'eager' : 'lazy'}
+                              loading="lazy"
                               decoding="async"
                             />
                           ))}
@@ -1045,6 +1129,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onOpen
 
       <CulinaryLandSpread
         landSpread={landSpread}
+        onScrollTo={onScrollTo}
       />
     </section>
   );

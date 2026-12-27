@@ -19,6 +19,55 @@ const TideCompassCanvas = memo(function TideCompassCanvas({ angleRef, progressRe
     let prevAngle = 0;
     let smoothVel = 0;
     let time = 0;
+    let lastDrawTs = 0;
+
+    // Vẽ sẵn vòng 72 vạch chia độ + vòng đứt nét vào offscreen canvas khi resize
+    // thay vì lặp 72 beginPath/stroke mỗi frame.
+    const dialCanvas = document.createElement('canvas');
+    const dialCtx = dialCanvas.getContext('2d', { alpha: true });
+
+    const buildStaticDial = () => {
+      if (!dialCtx) return;
+      dialCanvas.width = Math.floor(size * dpr);
+      dialCanvas.height = Math.floor(size * dpr);
+      dialCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dialCtx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = size * 0.46;
+      const outerR = maxR * 0.94;
+
+      dialCtx.save();
+      dialCtx.translate(cx, cy);
+
+      for (let i = 0; i < 72; i += 1) {
+        const a = (i * 5 * Math.PI) / 180;
+        const isMajor = i % 18 === 0;
+        const isMid = i % 6 === 0;
+        const innerR = isMajor ? outerR - 9 : isMid ? outerR - 5.5 : outerR - 3;
+
+        dialCtx.beginPath();
+        dialCtx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+        dialCtx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
+        dialCtx.strokeStyle = isMajor
+          ? 'rgba(156, 66, 43, 0.55)'
+          : isMid
+            ? 'rgba(25, 27, 25, 0.28)'
+            : 'rgba(25, 27, 25, 0.14)';
+        dialCtx.lineWidth = isMajor ? 1.3 : 0.85;
+        dialCtx.stroke();
+      }
+
+      dialCtx.beginPath();
+      dialCtx.setLineDash([2.5, 4.5]);
+      dialCtx.arc(0, 0, maxR * 0.78, 0, Math.PI * 2);
+      dialCtx.strokeStyle = 'rgba(25, 27, 25, 0.16)';
+      dialCtx.lineWidth = 0.9;
+      dialCtx.stroke();
+      dialCtx.setLineDash([]);
+      dialCtx.restore();
+    };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -27,6 +76,7 @@ const TideCompassCanvas = memo(function TideCompassCanvas({ angleRef, progressRe
       canvas.width = Math.floor(size * dpr);
       canvas.height = Math.floor(size * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStaticDial();
     };
 
     const drawFrame = () => {
@@ -59,33 +109,7 @@ const TideCompassCanvas = memo(function TideCompassCanvas({ angleRef, progressRe
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(counterRad);
-
-      const outerR = maxR * 0.94;
-      for (let i = 0; i < 72; i += 1) {
-        const a = (i * 5 * Math.PI) / 180;
-        const isMajor = i % 18 === 0;
-        const isMid = i % 6 === 0;
-        const innerR = isMajor ? outerR - 9 : isMid ? outerR - 5.5 : outerR - 3;
-
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
-        ctx.lineTo(Math.cos(a) * outerR, Math.sin(a) * outerR);
-        ctx.strokeStyle = isMajor
-          ? 'rgba(156, 66, 43, 0.55)'
-          : isMid
-            ? 'rgba(25, 27, 25, 0.28)'
-            : 'rgba(25, 27, 25, 0.14)';
-        ctx.lineWidth = isMajor ? 1.3 : 0.85;
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.setLineDash([2.5, 4.5]);
-      ctx.arc(0, 0, maxR * 0.78, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(25, 27, 25, 0.16)';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.drawImage(dialCanvas, -cx, -cy, size, size);
       ctx.restore();
 
       const arcR = maxR * 0.67;
@@ -140,12 +164,17 @@ const TideCompassCanvas = memo(function TideCompassCanvas({ angleRef, progressRe
       ctx.fill();
     };
 
-    const loop = () => {
+    const loop = (ts) => {
       if (!isVisible) {
         rafId = 0;
         return;
       }
-      drawFrame();
+      // Đứng yên thì hạ nhịp vẽ xuống ~24fps để tiết kiệm pin, cuộn thì chạy mượt 60fps.
+      const isIdle = smoothVel < 0.01 && Math.abs((angleRef.current || 0) - prevAngle) < 0.01;
+      if (!isIdle || ts - lastDrawTs >= 42) {
+        lastDrawTs = ts;
+        drawFrame();
+      }
       if (!prefersReducedMotion) {
         rafId = window.requestAnimationFrame(loop);
       }

@@ -50,6 +50,7 @@ export const UI_STRINGS = {
 
     'culinary.label': 'Ẩm thực địa phương Long Sơn',
     'culinary.touchHint': 'Kéo ngang đĩa để món chín dần',
+    'culinary.stepsLabel': 'Các công đoạn chế biến món {title}',
 
     'customs.label': 'Phong tục tập quán Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'Giá trị tinh thần xã đảo',
@@ -191,6 +192,7 @@ export const UI_STRINGS = {
 
     'culinary.label': 'Local cuisine of Long Sơn',
     'culinary.touchHint': 'Drag across the plate to cook it',
+    'culinary.stepsLabel': 'Cooking stages for {title}',
 
     'customs.label': 'Customs and traditions of Nhà Lớn Long Sơn',
     'customs.quoteLabel': 'The spiritual values of the island',

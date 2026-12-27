@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import DishOrbitDecor from './DishOrbitDecor.jsx';
-import LandInkMarginSketches, { LAND_SKETCH_MOTIONS } from './LandInkMarginSketches.jsx';
+import LandInkMarginSketches, { getLandSketchMotion } from './LandInkMarginSketches.jsx';
 import TideCompassCanvas from './TideCompassCanvas.jsx';
 
 function shortestAngle(deg) {
@@ -25,16 +25,19 @@ function spreadAngle(deg, stepDeg) {
 // chính; món nào có chú thích dài hơn thì hạ mâm xuống thêm từng ấy dòng.
 const CALLOUT_LINE_CHARS = 40;
 const CALLOUT_ROWS = 4;
-const calloutRows = (dish) => dish.callouts.reduce((rows, { label }) => rows + Math.ceil(label.length / CALLOUT_LINE_CHARS), 0);
+const calloutRows = (dish) =>
+  (dish?.callouts || []).reduce((rows, { label }) => rows + Math.ceil((label?.length || 0) / CALLOUT_LINE_CHARS), 0);
 
 const CulinaryLandSpread = memo(function CulinaryLandSpread({
   landSpread,
+  onScrollTo,
 }) {
   const bandRef = useRef(null);
   const wheelSceneRef = useRef(null);
   const wheelTrackRef = useRef(null);
   const bgTypeRef = useRef(null);
   const platterRefs = useRef([]);
+  const platterCacheRef = useRef([]);
   const marginLeftRefs = useRef([]);
   const marginRightRefs = useRef([]);
 
@@ -45,6 +48,9 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
   const progressRef = useRef(0);
   const calloutTlRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
+  );
 
   const dishes = useMemo(
     () => (landSpread?.dishes || []).map((dish, idx) => ({ ...dish, num: String(idx + 1).padStart(2, '0') })),
@@ -55,13 +61,45 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
   const stepDeg = count > 0 ? 360 / count : 72;
   const extraRows = Math.max(CALLOUT_ROWS, ...dishes.map(calloutRows)) - CALLOUT_ROWS;
 
+  platterRefs.current.length = count;
+  platterCacheRef.current.length = count;
+
   useEffect(() => {
-    dishes.forEach((item) => {
-      if (!item.image) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = item.image;
-    });
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    setReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Chỉ preload ảnh mâm xoay khi người dùng sắp cuộn tới (~800px phía trên) để không tranh băng thông với Hero.
+  useEffect(() => {
+    const bandEl = bandRef.current;
+    if (!bandEl || !dishes.length) return undefined;
+
+    let loaded = false;
+    const preload = () => {
+      if (loaded) return;
+      loaded = true;
+      dishes.forEach((item) => {
+        if (!item.image) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = item.image;
+      });
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          preload();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    io.observe(bandEl);
+    return () => io.disconnect();
   }, [dishes]);
 
   const renderWheelAtAngle = useCallback(
@@ -94,9 +132,20 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
           bestIdx = idx;
         }
 
-        const inner = el.querySelector('.wheel-platter-upright');
-        if (inner) {
-          inner.style.transform = `rotate(${(-ownDeg - wheelAngleDeg).toFixed(2)}deg)`;
+        let cached = platterCacheRef.current[idx];
+        if (!cached || cached.root !== el) {
+          cached = {
+            root: el,
+            upright: el.querySelector('.wheel-platter-upright'),
+            blob: el.querySelector('.platter-blob'),
+            leftLeaves: el.querySelector('.platter-leaves--left'),
+            rightLeaves: el.querySelector('.platter-leaves--right'),
+          };
+          platterCacheRef.current[idx] = cached;
+        }
+
+        if (cached.upright) {
+          cached.upright.style.transform = `rotate(${(-ownDeg - wheelAngleDeg).toFixed(2)}deg)`;
         }
 
         const norm = Math.min(1, absDeg / 144);
@@ -107,9 +156,23 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
         el.style.transform = `rotate(${ownDeg.toFixed(2)}deg) translateY(calc(var(--wheel-r) * -1)) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.zIndex = String(Math.round((1 - norm) * 20) + 1);
-        el.style.setProperty('--focus', focus.toFixed(3));
 
-        const motion = LAND_SKETCH_MOTIONS[dishes[idx]?.id];
+        if (cached.blob) {
+          cached.blob.style.opacity = (0.15 + focus * 0.85).toFixed(3);
+          cached.blob.style.transform = `translate(-50%, -50%) scale(${(0.84 + focus * 0.16).toFixed(3)})`;
+        }
+        const leafOpacity = (0.08 + focus * 0.92).toFixed(3);
+        const leafScale = (0.82 + focus * 0.18).toFixed(3);
+        if (cached.leftLeaves) {
+          cached.leftLeaves.style.opacity = leafOpacity;
+          cached.leftLeaves.style.transform = `translateY(-52%) scale(${leafScale})`;
+        }
+        if (cached.rightLeaves) {
+          cached.rightLeaves.style.opacity = leafOpacity;
+          cached.rightLeaves.style.transform = `translateY(-52%) scale(${leafScale})`;
+        }
+
+        const motion = getLandSketchMotion(dishes[idx]?.id, idx);
         if (motion) {
           const signedNorm = relDeg / stepDeg;
           const absNorm = Math.abs(signedNorm);
@@ -337,14 +400,32 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
   const handlePlatterClick = useCallback(
     (idx) => {
       if (count < 2) return;
+      const clamped = Math.max(0, Math.min(count - 1, idx));
       const st = scrollTriggerRef.current;
       if (st && typeof st.start === 'number' && typeof st.end === 'number' && st.end > st.start) {
-        const targetP = idx / (count - 1);
+        const targetP = clamped / (count - 1);
         const y = st.start + (st.end - st.start) * targetP;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        if (typeof onScrollTo === 'function') {
+          onScrollTo(y, { duration: 0.85 });
+        } else {
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       }
     },
-    [count]
+    [count, onScrollTo]
+  );
+
+  const handlePlatterKeyDown = useCallback(
+    (e, idx) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        handlePlatterClick(Math.min(count - 1, idx + 1));
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        handlePlatterClick(Math.max(0, idx - 1));
+      }
+    },
+    [count, handlePlatterClick]
   );
 
   if (!count) return null;
@@ -361,9 +442,9 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
       >
         <div className="wheel-stage">
           <header className="wheel-head">
-            <span className="wheel-kicker">{landSpread.riverTitle}</span>
+            <h3 className="wheel-kicker">{landSpread.riverTitle}</h3>
             {currentDish && (
-              <div className="wheel-readout" key={currentDish.id}>
+              <div className="wheel-readout" key={currentDish.id} aria-live="polite">
                 <h4 className="wheel-readout-title">{currentDish.name}</h4>
                 <p className="wheel-readout-desc">{currentDish.detail}</p>
               </div>
@@ -395,21 +476,30 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
               {dishes.map((item, idx) => (
                 <button
                   key={item.id}
+                  data-dish-id={item.id}
                   ref={(el) => {
                     platterRefs.current[idx] = el;
                   }}
                   type="button"
                   className={`wheel-platter ${idx === activeIdx ? 'is-active' : ''}`}
+                  tabIndex={idx === activeIdx ? 0 : -1}
+                  aria-current={idx === activeIdx ? 'true' : undefined}
                   aria-label={`${item.num} · ${item.name}`}
                   onClick={() => handlePlatterClick(idx)}
+                  onKeyDown={(e) => handlePlatterKeyDown(e, idx)}
                 >
                   <span className="wheel-platter-upright">
-                    <DishOrbitDecor dishId={item.id} callouts={item.callouts} />
+                    <DishOrbitDecor
+                      dishId={item.id}
+                      dishIndex={idx}
+                      isActive={idx === activeIdx}
+                      callouts={item.callouts}
+                    />
                     <span className="wheel-platter-photo">
                       <img
                         src={item.image}
                         alt={item.imageAlt}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                       />
                     </span>
@@ -420,26 +510,38 @@ const CulinaryLandSpread = memo(function CulinaryLandSpread({
           </div>
         </div>
 
-        <div className="wheel-mobile">
-          <header className="wheel-head wheel-head--static">
-            <h3>{landSpread.riverTitle}</h3>
-            <p>{landSpread.riverLead}</p>
-          </header>
-          {dishes.map((item) => (
-            <article key={item.id} className="wheel-mobile-item">
-              <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
-              <div>
-                <span className="wheel-readout-meta">
-                  <span className="wheel-readout-num">{item.num}</span>
-                  <span>·</span>
-                  <span>{item.tag}</span>
-                </span>
-                <h4>{item.name}</h4>
-                <p>{item.detail}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {reducedMotion && (
+          <div className="wheel-mobile">
+            <header className="wheel-head wheel-head--static">
+              <h3>{landSpread.riverTitle}</h3>
+              <p>{landSpread.riverLead}</p>
+            </header>
+            {dishes.map((item) => (
+              <article key={item.id} className="wheel-mobile-item">
+                <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
+                <div>
+                  <span className="wheel-readout-meta">
+                    <span className="wheel-readout-num">{item.num}</span>
+                    <span>·</span>
+                    <span>{item.tag}</span>
+                  </span>
+                  <h4>{item.name}</h4>
+                  <p>{item.detail}</p>
+                  {item.callouts?.length > 0 && (
+                    <ul className="wheel-mobile-callouts">
+                      {item.callouts.map((c, cIdx) => (
+                        <li key={cIdx}>
+                          <strong>{c.label}</strong>
+                          {c.sub ? ` — ${c.sub}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
