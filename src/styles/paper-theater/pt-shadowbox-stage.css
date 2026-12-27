@@ -188,30 +188,178 @@
   }
 }
 
-/* 2. Legible Archival Paper Hotspot Card (WCAG AA on Day, Dusk, and Night — never transparent!) */
-.pt-overlay .pt-hotspot-card {
-  background: rgba(251, 247, 238, 0.94) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(138, 66, 40, 0.28) !important;
-  border-radius: 10px !important;
-  padding: 15px 18px 16px !important;
-  box-shadow:
-    0 16px 36px -14px rgba(24, 16, 10, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+/* 2. Clean Editorial Marginalia Note (transparent over sky with soft atmospheric halo + auto-retract) */
+.pt-overlay .pt-hotspot-card.pt-paper-slip {
+  top: clamp(92px, 13.5vh, 142px) !important;
+  bottom: auto !important;
+  right: clamp(38px, 4.8vw, 76px) !important;
+  width: min(340px, calc(100vw - 48px)) !important;
+  min-height: 0;
+  z-index: 1235;
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 6px 4px 12px !important;
+  box-shadow: none !important;
+  clip-path: none;
+  isolation: isolate;
+  will-change: transform, opacity;
+  animation: ptMarginaliaIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.pt-overlay[data-tod='dusk'] .pt-hotspot-card {
-  background: rgba(252, 243, 228, 0.95) !important;
-  border-color: rgba(142, 60, 28, 0.34) !important;
+/* Soft invisible-edge atmospheric halo behind typography so text stays crisp over clouds/sky with zero box edge */
+.pt-overlay .pt-hotspot-card.pt-paper-slip::before {
+  content: '';
+  position: absolute;
+  inset: -22px -28px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 86% 80% at 50% 48%,
+    rgba(246, 239, 224, 0.72) 0%,
+    rgba(246, 239, 224, 0.34) 54%,
+    transparent 82%
+  );
+  filter: blur(12px);
+  transition: background 0.6s ease;
 }
 
-.pt-overlay[data-tod='night'] .pt-hotspot-card {
-  background: rgba(18, 25, 36, 0.94) !important;
-  border-color: rgba(235, 202, 138, 0.32) !important;
-  box-shadow:
-    0 18px 42px -12px rgba(4, 8, 16, 0.68),
-    inset 0 1px 0 rgba(235, 202, 138, 0.14) !important;
+.pt-overlay[data-tod='dusk'] .pt-hotspot-card.pt-paper-slip::before {
+  background: radial-gradient(
+    ellipse 86% 80% at 50% 48%,
+    rgba(245, 214, 174, 0.72) 0%,
+    rgba(236, 186, 136, 0.32) 54%,
+    transparent 82%
+  );
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card.pt-paper-slip::before {
+  background: radial-gradient(
+    ellipse 86% 80% at 50% 48%,
+    rgba(16, 24, 38, 0.74) 0%,
+    rgba(16, 24, 38, 0.36) 56%,
+    transparent 84%
+  );
+}
+
+.pt-overlay .pt-hotspot-card.pt-paper-slip.is-closing {
+  animation: ptMarginaliaOut 0.28s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes ptMarginaliaIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ptMarginaliaOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.pt-paper-slip__seal {
+  display: none;
+}
+
+/* Razor-thin ink countdown hairline below editorial note (pauses cleanly on hover) */
+.pt-paper-slip__timer {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: rgba(156, 66, 43, 0.34);
+  transform-origin: left center;
+  animation: ptSlipCountdown 7.5s linear forwards;
+  pointer-events: none;
+}
+
+.pt-paper-slip.is-paused .pt-paper-slip__timer {
+  animation-play-state: paused;
+}
+
+@keyframes ptSlipCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.pt-overlay[data-tod='night'] .pt-paper-slip__timer {
+  background: rgba(235, 202, 138, 0.4);
+}
+
+/* Calm mode ("Xem tĩnh"): gentle opacity fade */
+.pt-stage[data-calm='true'] ~ .pt-hotspot-card.pt-paper-slip {
+  animation: ptSlipFadeIn 0.24s ease forwards;
+}
+
+.pt-stage[data-calm='true'] ~ .pt-hotspot-card.pt-paper-slip.is-closing {
+  animation: ptSlipFadeOut 0.18s ease forwards;
+}
+
+@keyframes ptSlipFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ptSlipFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Mobile fallback: clean readable bottom marginalia */
+@media (max-width: 767px) {
+  .pt-overlay .pt-hotspot-card.pt-paper-slip {
+    top: auto !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 76px !important;
+    width: auto !important;
+    padding: 12px 14px 14px !important;
+    border-radius: 8px !important;
+    background: rgba(251, 247, 238, 0.92) !important;
+    animation: ptSlipMobileIn 0.32s ease forwards;
+  }
+
+  .pt-overlay[data-tod='night'] .pt-hotspot-card.pt-paper-slip {
+    background: rgba(18, 25, 36, 0.92) !important;
+  }
+
+  .pt-overlay .pt-hotspot-card.pt-paper-slip::before {
+    display: none;
+  }
+
+  .pt-overlay .pt-hotspot-card.pt-paper-slip.is-closing {
+    animation: ptSlipMobileOut 0.22s ease forwards;
+  }
+}
+
+@keyframes ptSlipMobileIn {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ptSlipMobileOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 16px, 0); }
 }
 
 /* 3. Intimate Night-Only Oil-Lantern (soft-light blend + sky-masked so it ONLY warms physical paper cutouts, never glaring in empty sky or Dusk!) */

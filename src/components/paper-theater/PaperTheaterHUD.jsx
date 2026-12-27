@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { viHeading, viText } from '../../shared/viTypography';
 
 export const PaperTheaterTopbar = memo(function PaperTheaterTopbar({
@@ -179,8 +179,11 @@ export const PaperTheaterTopbar = memo(function PaperTheaterTopbar({
   );
 });
 
+const HOTSPOT_AUTO_CLOSE_MS = 7500;
+
 export const PaperTheaterOverlays = memo(function PaperTheaterOverlays({
   isEn,
+  calmMode = false,
   beats,
   sceneIdx,
   totalScenes,
@@ -192,28 +195,117 @@ export const PaperTheaterOverlays = memo(function PaperTheaterOverlays({
   onPrevScene,
   onNextScene,
 }) {
+  const [isClosing, setIsClosing] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const closeTimerRef = useRef(0);
+  const autoTimerRef = useRef(0);
+  const remainingRef = useRef(HOTSPOT_AUTO_CLOSE_MS);
+  const startedAtRef = useRef(0);
+  const cardRef = useRef(null);
+
+  const triggerClose = useCallback(() => {
+    if (closeTimerRef.current) return;
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = 0;
+      setIsClosing(false);
+      if (typeof onCloseHotspot === 'function') onCloseHotspot();
+    }, calmMode ? 180 : 340);
+  }, [calmMode, onCloseHotspot]);
+
+  // Reset timers whenever a new hotspot opens
+  useEffect(() => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = 0;
+    }
+    if (autoTimerRef.current) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = 0;
+    }
+    setIsClosing(false);
+    setIsHovered(false);
+    remainingRef.current = HOTSPOT_AUTO_CLOSE_MS;
+  }, [openHotspot?.id]);
+
+  // Auto-retract paper slip after 7.5s (pauses cleanly while hovering/reading)
+  useEffect(() => {
+    if (!openHotspot || isClosing) return undefined;
+    if (isHovered) {
+      if (autoTimerRef.current) {
+        window.clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = 0;
+      }
+      if (startedAtRef.current) {
+        const elapsed = performance.now() - startedAtRef.current;
+        remainingRef.current = Math.max(1800, remainingRef.current - elapsed);
+        startedAtRef.current = 0;
+      }
+      return undefined;
+    }
+    startedAtRef.current = performance.now();
+    autoTimerRef.current = window.setTimeout(() => {
+      autoTimerRef.current = 0;
+      triggerClose();
+    }, remainingRef.current);
+    return () => {
+      if (autoTimerRef.current) {
+        window.clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = 0;
+      }
+    };
+  }, [openHotspot, isHovered, isClosing, triggerClose]);
+
+  // Clicking open stage outside the paper slip slides it neatly back into the wooden frame
+  useEffect(() => {
+    if (!openHotspot) return undefined;
+    const onOutsideDown = (e) => {
+      if (cardRef.current?.contains(e.target)) return;
+      if (e.target?.closest?.('[role="button"], button, .pt-topbar, .pt-scene-nav')) return;
+      triggerClose();
+    };
+    window.addEventListener('pointerdown', onOutsideDown);
+    return () => window.removeEventListener('pointerdown', onOutsideDown);
+  }, [openHotspot, triggerClose]);
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      if (autoTimerRef.current) window.clearTimeout(autoTimerRef.current);
+    },
+    []
+  );
+
   return (
     <>
       {openHotspot && (
         <aside
-          className="pt-hotspot-card"
-          data-variant="marginalia"
+          ref={cardRef}
+          key={openHotspot.id}
+          className={`pt-hotspot-card pt-paper-slip${isClosing ? ' is-closing' : ''}${isHovered ? ' is-paused' : ''}`}
+          data-variant="paper-slip"
           role="dialog"
           aria-label={openHotspot.label}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsHovered(true)}
+          onBlur={() => setIsHovered(false)}
         >
+          <span className="pt-paper-slip__seal" aria-hidden="true" />
           <div className="pt-hotspot-card__head">
             <span className="pt-hotspot-card__era">{viText(openHotspot.era)}</span>
             <button
               type="button"
               className="pt-hotspot-card__close"
-              onClick={onCloseHotspot}
-              aria-label={isEn ? 'Close note' : 'Đóng ghi chú'}
+              onClick={triggerClose}
+              aria-label={isEn ? 'Slide note away' : 'Thu thẻ giấy lại'}
             >
               ×
             </button>
           </div>
           <h3 className="pt-hotspot-card__title">{viHeading(openHotspot.label)}</h3>
           <p className="pt-hotspot-card__detail">{viText(openHotspot.detail)}</p>
+          <span className="pt-paper-slip__timer" aria-hidden="true" />
         </aside>
       )}
 

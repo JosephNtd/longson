@@ -177,9 +177,16 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     return map;
   }, [storyData, langKey]);
   const openHotspot = openHotspotId ? hotspotsById[openHotspotId] || null : null;
+  const playCardSlideRef = useRef(null);
   const toggleHotspot = useCallback((id) => {
     if (!id) return;
-    setOpenHotspotId((prev) => (prev === id ? null : id));
+    setOpenHotspotId((prev) => {
+      const next = prev === id ? null : id;
+      if (next && typeof playCardSlideRef.current === 'function') {
+        playCardSlideRef.current();
+      }
+      return next;
+    });
   }, []);
 
   const [waterRipples, setWaterRipples] = useState([]);
@@ -327,6 +334,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     playCardSlide,
     playPentatonicTouch,
   } = usePaperAudio(sceneIdxRef, todRef, calmModeRef);
+  playCardSlideRef.current = playCardSlide;
 
   useEffect(() => {
     if (!isStageReady) return undefined;
@@ -472,17 +480,13 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         playSfx('boat', 0.28);
         sceneIdxRef.current = target;
         setSceneIdx(target);
+        applySceneMood(target);
         panTargetRef.current = 0;
         panCurRef.current = 0;
         if (stageRef.current) {
           stageRef.current.style.setProperty('--pt-pan', '0');
-          stageRef.current.style.setProperty('--pt-time', String(target));
         }
         if (typeof wakeRafRef.current === 'function') wakeRafRef.current();
-        // Stagger day <-> dusk filter transitions slightly after conveyor starts moving so frame 1 stays 60fps
-        window.setTimeout(() => {
-          if (sceneIdxRef.current === target) applySceneMood(target);
-        }, 120);
         return;
       }
 
@@ -789,11 +793,13 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         const val = av.from + (av.to - av.from) * eased;
         arriveValRef.current = val;
         stage.style.setProperty('--pt-arrive', val.toFixed(5));
+        stage.style.setProperty('--pt-time', (1 + val).toFixed(5));
         stage.style.setProperty('--pt-ship-x', `${(val * -31).toFixed(3)}vw`);
         if (t >= 1) {
           av.active = false;
           arriveValRef.current = av.to;
           stage.style.setProperty('--pt-arrive', String(av.to));
+          stage.style.setProperty('--pt-time', String(1 + av.to));
           stage.style.setProperty('--pt-ship-x', `${av.to * -31}vw`);
           setIsTransitioning(false);
         }
@@ -1919,6 +1925,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
       <PaperTheaterOverlays
         isEn={isEn}
+        calmMode={calmMode}
         isStageReady={isStageReady}
         beats={beats}
         sceneIdx={sceneIdx}
