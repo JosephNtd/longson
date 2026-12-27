@@ -2,14 +2,26 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { ASSET_BASE } from './constants';
 
 export const NHALON_STAGES = [
-  { id: 0, year: '1910', note: 'Khởi công Nhà Thánh — chính điện đầu tiên dưới chân núi Nứa' },
-  { id: 1, year: '1929', note: 'Hoàn thiện Cổng Tam Quan, Lầu Cấm và toàn bộ quần thể Nhà Lớn' },
+  {
+    id: 0,
+    year: '1910',
+    note: 'Khởi công Nhà Thánh — chính điện đầu tiên dưới chân núi Nứa',
+    noteEn: 'Founding of the Sanctuary — first main hall at the foot of Nứa Mountain',
+  },
+  {
+    id: 1,
+    year: '1929',
+    note: 'Hoàn thiện Cổng Tam Quan, Lầu Cấm và toàn bộ quần thể Nhà Lớn',
+    noteEn: 'Completion of the Triple Gate, Forbidden Pavilion, and Nhà Lớn complex',
+  },
 ];
 
 const PETALS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 const SceneNhaLon = memo(function SceneNhaLon({
   active,
+  isEn = false,
+  calmMode = false,
   stageIdx,
   isLit = false,
   autoIncenseKey = 0,
@@ -32,6 +44,22 @@ const SceneNhaLon = memo(function SceneNhaLon({
 
   useEffect(() => {
     if (!incenseLit) return undefined;
+    if (calmMode) {
+      if (smokeCoreRef.current) {
+        smokeCoreRef.current.style.strokeDashoffset = '0';
+        smokeCoreRef.current.style.opacity = '0.52';
+      }
+      if (smokeSoftRef.current) {
+        smokeSoftRef.current.style.strokeDashoffset = '0';
+        smokeSoftRef.current.style.opacity = '0.24';
+      }
+      if (smokeAccentRef.current) {
+        smokeAccentRef.current.style.strokeDashoffset = '0';
+        smokeAccentRef.current.style.opacity = '0.48';
+      }
+      return undefined;
+    }
+
     let rafId = 0;
     const start = performance.now();
     const totalMs = 6400;
@@ -83,22 +111,20 @@ const SceneNhaLon = memo(function SceneNhaLon({
         smokeHeadTrailRef.current.style.opacity = (headVis * 0.26).toFixed(3);
       }
 
-      // 3. Perlin Noise mờ ảo xuyên suốt: Khói tơi bốc lên -> dịu mờ viết chữ -> vỡ tơi tan vào mây (10/10)
+      // 3. Hiện nét gọn thanh thoát ở pha đầu (p <= 0.58) -> vỡ tơi Perlin Noise tan vào mây ở pha cuối (p > 0.58)
       if (smokeTurbRef.current) {
-        const bfX = (0.015 + Math.sin(t) * 0.004 + p * 0.008).toFixed(4);
-        const bfY = (0.03 + Math.cos(t * 0.8) * 0.007 + p * 0.014).toFixed(4);
+        const bfX = (0.014 + Math.sin(t) * 0.003 + p * 0.009).toFixed(4);
+        const bfY = (0.028 + Math.cos(t * 0.8) * 0.006 + p * 0.015).toFixed(4);
         smokeTurbRef.current.setAttribute('baseFrequency', `${bfX} ${bfY}`);
       }
       if (smokeDispRef.current) {
-        const coalesce = p < 0.26 ? Math.pow(1 - p / 0.26, 1.6) : 0;
-        const dissolve = p <= 0.58 ? 0 : Math.pow((p - 0.58) / 0.42, 1.5);
-        const scale = 4.6 + Math.sin(t * 1.35) * 1.4 + coalesce * 16 + dissolve * 44;
+        const dissolve = p <= 0.58 ? 0 : Math.pow((p - 0.58) / 0.42, 1.45);
+        const scale = 0.65 + Math.sin(t * 1.2) * 0.35 + dissolve * 44;
         smokeDispRef.current.setAttribute('scale', scale.toFixed(2));
       }
       if (smokeBlurRef.current) {
-        const coalesce = p < 0.24 ? Math.pow(1 - p / 0.24, 1.5) : 0;
         const dissolve = p <= 0.6 ? 0 : Math.pow((p - 0.6) / 0.4, 1.35);
-        const blur = 1.25 + coalesce * 1.8 + dissolve * 4.4;
+        const blur = 0.35 + dissolve * 4.6;
         smokeBlurRef.current.setAttribute('stdDeviation', blur.toFixed(2));
       }
 
@@ -111,7 +137,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [incenseLit]);
+  }, [incenseLit, calmMode]);
 
   useEffect(() => {
     if (!active || stageIdx < 1) {
@@ -207,7 +233,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
           className="pt-s4-blossom-hit"
           data-cursor="touch"
           tabIndex={active && stageIdx >= 1 ? 0 : -1}
-          aria-label="Cây hoa sứ trắng bên Nhà Hội — chạm để hoa rơi"
+          aria-label={isEn ? 'White frangipani tree — tap for falling blossoms' : 'Cây hoa sứ trắng bên Nhà Hội — chạm để hoa rơi'}
           onClick={handleBlossomClick}
         />
         {petalBurst > 0 && (
@@ -239,7 +265,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
           data-cursor="touch"
           role="button"
           tabIndex={active ? 0 : -1}
-          aria-label="Nhà Thánh Long Sơn 1910 — chạm để thắp ánh sáng ấm"
+          aria-label={isEn ? 'Long Sơn Sanctuary 1910 — tap for warm lantern glow & note' : 'Nhà Thánh Long Sơn 1910 — chạm để thắp ánh sáng ấm'}
           onClick={onHallTap}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -270,7 +296,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
           data-cursor="touch"
           role="button"
           tabIndex={active && stageIdx >= 1 ? 0 : -1}
-          aria-label="Lư hương cổ Nhà Lớn — chạm để thắp nén nhang bình an"
+          aria-label={isEn ? 'Ancient bronze censer — tap to light incense for peace' : 'Lư hương cổ Nhà Lớn — chạm để thắp nén nhang bình an'}
           onClick={handleCenserClick}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -341,7 +367,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
                   d="M 28 248 C 66 212, 70 176, 32 150 C -2 126, 4 66, 52 40 C 80 24, 110 22, 128 30 C 124 44, 121 56, 118 66 C 120 50, 124 32, 134 27 C 148 22, 154 34, 142 43 C 135 47, 128 47, 134 47 C 150 47, 156 60, 140 66 C 130 69, 124 66, 130 64 C 142 62, 152 62, 160 52 C 162 48, 160 58, 162 64 C 164 67, 170 64, 176 52 C 178 48, 176 58, 176 65 C 178 52, 188 46, 192 53 C 194 58, 192 64, 196 65 C 200 66, 206 58, 212 42 C 218 28, 224 26, 222 36 C 219 46, 213 56, 210 65 C 214 52, 224 46, 228 54 C 230 59, 228 65, 234 65 C 242 65, 252 60, 264 52 C 272 46, 282 46, 282 52 C 280 46, 268 48, 266 57 C 264 65, 274 67, 280 60 C 283 56, 284 52, 282 58 C 281 64, 285 66, 292 62 C 296 59, 300 54, 304 50 C 305 54, 304 60, 303 65 C 306 52, 316 46, 320 53 C 322 58, 320 64, 326 65 C 342 66, 362 56, 386 52 C 406 49, 420 45, 434 38"
                 />
                 {/* Sợi khói chính nối liền 1 nét mờ ảo: chữ S -> viết liền "Bình an" -> đuôi khói tan sang phải */}
-                <g filter="url(#ptSmokeFluid)">
+                <g filter={calmMode ? undefined : 'url(#ptSmokeFluid)'}>
                   <path
                     ref={smokeCoreRef}
                     className="pt-s4-smoke-trail pt-s4-smoke-trail--core"
@@ -354,8 +380,12 @@ const SceneNhaLon = memo(function SceneNhaLon({
                     pathLength="100"
                     d="M 164 41.5 L 165.5 41 M 157 31.5 C 161 34.5, 164 36.5, 167 38.5"
                   />
-                  <circle ref={smokeHeadTrailRef} className="pt-s4-smoke-puff" cx="28" cy="248" r="16" filter="url(#ptSmokeHalo)" />
-                  <circle ref={smokeHeadRef} className="pt-s4-smoke-puff" cx="28" cy="248" r="11" filter="url(#ptSmokeHalo)" />
+                  {!calmMode && (
+                    <>
+                      <circle ref={smokeHeadTrailRef} className="pt-s4-smoke-puff" cx="28" cy="248" r="16" filter="url(#ptSmokeHalo)" />
+                      <circle ref={smokeHeadRef} className="pt-s4-smoke-puff" cx="28" cy="248" r="11" filter="url(#ptSmokeHalo)" />
+                    </>
+                  )}
                 </g>
               </svg>
             </div>
@@ -388,7 +418,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
           data-cursor="touch"
           role="button"
           tabIndex={active && stageIdx >= 1 ? 0 : -1}
-          aria-label="Cư dân Long Sơn áo bà ba đen, tóc búi tó, đi chân đất — chạm để tìm hiểu nếp sống Đạo Ông Trần"
+          aria-label={isEn ? 'Long Sơn villagers in black áo bà ba, barefoot — tap to learn about the Way of Ông Trần' : 'Cư dân Long Sơn áo bà ba đen, tóc búi tó, đi chân đất — chạm để tìm hiểu nếp sống Đạo Ông Trần'}
           onClick={(e) => {
             e.stopPropagation();
             if (typeof onVillagersTap === 'function') onVillagersTap(e);

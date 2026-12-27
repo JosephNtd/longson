@@ -1,0 +1,2663 @@
+.pt-s4-world.is-active .pt-s4-censer.is-built {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pt-s4-censer-halo {
+  position: absolute;
+  left: 34%;
+  top: 4%;
+  width: 68px;
+  height: 48px;
+  transform: translateX(-50%) scale(0.7);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(255, 198, 96, 0.52) 0%,
+    rgba(255, 132, 46, 0.24) 48%,
+    rgba(255, 120, 40, 0) 78%
+  );
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.6s ease;
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-censer-halo {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.1);
+}
+
+.pt-s4-incense-sticks {
+  position: absolute;
+  left: 34%;
+  bottom: 78%;
+  width: 20px;
+  height: 19px;
+  transform: translateX(-50%) translateY(6px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.pt-s4-incense-sticks i {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 17px;
+  border-radius: 1px;
+  background: linear-gradient(to top, #7b4528 0%, #b57449 78%, #d8b58a 100%);
+  transform-origin: center bottom;
+}
+
+.pt-s4-incense-sticks i:nth-child(1) {
+  height: 15px;
+  transform: rotate(-13deg);
+}
+
+.pt-s4-incense-sticks i:nth-child(3) {
+  height: 15px;
+  transform: rotate(13deg);
+}
+
+.pt-s4-incense-sticks i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, #fff3b0 0%, #ff7b24 55%, #d9381e 100%);
+  box-shadow: 0 0 8px 3px rgba(255, 118, 36, 0.92), 0 0 16px 5px rgba(255, 168, 72, 0.48);
+  animation: ptEmberPulse 1.4s ease-in-out infinite alternate;
+}
+
+.pt-s4-incense-sticks i:nth-child(2)::before {
+  animation-delay: -0.5s;
+}
+
+.pt-s4-incense-sticks i:nth-child(3)::before {
+  animation-delay: -0.9s;
+}
+
+@keyframes ptEmberPulse {
+  0% { transform: translateX(-50%) scale(0.88); opacity: 0.86; }
+  100% { transform: translateX(-50%) scale(1.22); opacity: 1; }
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense-sticks {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense {
+  transform: translateX(-50%) scale(1.5, 1.75);
+  transition: transform 0.65s ease;
+}
+
+.pt-s4-censer.is-lit-incense .pt-s4-incense__wisp {
+  background: radial-gradient(circle, rgba(255, 251, 240, 0.78) 0%, rgba(246, 238, 222, 0.34) 44%, rgba(244, 238, 224, 0) 76%);
+  filter: blur(3.5px);
+}
+
+/* Dải khói hương uốn lượn S-curve nối liền 1 nét vẽ chữ "Bình an" bằng chính sợi khói rồi tan vào trời */
+.pt-s4-smoke-ribbon {
+  position: absolute;
+  left: 16%;
+  bottom: 72%;
+  width: clamp(310px, 31vw, 480px);
+  height: clamp(200px, 28.5vh, 285px);
+  pointer-events: none;
+  z-index: 9;
+  overflow: visible;
+  animation: ptSmokeRibbonDrift 6.4s ease-out forwards;
+}
+
+.pt-s4-smoke-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pt-s4-smoke-trail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.pt-s4-smoke-trail--soft {
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 14;
+}
+
+.pt-s4-smoke-trail--core {
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 3.1;
+}
+
+.pt-s4-smoke-accent {
+  fill: none;
+  stroke: url(#ptSmokeGradDay);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.pt-s4-smoke-puff {
+  fill: rgba(132, 114, 92, 0.44);
+  opacity: 0;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-smoke-trail--soft,
+.pt-stage[data-tod='night'] .pt-s4-smoke-trail--core,
+.pt-stage[data-tod='night'] .pt-s4-smoke-accent {
+  stroke: url(#ptSmokeGradNight);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-smoke-puff {
+  fill: rgba(255, 244, 218, 0.56);
+}
+
+@keyframes ptSmokeRibbonDrift {
+  0% { transform: translate3d(0, 6px, 0) scale(0.98); }
+  55% { transform: translate3d(6px, -6px, 0) scale(1); }
+  100% { transform: translate3d(20px, -28px, 0) scale(1.04); }
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-ribbon {
+  animation: none;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-trail,
+.pt-stage[data-calm='true'] .pt-s4-smoke-accent {
+  stroke-dashoffset: 0 !important;
+  opacity: 0.56 !important;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-smoke-puff {
+  display: none;
+}
+
+.pt-s4-censer img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pt-s4-ground-shadow {
+  position: absolute;
+  bottom: -2%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(28, 20, 12, 0.46) 0%, rgba(28, 20, 12, 0.16) 58%, rgba(28, 20, 12, 0) 84%);
+  filter: blur(5px);
+}
+
+.pt-s4-ground-shadow--hall {
+  left: 4%;
+  right: 4%;
+  height: 14%;
+}
+
+.pt-s4-ground-shadow--gate {
+  left: 6%;
+  right: 6%;
+  height: 16%;
+}
+
+.pt-s4-world.is-active .pt-s4-nha-thanh {
+  pointer-events: auto;
+}
+
+.pt-s4-nha-thanh img,
+.pt-s4-tam-quan img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(32, 24, 16, 0.24));
+}
+
+.pt-s4-hall-glow,
+.pt-s4-gate-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 3;
+  mix-blend-mode: screen;
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity 1.2s ease, transform 0.7s ease;
+  animation: ptLanternBreathe 4.8s ease-in-out infinite alternate;
+}
+
+.pt-s4-hall-glow {
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  height: 36%;
+  background: radial-gradient(
+    ellipse 54% 64% at 50% 56%,
+    rgba(255, 224, 142, 0.92) 0%,
+    rgba(250, 178, 84, 0.52) 48%,
+    rgba(244, 146, 58, 0) 80%
+  );
+}
+
+.pt-s4-gate-glow {
+  left: 28%;
+  right: 28%;
+  bottom: 12%;
+  height: 44%;
+  background: radial-gradient(
+    ellipse 52% 62% at 50% 54%,
+    rgba(255, 224, 146, 0.88) 0%,
+    rgba(248, 174, 82, 0.45) 52%,
+    rgba(244, 146, 58, 0) 82%
+  );
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-hall-glow,
+.pt-stage[data-tod='dusk'] .pt-s4-gate-glow {
+  opacity: 0.44;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-hall-glow,
+.pt-stage[data-tod='night'] .pt-s4-gate-glow {
+  opacity: 0.9;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit .pt-s4-hall-glow,
+.pt-stage[data-tod='night'] .pt-s4-world.is-lit .pt-s4-gate-glow {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Đèn lồng giấy đỏ-vàng treo dưới mái hiên Nhà Thánh & 2 bên Cổng Tam Quan */
+.pt-s4-eaves-lanterns,
+.pt-s4-gate-lanterns {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-eaves-lanterns,
+.pt-stage[data-tod='dusk'] .pt-s4-gate-lanterns {
+  opacity: 0.58;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-eaves-lanterns,
+.pt-stage[data-tod='night'] .pt-s4-gate-lanterns {
+  opacity: 1;
+}
+
+.pt-s4-lantern {
+  position: absolute;
+  width: 7px;
+  height: 10px;
+  border-radius: 45% 45% 42% 42%;
+  background: radial-gradient(circle at 50% 45%, #fff5cc 0%, #ffbe5c 45%, #d64e2c 92%);
+  box-shadow: 0 0 12px 4px rgba(255, 186, 86, 0.72), 0 0 28px 10px rgba(244, 134, 52, 0.34);
+  animation: ptLampFlicker 3.2s ease-in-out infinite alternate;
+}
+
+.pt-s4-lantern--1 { left: 26%; bottom: 38%; animation-delay: -0.4s; }
+.pt-s4-lantern--2 { left: 42%; bottom: 38%; animation-delay: -1.3s; }
+.pt-s4-lantern--3 { left: 58%; bottom: 38%; animation-delay: -2.1s; }
+.pt-s4-lantern--4 { left: 74%; bottom: 38%; animation-delay: -0.9s; }
+.pt-s4-lantern--gl { left: 41%; bottom: 44%; width: 6px; height: 8.5px; animation-delay: -0.6s; }
+.pt-s4-lantern--gr { left: 57%; bottom: 44%; width: 6px; height: 8.5px; animation-delay: -1.8s; }
+
+.pt-stage[data-calm='true'] .pt-s4-lantern {
+  animation: none;
+}
+
+.pt-s4-incense {
+  position: absolute;
+  left: 34%;
+  bottom: 52%;
+  width: 44px;
+  height: 110px;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pt-s4-incense__wisp {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 244, 232, 0.5) 0%, rgba(244, 238, 224, 0) 74%);
+  filter: blur(3.5px);
+  animation: ptSmokeRise 8.4s ease-out infinite;
+}
+
+.pt-s4-incense__wisp--2 {
+  width: 18px;
+  height: 18px;
+  animation-delay: -2.8s;
+}
+
+.pt-s4-incense__wisp--3 {
+  width: 16px;
+  height: 16px;
+  animation-delay: -5.6s;
+}
+
+/* Chuyển sáng/tối mượt đồng bộ cho toàn bộ cảnh vật xung quanh khi đổi buổi */
+.pt-s3-foothill-slope,
+.pt-s3-shore-strip,
+.pt-s3-vtree,
+.pt-s3-tiny-jetty,
+.pt-s3-meadow-egret,
+.pt-s3-builders img,
+.pt-s3-salt-cluster img,
+.pt-island,
+.pt-island-egret,
+.pt-fleet-ship--hero .pt-ship-rocker img,
+.pt-s4-courtyard-img,
+.pt-s4-tree,
+.pt-s4-nha-thanh img,
+.pt-s4-tam-quan img {
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+/* ── Dusk & Night Cinematic Lighting for Scene 03 & Scene 04 ── */
+.pt-stage[data-tod='dusk'] .pt-s3-foothill-slope,
+.pt-stage[data-tod='dusk'] .pt-s3-shore-strip,
+.pt-stage[data-tod='dusk'] .pt-s3-vtree,
+.pt-stage[data-tod='dusk'] .pt-s4-courtyard-img,
+.pt-stage[data-tod='dusk'] .pt-s4-tree {
+  filter: sepia(0.18) saturate(0.95) brightness(0.9);
+}
+
+/* ── Night Hero Subject Separation (Moonlight Rim + Warm Practical Lift, no black halo) ── */
+.pt-stage[data-tod='night'] .pt-island {
+  filter: brightness(1.08) contrast(1.06) drop-shadow(0 -2px 6px rgba(212, 230, 252, 0.24));
+}
+
+.pt-stage[data-tod='night'] .pt-island-egret {
+  filter: brightness(1.22) drop-shadow(0 0 10px rgba(232, 242, 255, 0.5));
+}
+
+.pt-stage[data-tod='night'] .pt-fleet-ship--hero .pt-ship-rocker img {
+  filter: brightness(0.76) contrast(1.08) saturate(0.86) drop-shadow(0 -2px 8px rgba(208, 228, 250, 0.24));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-foothill-slope {
+  filter: brightness(0.46) saturate(0.64) hue-rotate(8deg) contrast(1.06);
+}
+
+.pt-stage[data-tod='night'] .pt-s3-shore-plane .pt-s3-shore-strip,
+.pt-stage[data-tod='night'] .pt-s3-vtree,
+.pt-stage[data-tod='night'] .pt-s3-tiny-jetty {
+  filter: brightness(0.58) saturate(0.74) hue-rotate(6deg);
+}
+
+.pt-stage[data-tod='night'] .pt-s3-meadow-egret {
+  filter: brightness(0.96) drop-shadow(0 0 8px rgba(224, 238, 255, 0.38));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-house-stack,
+.pt-stage[data-tod='night'] .pt-s3-builders img {
+  filter: brightness(0.82) contrast(1.08) saturate(0.96) sepia(0.08) drop-shadow(0 -1.5px 8px rgba(255, 204, 124, 0.34));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-salt-cluster img {
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg) drop-shadow(0 -1px 6px rgba(196, 220, 248, 0.28));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-touch-hint {
+  color: rgba(252, 242, 220, 0.92);
+  text-shadow: 0 2px 10px rgba(8, 12, 20, 0.75);
+}
+
+.pt-stage[data-tod='night'] .pt-s3-touch-ring {
+  border-color: rgba(255, 214, 146, 0.72);
+}
+
+/* Warm oil-lamp & hearth pools for Scene 03 dusk/night ("Hành trình Ánh Lửa") */
+.pt-s3-site-glow,
+.pt-s3-builders-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+.pt-s3-site-glow {
+  left: 8%;
+  bottom: 2%;
+  width: 86%;
+  height: 62%;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 62%,
+    rgba(255, 198, 114, 0.42) 0%,
+    rgba(244, 152, 68, 0.18) 48%,
+    transparent 76%
+  );
+}
+
+.pt-s3-builders-glow {
+  left: 6%;
+  bottom: 4%;
+  width: 92%;
+  height: 82%;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 55% 56% at 48% 52%,
+    rgba(255, 202, 118, 0.56) 0%,
+    rgba(242, 148, 62, 0.24) 46%,
+    transparent 76%
+  );
+}
+
+.pt-s3-oil-lamp {
+  position: absolute;
+  left: 47%;
+  top: 29%;
+  z-index: 4;
+  width: 10px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.pt-s3-oil-lamp::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 1px;
+  height: 9px;
+  background: rgba(76, 56, 38, 0.85);
+  transform: translateX(-50%);
+}
+
+.pt-s3-oil-lamp__flame {
+  position: absolute;
+  inset: 1px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 56%, #fff8dc 0%, #ffc864 48%, rgba(242, 134, 48, 0.35) 100%);
+  box-shadow: 0 0 14px 5px rgba(255, 186, 86, 0.65), 0 0 36px 14px rgba(244, 142, 54, 0.28);
+  animation: ptLampFlicker 2.6s ease-in-out infinite alternate;
+}
+
+.pt-stage[data-calm='true'] .pt-s3-oil-lamp__flame {
+  animation: none;
+}
+
+@keyframes ptLampFlicker {
+  0% { transform: scale(0.94); opacity: 0.88; }
+  50% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(0.98); opacity: 0.92; }
+}
+
+.pt-stage[data-tod='dusk'] .pt-s3-oil-lamp,
+.pt-stage[data-tod='dusk'] .pt-s3-builders-glow {
+  opacity: 0.45;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s3-site-glow {
+  opacity: 0.32;
+}
+
+.pt-stage[data-tod='night'] .pt-s3-oil-lamp,
+.pt-stage[data-tod='night'] .pt-s3-builders-glow,
+.pt-stage[data-tod='night'] .pt-s3-site-glow {
+  opacity: 1;
+}
+
+.pt-stage[data-tod='night'] .pt-s3-stilt-glow {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse 64% 58% at 50% 52%,
+    rgba(255, 224, 144, 0.88) 0%,
+    rgba(250, 174, 74, 0.44) 44%,
+    transparent 76%
+  );
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-foothill-img,
+.pt-stage[data-tod='dusk'] .pt-s4-garden-strip,
+.pt-stage[data-tod='dusk'] .pt-s4-village-road,
+.pt-stage[data-tod='dusk'] .pt-s4-fg-rim__strip,
+.pt-stage[data-tod='dusk'] .pt-s4-road-prop,
+.pt-stage[data-tod='dusk'] .pt-s4-pav,
+.pt-stage[data-tod='dusk'] .pt-s4-side,
+.pt-stage[data-tod='dusk'] .pt-s4-censer,
+.pt-stage[data-tod='dusk'] .pt-s4-wall-seg,
+.pt-stage[data-tod='dusk'] .pt-s4-tree {
+  filter: sepia(0.18) saturate(0.95) brightness(0.9);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-foothill-img {
+  filter: brightness(0.46) saturate(0.64) hue-rotate(8deg) contrast(1.06);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-garden-strip,
+.pt-stage[data-tod='night'] .pt-s4-village-road,
+.pt-stage[data-tod='night'] .pt-s4-fg-rim__strip,
+.pt-stage[data-tod='night'] .pt-s4-road-prop,
+.pt-stage[data-tod='night'] .pt-s4-tree {
+  filter: brightness(0.56) saturate(0.74) hue-rotate(8deg);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-wall-seg {
+  filter: brightness(0.62) saturate(0.8) hue-rotate(6deg) contrast(1.05);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-censer {
+  filter: brightness(0.95) saturate(0.95) drop-shadow(0 0 8px rgba(255, 194, 102, 0.36));
+}
+
+.pt-stage[data-tod='night'] .pt-s4-pav,
+.pt-stage[data-tod='night'] .pt-s4-side {
+  filter: brightness(0.66) saturate(0.84) contrast(1.06) drop-shadow(0 6px 12px rgba(10, 14, 22, 0.42));
+}
+
+.pt-stage[data-tod='night'] .pt-s4-nha-thanh img,
+.pt-stage[data-tod='night'] .pt-s4-tam-quan img {
+  filter: brightness(0.86) contrast(1.1) saturate(1.06) sepia(0.08) drop-shadow(0 -2px 14px rgba(255, 196, 104, 0.44));
+}
+
+.pt-s4-fg-left img,
+.pt-s4-fg-right img {
+  transition: filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-fg-left img,
+.pt-stage[data-tod='dusk'] .pt-s4-fg-right img {
+  filter: sepia(0.16) brightness(0.86);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-fg-left img,
+.pt-stage[data-tod='night'] .pt-s4-fg-right img {
+  filter: brightness(0.46) saturate(0.68) hue-rotate(8deg);
+}
+
+/* Lớp 5: Tường rào giấy cắt trải mở từ Cổng Tam Quan + Cổng bật Pop-Up — Nhịp 3 (+0.70s) */
+.pt-s4-gate-plane {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  perspective: 960px;
+  transform: translate3d(calc(var(--pt-mx) * -21px), 0, 0);
+}
+
+.pt-s4-wall-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 13.4vh;
+  height: clamp(54px, 7.6vh, 86px);
+  z-index: 1;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.pt-s4-wall-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-image: url('/images/paper-theater/c4-wall-tile.webp?v=2');
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  filter: drop-shadow(0 4px 8px rgba(24, 18, 12, 0.22));
+  /* Hạ xuống: tường rào thu gọn mượt về Cổng đầu tiên (0.36s) */
+  transition:
+    clip-path 0.36s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+/* Neo khớp tuyệt đối theo đúng công thức width của Cổng Tam Quan (min(21%, 302px)) trên mọi cỡ màn hình */
+.pt-s4-wall-line.is-built .pt-s4-wall-seg {
+  transition:
+    clip-path 0.88s cubic-bezier(0.24, 0.88, 0.32, 1) 0.82s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+/* Neo khớp tuyệt đối sâu vào sau trụ Cổng Tam Quan (z-index 2 > tường z-index 1) để không bao giờ hở khe trên mọi cỡ màn hình */
+.pt-s4-wall-seg--l {
+  left: -6%;
+  right: calc(76% + min(9.35%, 134px));
+  background-position: right bottom;
+  clip-path: inset(0 0 0 100%);
+}
+
+.pt-s4-wall-seg--r {
+  left: calc(24% + min(9.35%, 134px));
+  right: -6%;
+  background-position: left bottom;
+  clip-path: inset(0 100% 0 0);
+}
+
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--l,
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--r {
+  clip-path: inset(0 0 0 0);
+}
+
+.pt-s4-tam-quan {
+  position: absolute;
+  left: 24%;
+  bottom: 13vh;
+  width: min(21%, 302px);
+  z-index: 2;
+  opacity: 1;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  transform: translateX(-50%) rotateX(90deg);
+  pointer-events: none;
+  /* Hạ xuống: gập êm ngay sau tường rào (0.08s) */
+  transition:
+    transform 0.42s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0.08s,
+    visibility 0s linear 0.5s;
+}
+
+.pt-s4-tam-quan.is-built {
+  visibility: visible;
+  transform: translateX(-50%) rotateX(0deg);
+  transition:
+    transform 1.2s var(--pt-spring-cardstock) 0.7s,
+    visibility 0s linear 0.7s;
+}
+
+/* Khi bật Xem tĩnh: tắt bật nảy 3D, hiện/ẩn êm nhẹ đúng trạng thái 1910 ↔ 1929 */
+.pt-stage[data-calm='true'] .pt-s4-pav,
+.pt-stage[data-calm='true'] .pt-s4-side,
+.pt-stage[data-calm='true'] .pt-s4-censer,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan,
+.pt-stage[data-calm='true'] .pt-s4-wall-line {
+  opacity: 0;
+  visibility: hidden;
+  transform: none;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s, filter 1.45s ease;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-censer,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan {
+  transform: translateX(-50%);
+}
+
+.pt-stage[data-calm='true'] .pt-s4-pavilions.is-built .pt-s4-pav,
+.pt-stage[data-calm='true'] .pt-s4-side-halls.is-built .pt-s4-side,
+.pt-stage[data-calm='true'] .pt-s4-censer.is-built,
+.pt-stage[data-calm='true'] .pt-s4-tam-quan.is-built,
+.pt-stage[data-calm='true'] .pt-s4-wall-line.is-built {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s linear 0s, filter 1.45s ease;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-wall-seg--l,
+.pt-stage[data-calm='true'] .pt-s4-wall-seg--r {
+  clip-path: inset(0 0 0 0);
+  transition: filter 1.45s ease;
+}
+
+.pt-s4-world.is-active .pt-s4-tam-quan.is-built {
+  pointer-events: none;
+}
+
+.pt-s4-nha-thanh.is-tapped,
+.pt-s4-tam-quan.is-tapped {
+  filter: brightness(1.06);
+}
+
+.pt-s4-fg-plane {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  transform: translate3d(calc(var(--pt-mx) * -36px), 0, 0);
+}
+
+.pt-s4-fg-left {
+  position: absolute;
+  left: -11vw;
+  bottom: -10vh;
+  width: min(32vw, 460px);
+  filter: brightness(0.76) contrast(1.04) blur(1.3px);
+}
+
+.pt-s4-fg-right {
+  position: absolute;
+  right: -3.4vw;
+  bottom: -2vh;
+  width: min(22vw, 320px);
+  filter: brightness(0.82) blur(1.2px);
+}
+
+.pt-s4-fg-left img,
+.pt-s4-fg-right img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: ptTreeSwayAlt 6.8s ease-in-out infinite alternate;
+}
+
+.pt-s4-timeline {
+  margin-top: 14px;
+  max-width: 43ch;
+}
+
+.pt-s4-stage-note {
+  margin: 5px 0 0;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pt-ink-soft);
+  opacity: 0.86;
+}
+
+.pt-s4-milestones {
+  margin-top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-s4-ms-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-s4-ms-slash {
+  font-size: 11px;
+  color: var(--pt-rule-color);
+  opacity: 0.65;
+}
+
+.pt-s4-ms-btn {
+  position: relative;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--pt-ink-soft);
+  opacity: 0.56;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.pt-s4-ms-btn:hover { opacity: 0.92; }
+
+.pt-s4-ms-btn.is-active {
+  opacity: 1;
+  color: var(--pt-era-color);
+}
+
+.pt-s4-ms-btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: currentColor;
+}
+
+@media (max-width: 767px) {
+  /* Cảnh 03 & 04 giữ nguyên bố cục tỉ lệ máy tính trên sân khấu 1080px, chỉ tinh chỉnh nhẹ độ cao cho màn hình dọc */
+  .pt-s3-world,
+  .pt-s4-world {
+    translate: none;
+  }
+
+  .pt-s4-milestones {
+    top: clamp(238px, 34dvh, 296px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-copy {
+    transition: none !important;
+  }
+
+  .pt-water-band__crest,
+  .pt-island-tree img,
+  .pt-s2-landing-tree img,
+  .pt-fish-slot img,
+  .pt-fish-ripple,
+  .pt-cloud img,
+  .pt-cloud-drift,
+  .pt-shaft,
+  .pt-egret-track,
+  .pt-egret-bob,
+  .pt-egret-sprite,
+  .pt-reeds img,
+  .pt-time-veil,
+  .pt-butterfly,
+  .pt-bf-wing,
+  .pt-leaf,
+  .pt-fleet-ship,
+  .pt-s2-pass,
+  .pt-s2-pass img {
+    animation: none !important;
+  }
+
+  .pt-s2-fg-pass {
+    display: none;
+  }
+
+  .pt-ambient-life {
+    display: none;
+  }
+
+  .pt-cloud-drift--1 {
+    transform: translate3d(34vw, 0, 0);
+  }
+
+  .pt-cloud-drift--2 {
+    transform: translate3d(62vw, 0, 0);
+  }
+
+  .pt-cloud-drift--3 {
+    transform: translate3d(26vw, 0, 0);
+  }
+
+  .pt-cloud-drift--4 {
+    transform: translate3d(76vw, 0, 0);
+  }
+
+  .pt-egret-track--1 {
+    transform: translate3d(58vw, 0, 0);
+  }
+
+  .pt-egret-track--2 {
+    transform: translate3d(49vw, 0, 0);
+  }
+
+  .pt-egret-track--3 {
+    transform: translate3d(68vw, 0, 0);
+  }
+
+  .pt-egret-track--4 {
+    transform: translate3d(76vw, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   ARTISTIC HAND-DRAWN DASHED GUIDE OVERLAY
+   ========================================================================== */
+
+.pt-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--pt-ink-soft);
+  cursor: pointer;
+  opacity: 0.78;
+  transition: color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.pt-help-btn:hover,
+.pt-help-btn.is-active {
+  color: #8f3a24;
+  background: rgba(156, 66, 43, 0.09);
+  opacity: 1;
+}
+
+.pt-overlay[data-tod='night'] .pt-help-btn {
+  color: #e6dfd0;
+  opacity: 0.86;
+}
+
+.pt-overlay[data-tod='night'] .pt-help-btn:hover,
+.pt-overlay[data-tod='night'] .pt-help-btn.is-active {
+  color: #f3c88e;
+  background: rgba(243, 200, 142, 0.14);
+}
+
+/* ── Ghi chú lề sách (Curator's Marginalia) — thống nhất toàn bộ 4 cảnh: không khung hộp, có lớp sương cùng tông bầu trời làm dịu mây phía sau ── */
+.pt-hotspot-card {
+  position: fixed;
+  top: clamp(114px, 15.5vh, 166px);
+  right: clamp(26px, 4.2vw, 66px);
+  z-index: 36;
+  width: min(calc(100vw - 48px), 322px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #1f1e19;
+  isolation: isolate;
+  animation: ptCardIn 0.28s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+
+/* Lớp sương khí trời vô hình tỏa mềm sau chữ — không lộ mép khung, làm dịu hẳn mây giấy cắt phía sau */
+.pt-hotspot-card::before {
+  content: '';
+  position: absolute;
+  inset: -34px -48px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(244, 238, 224, 0.86) 0%,
+    rgba(244, 238, 224, 0.56) 46%,
+    rgba(244, 238, 224, 0) 78%
+  );
+  filter: blur(12px);
+}
+
+.pt-overlay[data-tod='dusk'] .pt-hotspot-card::before {
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(228, 174, 122, 0.88) 0%,
+    rgba(228, 174, 122, 0.56) 46%,
+    rgba(228, 174, 122, 0) 78%
+  );
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card {
+  color: #f4eddc;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card::before {
+  background: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(16, 26, 40, 0.86) 0%,
+    rgba(16, 26, 40, 0.54) 48%,
+    rgba(16, 26, 40, 0) 78%
+  );
+}
+
+@keyframes ptCardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pt-hotspot-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.pt-hotspot-card__era {
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c422b;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card__era {
+  color: #e6bf7c;
+}
+
+.pt-hotspot-card__close {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.62;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.pt-hotspot-card__close:hover {
+  opacity: 1;
+  color: #9c422b;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card__close:hover {
+  color: #e6bf7c;
+}
+
+.pt-hotspot-card__title {
+  margin: 0 0 7px;
+  font-family: var(--font-serif, 'Newsreader', 'Cormorant Garamond', Georgia, serif);
+  font-size: 20.5px;
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+
+.pt-hotspot-card__detail {
+  margin: 0;
+  font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', Georgia, serif);
+  font-size: 14.2px;
+  line-height: 1.66;
+  opacity: 0.94;
+  text-wrap: pretty;
+}
+
+@media (max-width: 767px) {
+  .pt-hotspot-card {
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 84px;
+    width: auto;
+    padding: 15px 17px;
+    border: 1px solid rgba(92, 74, 54, 0.2);
+    background: rgba(245, 238, 224, 0.96);
+  }
+
+  .pt-hotspot-card::before {
+    display: none;
+  }
+
+  .pt-overlay[data-tod='night'] .pt-hotspot-card {
+    border-color: rgba(235, 218, 184, 0.18);
+    background: rgba(22, 32, 44, 0.95);
+  }
+}
+
+.pt-stage-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f1e8;
+  opacity: 1;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
+}
+
+.pt-stage-loader.is-ready {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pt-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: rgba(18, 16, 13, 0.58);
+  cursor: pointer;
+  animation: ptGuideFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pt-overlay[data-tod='night'] .pt-guide {
+  background: rgba(8, 13, 22, 0.64);
+}
+
+.pt-guide__desktop {
+  position: fixed;
+  inset: 0;
+}
+
+.pt-guide__mobile-card {
+  display: none;
+}
+
+@keyframes ptGuideFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pt-guide__item {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  color: #f3c88e;
+}
+
+.pt-guide__wires {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #f3c88e;
+  overflow: visible;
+}
+
+.pt-guide__note--pinned {
+  position: fixed;
+  max-width: 265px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: rotate(-0.6deg);
+}
+
+.pt-guide__item--sun {
+  top: clamp(132px, 19vh, 196px);
+  right: clamp(120px, 13vw, 224px);
+  align-items: center;
+  gap: 6px;
+}
+
+.pt-guide__arrow--sun {
+  width: 102px;
+  height: 62px;
+  flex-shrink: 0;
+  margin-top: -16px;
+}
+
+.pt-guide__item--explore {
+  left: 52%;
+  top: clamp(220px, 34vh, 330px);
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pt-guide__arrow--explore {
+  width: 82px;
+  height: 70px;
+}
+
+.pt-guide__item--pan {
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pt-guide__arrow--pan {
+  width: 204px;
+  height: 28px;
+}
+
+.pt-guide__note {
+  margin: 0;
+  max-width: 240px;
+  font-family: 'Playwrite VN', 'Charm', var(--font-serif, 'Newsreader', serif);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #faf4e6;
+  text-shadow: 0 2px 10px rgba(8, 10, 14, 0.85);
+  transform: rotate(-1deg);
+}
+
+.pt-guide__note--right {
+  max-width: 235px;
+  text-align: right;
+  transform: rotate(1deg);
+}
+
+.pt-guide__note--center {
+  max-width: 278px;
+  text-align: center;
+  transform: rotate(-0.6deg);
+}
+
+.pt-guide__note--pan {
+  max-width: 320px;
+  text-align: center;
+  color: #fff9ec;
+  text-shadow: 0 2px 12px rgba(6, 8, 12, 0.92);
+  transform: rotate(-0.3deg);
+}
+
+.pt-guide__dismiss {
+  position: absolute;
+  right: clamp(22px, 3vw, 42px);
+  bottom: 44px;
+  padding: 7px 14px;
+  border: 1px dashed rgba(243, 200, 142, 0.65);
+  border-radius: 99px;
+  background: rgba(18, 16, 13, 0.42);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #faf2e2;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pt-guide__dismiss:hover {
+  background: rgba(18, 16, 13, 0.68);
+  border-color: #f6d5a3;
+}
+
+@media (max-width: 920px) {
+  .pt-guide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .pt-guide__desktop {
+    display: none;
+  }
+
+  .pt-guide__mobile-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(100%, 340px);
+    padding: 20px 18px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(59, 49, 41, 0.22);
+    background: #f6f1e6;
+    color: #241f1a;
+    box-shadow: 0 18px 44px rgba(8, 10, 14, 0.45);
+    cursor: default;
+  }
+
+  .pt-guide__mobile-kicker {
+    font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9c422b;
+  }
+
+  .pt-guide__mobile-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #3c352d;
+  }
+
+  .pt-guide__mobile-list strong {
+    color: #1c1a17;
+    font-weight: 600;
+  }
+
+  .pt-guide__mobile-btn {
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #8f3a24;
+    color: #faf4e8;
+    font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BIG UPDATE — Tương tác & Khí quyển Sử Truyện 4 Hồi (1900–1929)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Cảnh 01: Vùng chạm mặt sông tạo vòng sóng giấy âm thầm (không hiện con trỏ CHẠM tràn lan che mất điểm khám phá chính) */
+.pt-s1-water-hit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20vh;
+  z-index: 9;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.pt-water-tap-ripple {
+  position: absolute;
+  width: 24px;
+  height: 10px;
+  margin-left: -12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 240, 226, 0.72);
+  box-shadow: 0 0 0 1px rgba(64, 88, 86, 0.18);
+  pointer-events: none;
+  animation: ptWaterTapRing 1.1s cubic-bezier(0.18, 0.72, 0.34, 1) forwards;
+}
+
+.pt-water-tap-ripple::after {
+  content: '';
+  position: absolute;
+  inset: -6px -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 240, 226, 0.45);
+}
+
+.pt-stage[data-tod='night'] .pt-water-tap-ripple {
+  border-color: rgba(212, 232, 255, 0.65);
+}
+
+@keyframes ptWaterTapRing {
+  0% { transform: scale(0.45); opacity: 0.92; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+
+/* Cảnh 02: Đàn hải âu lượn trên vịnh Gành Rái & làn gió biển đón buồm */
+.pt-s2-gulls {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  overflow: hidden;
+  color: rgba(54, 62, 58, 0.68);
+}
+
+.pt-stage[data-tod='night'] .pt-s2-gulls {
+  color: rgba(226, 236, 248, 0.58);
+}
+
+.pt-s2-gull {
+  position: absolute;
+  width: 26px;
+  height: 12px;
+  will-change: transform;
+  animation: ptGullGlide 24s linear infinite;
+}
+
+.pt-s2-gull--1 { top: 24vh; animation-duration: 22s; animation-delay: -3s; width: 28px; }
+.pt-s2-gull--2 { top: 28vh; animation-duration: 26s; animation-delay: -11s; width: 22px; opacity: 0.78; }
+.pt-s2-gull--3 { top: 21vh; animation-duration: 29s; animation-delay: -19s; width: 20px; opacity: 0.65; }
+
+@keyframes ptGullGlide {
+  0% { transform: translate3d(106vw, 8px, 0) scale(0.95); opacity: 0; }
+  8% { opacity: 0.85; }
+  50% { transform: translate3d(48vw, -12px, 0) scale(1.04); }
+  92% { opacity: 0.85; }
+  100% { transform: translate3d(-10vw, 4px, 0) scale(0.92); opacity: 0; }
+}
+
+.pt-s2-wind-gust {
+  position: absolute;
+  left: 6%;
+  top: 26vh;
+  width: 88%;
+  height: 24vh;
+  z-index: 13;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pt-wind-line {
+  stroke: rgba(248, 242, 228, 0.56);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 28 100;
+  stroke-dashoffset: 128;
+  animation: ptWindSweep 1.65s cubic-bezier(0.22, 0.68, 0.36, 1) forwards;
+}
+
+.pt-wind-line--2 { animation-delay: 0.14s; stroke-width: 1.25; }
+.pt-wind-line--3 { animation-delay: 0.28s; stroke-width: 1.1; }
+
+.pt-stage[data-tod='night'] .pt-wind-line {
+  stroke: rgba(218, 234, 252, 0.45);
+}
+
+@keyframes ptWindSweep {
+  0% { stroke-dashoffset: 128; opacity: 0; }
+  18% { opacity: 0.86; }
+  80% { opacity: 0.65; }
+  100% { stroke-dashoffset: -36; opacity: 0; }
+}
+
+/* Cảnh 03: Cụm ụ muối tương tác + tinh thể muối lấp lánh dưới nắng/trăng */
+.pt-s3-world.is-active .pt-s3-salt-cluster {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pt-s3-salt-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.pt-s3-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fffdf5;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  box-shadow: 0 0 8px 2px rgba(255, 246, 212, 0.85);
+  opacity: 0;
+  animation: ptSaltSparkle 1.35s ease-out forwards;
+}
+
+.pt-s3-spark--1 { left: 26%; top: 34%; animation-delay: 0s; }
+.pt-s3-spark--2 { left: 48%; top: 22%; animation-delay: 0.14s; width: 8px; height: 8px; }
+.pt-s3-spark--3 { left: 64%; top: 38%; animation-delay: 0.28s; }
+.pt-s3-spark--4 { left: 38%; top: 46%; animation-delay: 0.42s; width: 5px; height: 5px; }
+.pt-s3-spark--5 { left: 56%; top: 28%; animation-delay: 0.56s; }
+
+@keyframes ptSaltSparkle {
+  0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(45deg); opacity: 0.98; }
+  100% { transform: scale(0.4) rotate(90deg) translateY(-10px); opacity: 0; }
+}
+
+/* Bụi nắng vàng chiều hoàng hôn (dusk) lơ lửng dịu mắt trên cả 4 cảnh */
+.pt-dusk-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.35s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-dusk-motes {
+  opacity: 1;
+}
+
+.pt-stage[data-calm='true'] .pt-dusk-motes {
+  display: none;
+}
+
+.pt-dusk-mote {
+  position: absolute;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(255, 232, 168, 0.88);
+  box-shadow: 0 0 8px 2px rgba(255, 206, 114, 0.55);
+  animation: ptDuskMoteDrift 11s ease-in-out infinite alternate;
+}
+
+.pt-dusk-mote--1 { left: 16%; top: 28%; animation-delay: -1s; }
+.pt-dusk-mote--2 { left: 28%; top: 46%; animation-delay: -4s; width: 2.5px; height: 2.5px; }
+.pt-dusk-mote--3 { left: 42%; top: 22%; animation-delay: -7s; }
+.pt-dusk-mote--4 { left: 55%; top: 38%; animation-delay: -2.5s; width: 4px; height: 4px; }
+.pt-dusk-mote--5 { left: 68%; top: 26%; animation-delay: -6s; }
+.pt-dusk-mote--6 { left: 79%; top: 42%; animation-delay: -9s; width: 2.5px; height: 2.5px; }
+.pt-dusk-mote--7 { left: 34%; top: 58%; animation-delay: -3.2s; }
+.pt-dusk-mote--8 { left: 62%; top: 54%; animation-delay: -5.4s; width: 3px; height: 3px; }
+.pt-dusk-mote--9 { left: 86%; top: 30%; animation-delay: -8.1s; }
+.pt-dusk-mote--10 { left: 48%; top: 48%; animation-delay: -1.8s; width: 2.5px; height: 2.5px; }
+
+@keyframes ptDuskMoteDrift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { transform: translate3d(18px, -16px, 0); opacity: 0.85; }
+  100% { transform: translate3d(-12px, -30px, 0); opacity: 0.3; }
+}
+
+/* Dấu ấn khám phá nhỏ tinh tế cạnh nhãn đáy (3 chấm mực sách) */
+.pt-discovery-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  pointer-events: auto;
+}
+
+.pt-discovery-dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.42;
+  transition: background-color 0.35s ease, border-color 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+}
+
+.pt-discovery-dot.is-found {
+  background: var(--pt-era-color);
+  border-color: var(--pt-era-color);
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* ── Nâng cấp Phần Nhìn Tức Thì (Chưa cần bấm gì đã thấy chiều sâu hộp đèn giấy cắt) ── */
+
+/* 1. Dải sương sớm lơ lửng dưới chân núi Nứa tạo độ tách lớp khí quyển */
+.pt-foothill-mist {
+  position: absolute;
+  left: -10vw;
+  right: -10vw;
+  bottom: 20vh;
+  height: 22vh;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pt-foothill-mist__band {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse 48% 54% at 32% 65%,
+    rgba(248, 243, 232, 0.44) 0%,
+    rgba(248, 243, 232, 0.16) 44%,
+    transparent 74%
+  ),
+  radial-gradient(
+    ellipse 42% 48% at 74% 58%,
+    rgba(248, 243, 232, 0.36) 0%,
+    rgba(248, 243, 232, 0.12) 48%,
+    transparent 76%
+  );
+  filter: blur(18px);
+  animation: ptFoothillMistDrift 34s ease-in-out infinite alternate;
+}
+
+.pt-foothill-mist__band--2 {
+  opacity: 0.72;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+.pt-stage[data-tod='dusk'] .pt-foothill-mist__band {
+  background: radial-gradient(
+    ellipse 48% 54% at 32% 65%,
+    rgba(255, 206, 152, 0.34) 0%,
+    rgba(255, 192, 134, 0.12) 44%,
+    transparent 74%
+  ),
+  radial-gradient(
+    ellipse 42% 48% at 74% 58%,
+    rgba(255, 214, 162, 0.28) 0%,
+    transparent 74%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-foothill-mist__band {
+  background: radial-gradient(
+    ellipse 48% 54% at 32% 65%,
+    rgba(162, 194, 228, 0.18) 0%,
+    rgba(142, 178, 216, 0.06) 46%,
+    transparent 74%
+  ),
+  radial-gradient(
+    ellipse 42% 48% at 74% 58%,
+    rgba(168, 198, 232, 0.15) 0%,
+    transparent 74%
+  );
+}
+
+@keyframes ptFoothillMistDrift {
+  0% { transform: translate3d(-4%, 0, 0); }
+  100% { transform: translate3d(5%, -6px, 0); }
+}
+
+.pt-stage[data-calm='true'] .pt-foothill-mist__band {
+  animation: none;
+}
+
+/* 2. Ánh nắng / Ánh trăng lấp lánh trên mặt sông cửa biển (Cảnh 01–03) */
+.pt-water-glint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4vh;
+  height: 19vh;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.pt-glint-bar {
+  position: absolute;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 248, 224, 0.72) 50%, transparent 100%);
+  filter: blur(0.6px);
+  animation: ptWaterGlintShimmer 4.6s ease-in-out infinite alternate;
+}
+
+.pt-glint-bar--1 { left: 22%; bottom: 13vh; width: 92px; animation-delay: -0.4s; }
+.pt-glint-bar--2 { left: 54%; bottom: 11vh; width: 128px; animation-delay: -1.8s; }
+.pt-glint-bar--3 { left: 72%; bottom: 14.5vh; width: 84px; animation-delay: -3.1s; }
+.pt-glint-bar--4 { left: 36%; bottom: 7.5vh; width: 110px; animation-delay: -2.4s; }
+.pt-glint-bar--5 { left: 66%; bottom: 6vh; width: 140px; animation-delay: -0.9s; }
+.pt-glint-bar--6 { left: 14%; bottom: 4.5vh; width: 96px; animation-delay: -3.8s; }
+
+.pt-stage[data-tod='dusk'] .pt-glint-bar {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 206, 128, 0.78) 50%, transparent 100%);
+}
+
+.pt-stage[data-tod='night'] .pt-glint-bar {
+  background: linear-gradient(90deg, transparent 0%, rgba(218, 236, 255, 0.56) 50%, transparent 100%);
+}
+
+@keyframes ptWaterGlintShimmer {
+  0% { opacity: 0.16; transform: translateX(-8px) scaleX(0.82); }
+  50% { opacity: 0.72; transform: translateX(6px) scaleX(1.12); }
+  100% { opacity: 0.22; transform: translateX(14px) scaleX(0.9); }
+}
+
+.pt-stage[data-calm='true'] .pt-glint-bar {
+  animation: none;
+  opacity: 0.38;
+}
+
+/* 3. Đèn soi Hộp Giấy Tương Tác (Additive Soft Light — KHÔNG làm tối nền xung quanh, chỉ làm ấm & nổi khối lớp giấy nơi con trỏ đi qua) */
+.pt-lightbox-lamp {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.26;
+  background: radial-gradient(
+    circle clamp(250px, 28vw, 440px) at calc(50% + var(--pt-mx, 0) * 50%) calc(50% + var(--pt-my, 0) * 50%),
+    rgba(255, 244, 210, 0.72) 0%,
+    rgba(255, 220, 150, 0.34) 36%,
+    rgba(248, 186, 98, 0.1) 64%,
+    transparent 82%
+  );
+  transition: opacity 1.2s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-lightbox-lamp {
+  opacity: 0.56;
+  background: radial-gradient(
+    circle clamp(260px, 30vw, 460px) at calc(50% + var(--pt-mx, 0) * 50%) calc(50% + var(--pt-my, 0) * 50%),
+    rgba(255, 232, 168, 0.84) 0%,
+    rgba(252, 186, 96, 0.42) 38%,
+    rgba(238, 140, 56, 0.12) 66%,
+    transparent 84%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-lightbox-lamp {
+  mix-blend-mode: screen;
+  opacity: 0.44;
+  background: radial-gradient(
+    circle clamp(240px, 27vw, 420px) at calc(50% + var(--pt-mx, 0) * 50%) calc(50% + var(--pt-my, 0) * 50%),
+    rgba(255, 224, 152, 0.42) 0%,
+    rgba(244, 178, 86, 0.2) 38%,
+    rgba(210, 148, 72, 0.06) 66%,
+    transparent 82%
+  );
+}
+
+.pt-stage[data-calm='true'] .pt-lightbox-lamp {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .pt-lightbox-lamp {
+    display: none;
+  }
+}
+
+/* 4. Khung chiều sâu Hộp Đèn Giấy Cắt (Paper Lightbox Vignette) làm nổi bật sân khấu 8 lớp */
+.pt-lightbox-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: inset 0 0 115px rgba(32, 24, 16, 0.2), inset 0 -46px 72px rgba(24, 18, 12, 0.14);
+  transition: box-shadow 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-lightbox-frame {
+  box-shadow: inset 0 0 125px rgba(56, 28, 14, 0.28), inset 0 -52px 80px rgba(36, 18, 10, 0.22);
+}
+
+.pt-stage[data-tod='night'] .pt-lightbox-frame {
+  box-shadow: inset 0 0 140px rgba(4, 8, 16, 0.52), inset 0 -56px 90px rgba(4, 8, 16, 0.36);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MỞ MÀN SÂN KHẤU RỐI GIẤY (Cảnh 01 & 02 Pop-Up 5 nhịp vật lý lò xo giảm chấn + Mây/Mặt Trời thả dây)
+   ═══════════════════════════════════════════════════════════════════════ */
+.pt-stage {
+  /* Phương trình lò xo giảm chấn (Damped Spring Physics) cho bìa giấy 300gsm: bật lên -> vượt quá -> nhún lại -> đứng êm */
+  --pt-spring-cardstock: linear(
+    0, 0.007, 0.032 3.4%, 0.133 8.3%, 0.294 13.8%,
+    0.504 19.8%, 0.712 25.9%, 0.887 32.1%, 1.016 38.3%,
+    1.093 44.4%, 1.12 50.1%, 1.107 55.5%, 1.071 60.8%,
+    1.031 66.1%, 1.001 71.4%, 0.985 76.8%, 0.983 82.3%,
+    0.99 87.9%, 0.997 93.6%, 1
+  );
+  /* Lò xo đàn hồi mềm cho dây cước thả mây & mặt trời từ trần sân khấu */
+  --pt-spring-string: linear(
+    0, 0.012 2.8%, 0.095 7.5%, 0.268 13%, 0.495 19%,
+    0.732 25%, 0.938 31%, 1.088 37%, 1.158 43.5%,
+    1.148 49.5%, 1.084 56%, 1.012 62.5%, 0.968 69%,
+    0.962 75.5%, 0.984 82%, 1.006 88.5%, 1.004 94%, 1
+  );
+}
+
+/* Sợi chỉ treo sân khấu siêu mảnh (1px) kéo từ đỉnh rạp rối xuống TẤT CẢ các đám mây & Mặt trời */
+.pt-cloud--sun::before,
+.pt-cloud--far::before,
+.pt-cloud-drift::before,
+.pt-sun::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 72%;
+  width: 1px;
+  height: 75vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgba(92, 76, 56, 0.36) 0%,
+    rgba(92, 76, 56, 0.22) 75%,
+    rgba(92, 76, 56, 0.06) 100%
+  );
+  transition: opacity 0.8s ease, background 1.2s ease;
+}
+
+.pt-cloud-drift::before {
+  opacity: 0.65;
+}
+
+.pt-sun::before {
+  bottom: 92%;
+}
+
+.pt-stage[data-tod='night'] .pt-cloud--sun::before,
+.pt-stage[data-tod='night'] .pt-cloud--far::before,
+.pt-stage[data-tod='night'] .pt-cloud-drift::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(218, 232, 250, 0.28) 0%,
+    rgba(218, 232, 250, 0.14) 78%,
+    rgba(218, 232, 250, 0.04) 100%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-sun::before {
+  opacity: 0;
+}
+
+/* Đung đưa đồng bộ cả sợi dây lẫn đám mây như con lắc treo từ đỉnh rạp (dùng rotate rời, không đụng parallax) */
+.pt-cloud--sun,
+.pt-cloud--far {
+  transform-origin: 50% -26vh;
+}
+
+.pt-cloud--sun {
+  animation: ptPuppetSwing 11s ease-in-out -3s infinite alternate;
+}
+
+.pt-cloud--far {
+  animation: ptPuppetSwing 13.5s ease-in-out -7s infinite alternate-reverse;
+}
+
+.pt-cloud--sun img,
+.pt-cloud--far img {
+  animation: none;
+}
+
+@keyframes ptPuppetSwing {
+  0% { rotate: -1.6deg; }
+  100% { rotate: 1.6deg; }
+}
+
+.pt-stage[data-calm='true'] .pt-cloud--sun,
+.pt-stage[data-calm='true'] .pt-cloud--far {
+  animation: none;
+}
+
+/* ── Trạng thái trước mở màn Cảnh 01: TOÀN BỘ 5 tầng sân khấu gập phẳng + mây/mặt trời treo trên đỉnh ── */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-mountain-strip__tile,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-deep-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-far-shore img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-spit-bar img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-marsh-reed img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-mid-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-island,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-side-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-midbank img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-fg-tree img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-reeds img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-water-band {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: rotate, opacity;
+  rotate: 1 0 0 86deg;
+  opacity: 0;
+}
+
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-cloud--sun,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-cloud--far,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-cloud-drift {
+  translate: 0 -46vh;
+}
+
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='false'] .pt-sun {
+  translate: 0 -48vh;
+}
+
+/* ── Mở màn Cảnh 01: 5 nhịp Pop-Up lan từ chân trời ra tiền cảnh (100% không đụng parallax transform!) ── */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-mountain-strip,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-wing,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-fg-frame {
+  perspective: 1100px;
+}
+
+/* Nhịp 1 (0.00s): Núi Nứa xa & gần dựng bật lên với độ nhún bìa giấy vật lý */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-mountain-strip__tile {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.18s var(--pt-spring-cardstock) 0s,
+    opacity 0.24s ease 0s;
+}
+
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-mountain-strip--near .pt-mountain-strip__tile {
+  transition-delay: 0.08s, 0.08s;
+}
+
+/* Nhịp 2 (0.14s): Các tầng rừng đước xa & sóng chân trời dựng bật lên */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-deep-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-far-shore img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-spit-bar img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-marsh-reed img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--deep-1,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--deep-2,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--horizon {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.2s var(--pt-spring-cardstock) 0.14s,
+    opacity 0.24s ease 0.14s;
+}
+
+/* Nhịp 3 (0.28s): Cù lao trung cảnh & dải sóng giữa dựng lên */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-mid-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--back,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--mid {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.22s var(--pt-spring-cardstock) 0.28s,
+    opacity 0.24s ease 0.28s;
+}
+
+/* Nhịp 4 (0.42s): Cù lao rừng đước chính (có cò trắng), cù lao cánh & bờ đá bật nảy tiêu điểm */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-island,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-side-islet img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-midbank img {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.28s var(--pt-spring-cardstock) 0.42s,
+    opacity 0.26s ease 0.42s;
+}
+
+/* Nhịp 5 (0.56s): Sóng tiền cảnh & 2 tán cây đại thụ + lau sậy đóng khung sân khấu */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-water-band--front,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-fg-tree img,
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-reeds img {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.24s var(--pt-spring-cardstock) 0.56s,
+    opacity 0.26s ease 0.56s;
+}
+
+/* Mây nổi, Mây trôi & Mặt trời đồng loạt thả dây rơi xuống nhún nảy đàn hồi nhiều nhịp */
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-cloud--sun {
+  translate: 0 0;
+  transition: translate 1.38s var(--pt-spring-string) 0.14s;
+}
+
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-cloud--far {
+  translate: 0 0;
+  transition: translate 1.44s var(--pt-spring-string) 0.26s;
+}
+
+.pt-stage[data-scene='0'][data-calm='false'][data-s1-open='true'] .pt-cloud-drift {
+  translate: 0 0;
+  transition: translate 1.4s var(--pt-spring-string) 0.2s;
+}
+
+.pt-stage[data-scene='0'][data-tod='day'][data-calm='false'][data-s1-open='true'] .pt-sun {
+  transition:
+    translate 1.36s var(--pt-spring-string) 0.08s,
+    opacity 0.25s ease 0s,
+    box-shadow 1.4s ease;
+}
+
+/* Xem tĩnh: giữ sợi chỉ mờ nhẹ, tắt rơi nảy */
+.pt-stage[data-calm='true'] .pt-cloud--sun::before,
+.pt-stage[data-calm='true'] .pt-cloud--far::before,
+.pt-stage[data-calm='true'] .pt-cloud-drift::before,
+.pt-stage[data-calm='true'] .pt-sun::before {
+  opacity: 0.2;
+}
+
+/* ── Mở màn Cảnh 02 Pop-Up TRỌN BỘ 5 nhịp từ chân trời ra tiền cảnh + tất cả mây/mặt trời thả dây giống Cảnh 01 ── */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-mountain-strip__tile,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-deep-islet img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-far-shore img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-spit-bar img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-marsh-reed img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-mid-islet img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-s2-shoal img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship .pt-ship-rocker,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-s2-fg-pass img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fg-tree img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-reeds img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-water-band {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: rotate, opacity;
+  rotate: 1 0 0 86deg;
+  opacity: 0;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-cloud--sun,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-cloud--far,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-cloud-drift {
+  translate: 0 -44vh;
+}
+
+.pt-stage[data-scene='1'][data-tod='day'][data-calm='false'][data-s2-open='false'] .pt-sun {
+  translate: 0 -46vh;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-mountain-strip,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-wing,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-s2-shoals,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fg-frame {
+  perspective: 1100px;
+}
+
+/* Nhịp 1 (0.00s): Núi Nứa xa & gần dựng lên */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-mountain-strip__tile {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.18s var(--pt-spring-cardstock) 0s,
+    opacity 0.24s ease 0s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-mountain-strip--near .pt-mountain-strip__tile {
+  transition-delay: 0.08s, 0.08s;
+}
+
+/* Nhịp 2 (0.12s): Rừng đước xa, bãi bồi xa, sóng chân trời & 2 thuyền hộ tống xa */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-deep-islet img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-far-shore img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-spit-bar img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-marsh-reed img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--deep-1,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--deep-2,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--horizon,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--far-1 .pt-ship-rocker,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--far-2 .pt-ship-rocker {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.2s var(--pt-spring-cardstock) 0.12s,
+    opacity 0.24s ease 0.12s;
+}
+
+/* Nhịp 3 (0.24s): Cù lao trung cảnh, cồn đước vịnh, sóng giữa & 2 thuyền hộ tống giữa */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-mid-islet img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-s2-shoal img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--back,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--mid,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--mid-1 .pt-ship-rocker,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--mid-2 .pt-ship-rocker {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.22s var(--pt-spring-cardstock) 0.24s,
+    opacity 0.24s ease 0.24s;
+}
+
+/* Nhịp 4 (0.38s): Ghe Sấm chính bật nảy mạnh vào tiêu điểm sân khấu */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--hero .pt-ship-rocker {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.3s var(--pt-spring-cardstock) 0.38s,
+    opacity 0.26s ease 0.38s;
+}
+
+/* Nhịp 5 (0.50s): Sóng tiền cảnh & tán cây đại thụ đóng khung sân khấu */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-water-band--front,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-s2-fg-pass img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fg-tree img,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-reeds img {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.24s var(--pt-spring-cardstock) 0.5s,
+    opacity 0.26s ease 0.5s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-cloud--sun {
+  translate: 0 0;
+  transition: translate 1.38s var(--pt-spring-string) 0.12s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-cloud--far {
+  translate: 0 0;
+  transition: translate 1.44s var(--pt-spring-string) 0.24s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-cloud-drift {
+  translate: 0 0;
+  transition: translate 1.4s var(--pt-spring-string) 0.18s;
+}
+
+.pt-stage[data-scene='1'][data-tod='day'][data-calm='false'][data-s2-open='true'] .pt-sun {
+  transition:
+    translate 1.36s var(--pt-spring-string) 0.08s,
+    opacity 0.25s ease 0s,
+    box-shadow 1.4s ease;
+}
+
+/* ── 3 Tài nguyên Giấy Cắt Bản Địa Long Sơn Mới (Dừa nước, Diêm dân, Cư dân áo bà ba đen) ── */
+
+/* 1. Cụm Dừa Nước Nam Bộ mọc thoáng ngay mép trái cù lao chính (thấy rõ 100%, không bị cây tiền cảnh che) */
+.pt-island-nipa {
+  position: absolute;
+  left: -4%;
+  bottom: 13.5%;
+  width: 28%;
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 50% 96%;
+  filter: drop-shadow(0 3px 7px rgba(24, 34, 28, 0.24));
+  animation: ptTreeSway 6.6s ease-in-out infinite alternate;
+  transition: filter 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-island-nipa {
+  filter: sepia(0.2) brightness(0.88) drop-shadow(0 3px 7px rgba(32, 22, 16, 0.26));
+}
+
+.pt-stage[data-tod='night'] .pt-island-nipa {
+  filter: brightness(0.68) saturate(0.76) hue-rotate(6deg) drop-shadow(0 3px 7px rgba(6, 10, 18, 0.36));
+}
+
+.pt-stage[data-calm='true'] .pt-island-nipa {
+  animation: none;
+}
+
+/* 2. Diêm dân áo bà ba đội nón lá cào muối — đứng tĩnh sắc nét kiểu tượng giấy cắt bảo tàng ngay bên trái ụ muối */
+.pt-s3-salt-worker-wrap {
+  position: absolute;
+  left: 74.6%;
+  bottom: 9.7vh;
+  width: clamp(54px, 4.9%, 72px);
+  z-index: 5;
+  pointer-events: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.pt-s3-world.is-active .pt-s3-salt-worker-wrap {
+  pointer-events: auto;
+}
+
+.pt-s3-salt-worker {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleX(-1);
+  filter: brightness(1.07) contrast(0.93) drop-shadow(0 4px 8px rgba(28, 22, 16, 0.26));
+  transition: filter 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s3-salt-worker {
+  filter: sepia(0.18) brightness(0.9) drop-shadow(0 4px 8px rgba(28, 22, 16, 0.28));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-salt-worker {
+  filter: brightness(0.84) contrast(1.06) drop-shadow(0 -1px 8px rgba(218, 234, 252, 0.34));
+}
+
+/* 3. Cư dân Long Sơn mặc áo bà ba đen, tóc búi tó, đi chân đất trước sân Nhà Lớn Cảnh 04 */
+.pt-s4-villagers {
+  position: absolute;
+  left: 43.5%;
+  bottom: 9.8vh;
+  width: clamp(46px, 4.3%, 64px);
+  z-index: 5;
+  opacity: 1;
+  visibility: hidden;
+  backface-visibility: hidden;
+  transform-origin: center bottom;
+  transform: translateX(-50%) rotateX(90deg);
+  pointer-events: none;
+  cursor: pointer;
+  transition:
+    transform 0.36s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    visibility 0s linear 0.36s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-villagers.is-built {
+  visibility: visible;
+  transform: translateX(-50%) rotateX(0deg);
+  transition:
+    transform 1.18s var(--pt-spring-cardstock) 1.08s,
+    visibility 0s linear 1.08s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-world.is-active .pt-s4-villagers.is-built {
+  pointer-events: auto;
+}
+
+.pt-s4-villagers img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(24, 18, 12, 0.28));
+  transition: filter 1.45s ease;
+}
+
+.pt-s4-villagers__shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(24, 18, 12, 0.42) 0%, transparent 74%);
+  filter: blur(3px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-villagers img {
+  filter: sepia(0.18) brightness(0.9) drop-shadow(0 4px 8px rgba(24, 18, 12, 0.3));
+}
+
+.pt-stage[data-tod='night'] .pt-s4-villagers img {
+  filter: brightness(0.84) contrast(1.06) drop-shadow(0 0 8px rgba(255, 206, 124, 0.32));
+}
+
+.pt-stage[data-calm='true'] .pt-s4-villagers {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-villagers.is-built {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s linear 0s;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CHUYỂN ĐỘNG SỐNG ĐỘNG LIÊN TỤC (Living Idle Frame & Puppet Motion 4 Cảnh)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. Cảnh 01 & 03: Cò trắng đứng rình cá khẽ nhún cổ / thở nhẹ khi đang đậu */
+.pt-stage[data-calm='false'] .pt-island-egret[data-phase='idle'] .pt-island-egret__perched {
+  animation: ptEgretIdleBreathe 4.4s ease-in-out infinite;
+}
+
+@keyframes ptEgretIdleBreathe {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  45% { transform: scale(1.018, 0.982) rotate(-1.4deg); }
+  58% { transform: scale(1.022, 0.978) rotate(-2deg); }
+  80% { transform: scale(0.992, 1.01) rotate(0.8deg); }
+}
+
+/* 2. Cảnh 02: Đoàn thuyền Ghe Sấm nhấp nhô đón sóng liên tục trên vịnh Gành Rái */
+.pt-stage[data-scene='1'][data-calm='false'] .pt-fleet-ship--hero .pt-ship-rocker img {
+  transform-origin: 50% 88%;
+  animation: ptBoatSeaHeave 4.2s ease-in-out infinite;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'] .pt-fleet-ship--mid-1 .pt-ship-rocker img {
+  transform-origin: 50% 88%;
+  animation: ptBoatSeaHeave 3.8s ease-in-out -1.2s infinite;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'] .pt-fleet-ship--mid-2 .pt-ship-rocker img {
+  transform-origin: 50% 88%;
+  animation: ptBoatSeaHeave 4.6s ease-in-out -2.4s infinite;
+}
+
+@keyframes ptBoatSeaHeave {
+  0%, 100% { transform: translateY(0px) rotate(-0.9deg); }
+  50% { transform: translateY(-4.5px) rotate(1.1deg); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CHẾ ĐỘ KỂ CHUYỆN (▶ Cinema Mode), DẤU CHƯƠNG THƯ TỊCH & LIỄN ĐỎ NHÀ LỚN
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Nút ▶ Kể chuyện trên thanh topbar — chữ trần không khung đồng bộ 100% nút Xem tĩnh */
+.pt-cinema-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(38, 35, 30, 0.78);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.pt-cinema-btn:hover:not(:disabled),
+.pt-cinema-btn.is-active {
+  color: #8f3a24;
+}
+
+.pt-cinema-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.pt-overlay[data-tod='night'] .pt-cinema-btn {
+  color: rgba(236, 228, 210, 0.8);
+}
+
+.pt-overlay[data-tod='night'] .pt-cinema-btn:hover:not(:disabled),
+.pt-overlay[data-tod='night'] .pt-cinema-btn.is-active {
+  color: #e6bf7c;
+}
+
+/* Sợi chỉ tiến độ Cinema Mode siêu mảnh ở mép đáy màn hình */
+.pt-cinema-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  z-index: 1260;
+  background: rgba(92, 72, 50, 0.14);
+  pointer-events: none;
+}
+
+.pt-cinema-bar__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #9c422b 0%, #d4964c 100%);
+  animation: ptCinemaProgress 36s linear forwards;
+}
+
+.pt-overlay[data-tod='night'] .pt-cinema-bar__fill {
+  background: linear-gradient(90deg, #d69f54 0%, #f7d996 100%);
+}
+
+@keyframes ptCinemaProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Dấu chương thư tịch khẽ hiện ở giữa đỉnh trời khi chuyển hồi rồi tan êm */
+.pt-chapter-stamp {
+  position: absolute;
+  top: clamp(66px, 9.2vh, 102px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  pointer-events: none;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pt-era-color);
+  opacity: 0;
+  animation: ptChapterStampFade 2.4s cubic-bezier(0.22, 0.72, 0.36, 1) forwards;
+}
+
+@keyframes ptChapterStampFade {
+  0% { opacity: 0; transform: translate3d(-50%, -6px, 0); }
+  20% { opacity: 0.82; transform: translate3d(-50%, 0, 0); }
+  74% { opacity: 0.78; transform: translate3d(-50%, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-50%, -4px, 0); }
+}
+
+.pt-stage[data-calm='true'] .pt-chapter-stamp {
+  display: none;
+}
+
+/* Câu liễn đỏ giấy truyền thống Nhà Lớn Long Sơn (Lễ Vía Ông & Tết) dán trên 2 cột chính Nhà Thánh */
+.pt-s4-couplets {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.9s;
+}
+
+.pt-s4-couplets.is-built {
+  opacity: 0.92;
+}
+
+.pt-s4-couplet {
+  position: absolute;
+  bottom: 14%;
+  width: 5px;
+  height: 19%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #b53622 0%, #992919 100%);
+  box-shadow: 0 1px 3px rgba(24, 14, 10, 0.35);
+}
+
+.pt-s4-couplet::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  bottom: 14%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(246, 212, 128, 0.85) 0px,
+    rgba(246, 212, 128, 0.85) 2.5px,
+    transparent 2.5px,
+    transparent 5px
+  );
+}
+
+.pt-s4-couplet--l { left: 42.3%; }
+.pt-s4-couplet--r { left: 56.8%; }
+
+.pt-stage[data-tod='night'] .pt-s4-couplet {
+  box-shadow: 0 0 8px rgba(255, 186, 94, 0.35);
+}
+
+@media (max-width: 640px) {
+  .pt-cinema-btn span {
+    display: none;
+  }
+  .pt-cinema-btn {
+    padding: 0 9px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   COMBO THẨM MỸ HỘP ĐÈN BẢO TÀNG (Rim-Light + Bóng Đổ Động + Trăng Soi Nước)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. Ánh sáng ngược mép giấy (Paper Lightbox Rim-Light) cho Hoàng hôn & Đêm */
+.pt-stage[data-tod='dusk'] .pt-mountain-strip--far,
+.pt-stage[data-tod='dusk'] .pt-mountain-strip--near {
+  filter: drop-shadow(0 -1.5px 0 rgba(255, 212, 134, 0.36)) drop-shadow(0 -4px 10px rgba(246, 174, 88, 0.22));
+}
+
+.pt-stage[data-tod='night'] .pt-mountain-strip--far,
+.pt-stage[data-tod='night'] .pt-mountain-strip--near {
+  filter: drop-shadow(0 -1.2px 0 rgba(214, 232, 255, 0.32)) drop-shadow(0 -4px 12px rgba(176, 208, 246, 0.2));
+}
+
+.pt-stage[data-tod='dusk'] .pt-water-band--back .pt-water-band__crest,
+.pt-stage[data-tod='dusk'] .pt-water-band--mid .pt-water-band__crest,
+.pt-stage[data-tod='dusk'] .pt-water-band--front .pt-water-band__crest {
+  filter: drop-shadow(0 -1px 0 rgba(255, 224, 158, 0.42));
+}
+
+.pt-stage[data-tod='night'] .pt-water-band--back .pt-water-band__crest,
+.pt-stage[data-tod='night'] .pt-water-band--mid .pt-water-band__crest,
+.pt-stage[data-tod='night'] .pt-water-band--front .pt-water-band__crest {
+  filter: drop-shadow(0 -1px 0 rgba(206, 228, 255, 0.32));
+}
+
+/* 2. Bóng đổ vật lý nghiêng theo góc Mặt Trời / Mặt Trăng (Trưa gọn → Chiều nghiêng dài sang trái → Đêm sâu lam) */
+.pt-s3-contact-shadow,
+.pt-s4-ground-shadow,
+.pt-s4-villagers__shadow {
+  transition: transform 1.45s cubic-bezier(0.38, 0, 0.22, 1), opacity 1.45s ease, background 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s3-contact-shadow,
+.pt-stage[data-tod='dusk'] .pt-s4-ground-shadow,
+.pt-stage[data-tod='dusk'] .pt-s4-villagers__shadow {
+  transform: translateX(-14%) scaleX(1.32) skewX(-22deg);
+  opacity: 0.92;
+}
+
+.pt-stage[data-tod='night'] .pt-s3-contact-shadow,
+.pt-stage[data-tod='night'] .pt-s4-ground-shadow,
+.pt-stage[data-tod='night'] .pt-s4-villagers__shadow {
+  transform: translateX(-6%) scaleX(1.12);
+  background: radial-gradient(ellipse at 50% 55%, rgba(6, 12, 24, 0.66) 0%, rgba(8, 16, 30, 0.24) 58%, transparent 84%);
+}
+
+/* 3. Cột phản chiếu Mặt Trời / Mặt Trăng vỡ lăn tăn trên mặt sông (Cảnh 01–03) */
+.pt-orb-reflection {
+  position: absolute;
+  right: clamp(64px, 7.6vw, 140px);
+  bottom: 0;
+  width: clamp(74px, 6.4vw, 110px);
+  height: 18vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 8px;
+  pointer-events: none;
+  translate: 0 0;
+  transition: translate 1.65s cubic-bezier(0.32, 0.04, 0.2, 1), opacity 1.2s ease;
+  opacity: 0.62;
+}
+
+.pt-stage[data-tod='dusk'] .pt-orb-reflection {
+  translate: -4vw 0;
+  opacity: 0.88;
+}
+
+.pt-stage[data-tod='night'] .pt-orb-reflection {
+  translate: -10vw 0;
+  opacity: 0.82;
+}
+
+.pt-orb-ref__bar {
+  display: block;
+  height: 2.2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 245, 212, 0.88) 50%, transparent 100%);
+  filter: blur(0.6px);
+  animation: ptOrbReflectRipple 3.6s ease-in-out infinite alternate;
+}
+
+.pt-stage[data-tod='dusk'] .pt-orb-ref__bar {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 202, 114, 0.94) 50%, transparent 100%);
+}
+
+.pt-stage[data-tod='night'] .pt-orb-ref__bar {
+  background: linear-gradient(90deg, transparent 0%, rgba(226, 240, 255, 0.88) 50%, transparent 100%);
+}
+
+.pt-orb-ref__bar--1 { width: 42%; animation-delay: -0.2s; }
+.pt-orb-ref__bar--2 { width: 64%; animation-delay: -0.9s; }
+.pt-orb-ref__bar--3 { width: 52%; animation-delay: -1.6s; }
+.pt-orb-ref__bar--4 { width: 78%; animation-delay: -2.3s; }
+.pt-orb-ref__bar--5 { width: 60%; animation-delay: -0.6s; }
+.pt-orb-ref__bar--6 { width: 92%; animation-delay: -1.9s; }
+.pt-orb-ref__bar--7 { width: 70%; animation-delay: -2.8s; }
+
+@keyframes ptOrbReflectRipple {
+  0% { transform: translateX(-5px) scaleX(0.84); opacity: 0.42; }
+  50% { transform: translateX(4px) scaleX(1.14); opacity: 0.96; }
+  100% { transform: translateX(-3px) scaleX(0.92); opacity: 0.54; }
+}
+
+.pt-stage[data-calm='true'] .pt-orb-ref__bar {
+  animation: none;
+  opacity: 0.55;
+}
+
+/* 4. Khung Rạp Rối Giấy 4 góc tinh tế (Proscenium Paper Frame — chỉ hiện trên desktop, không che UI) */
+.pt-proscenium-frame {
+  position: fixed;
+  inset: 10px;
+  z-index: 28;
+  pointer-events: none;
+  border: 1px solid rgba(92, 74, 54, 0.2);
+  box-shadow: inset 0 0 0 4px rgba(246, 240, 226, 0.08);
+  transition: border-color 1.45s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-proscenium-frame {
+  border-color: rgba(168, 102, 54, 0.28);
+}
+
+.pt-stage[data-tod='night'] .pt-proscenium-frame {
+  border-color: rgba(230, 198, 138, 0.2);
+}
+
+.pt-pf-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(124, 84, 52, 0.44);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 1.45s ease;
+}
+
+.pt-pf-corner::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: inherit;
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.65;
+}
+
+.pt-pf-corner--tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.pt-pf-corner--tl::after {
+  top: 4px;
+  left: 4px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.pt-pf-corner--tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.pt-pf-corner--tr::after {
+  top: 4px;
+  right: 4px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.pt-pf-corner--bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.pt-pf-corner--bl::after {
+  bottom: 4px;
+  left: 4px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.pt-pf-corner--br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.pt-pf-corner--br::after {
+  bottom: 4px;
+  right: 4px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.pt-stage[data-tod='dusk'] .pt-pf-corner {
+  border-color: rgba(196, 118, 62, 0.56);
+}
+
+.pt-stage[data-tod='night'] .pt-pf-corner {
+  border-color: rgba(235, 202, 138, 0.46);
+}
+
+@media (max-width: 920px) {
+  .pt-proscenium-frame {
+    display: none;
+  }
+}

@@ -2,18 +2,19 @@ import { memo, useEffect, useState } from 'react';
 import { ASSET_BASE } from './constants';
 
 export const S3_BUILD_STEPS = [
-  { img: 'c3-build-step-1.webp', label: 'Đóng cọc móng nhà sàn' },
-  { img: 'c3-build-step-2.webp', label: 'Lát sàn ván & gác thang gỗ' },
-  { img: 'c3-build-step-3.webp', label: 'Dựng khung vách & lan can' },
-  { img: 'c3-build-step-4.webp', label: 'Lắp kèo mái chữ A' },
-  { img: 'c3-build-step-5.webp', label: 'Ghép vách ván gỗ ven rạch' },
-  { img: 'c3-build-step-6.webp', label: 'Lợp mái lá dừa nước' },
-  { img: 'c3-build-step-7.webp', label: 'Lợp kín mái & lắp khung cửa' },
-  { img: 'c3-build-step-8.webp', label: 'Hoàn thiện ngôi nhà sàn đầu tiên' },
+  { img: 'c3-build-step-1.webp', label: 'Đóng cọc móng nhà sàn', labelEn: 'Drive stilt foundation piles' },
+  { img: 'c3-build-step-2.webp', label: 'Lát sàn ván & gác thang gỗ', labelEn: 'Lay timber floorboards & ladder' },
+  { img: 'c3-build-step-3.webp', label: 'Dựng khung vách & lan can', labelEn: 'Raise wall frames & railings' },
+  { img: 'c3-build-step-4.webp', label: 'Lắp kèo mái chữ A', labelEn: 'Fit A-frame roof rafters' },
+  { img: 'c3-build-step-5.webp', label: 'Ghép vách ván gỗ ven rạch', labelEn: 'Clad creekside wooden walls' },
+  { img: 'c3-build-step-6.webp', label: 'Lợp mái lá dừa nước', labelEn: 'Thatch with nipa palm leaves' },
+  { img: 'c3-build-step-7.webp', label: 'Lợp kín mái & lắp khung cửa', labelEn: 'Seal roof & fit window frames' },
+  { img: 'c3-build-step-8.webp', label: 'Hoàn thiện ngôi nhà sàn đầu tiên', labelEn: 'Complete the first stilt house' },
 ];
 
 const SceneSettlement = memo(function SceneSettlement({
   active,
+  isEn = false,
   buildStep = 0,
   prevStep = 0,
   isBuilding = false,
@@ -84,7 +85,7 @@ const SceneSettlement = memo(function SceneSettlement({
             data-cursor="touch"
             role="button"
             tabIndex={active ? 0 : -1}
-            aria-label="Cò trắng ven bãi muối — chạm để cò bay lên"
+            aria-label={isEn ? 'White egret by the salt pans — tap to take flight' : 'Cò trắng ven bãi muối — chạm để cò bay lên'}
             onClick={onEgretTap}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -110,8 +111,12 @@ const SceneSettlement = memo(function SceneSettlement({
           tabIndex={active ? 0 : -1}
           aria-label={
             isDone
-              ? 'Ngôi nhà sàn đầu tiên đã hoàn thiện'
-              : 'Góp sức dựng nhà cùng bà con'
+              ? isEn
+                ? 'First stilt house completed — tap for hearth light & note'
+                : 'Ngôi nhà sàn đầu tiên đã hoàn thiện — chạm để bật đèn & xem ghi chú'
+              : isEn
+                ? 'Tap to help settlers build the stilt house'
+                : 'Góp sức dựng nhà cùng bà con'
           }
           onClick={(e) => {
             if (isDone && typeof onToggleLight === 'function') {
@@ -123,7 +128,11 @@ const SceneSettlement = memo(function SceneSettlement({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              if (typeof onBuildStep === 'function') onBuildStep(e);
+              if (isDone && typeof onToggleLight === 'function') {
+                onToggleLight(e);
+              } else if (typeof onBuildStep === 'function') {
+                onBuildStep(e);
+              }
             }
           }}
         >
@@ -137,7 +146,7 @@ const SceneSettlement = memo(function SceneSettlement({
                 className={`pt-s3-touch-hint${cueVisible ? ' is-visible' : ''}`}
                 aria-hidden="true"
               >
-                Chạm dựng nhà
+                {isEn ? 'Tap to build' : 'Chạm dựng nhà'}
               </span>
             </>
           )}
@@ -164,7 +173,7 @@ const SceneSettlement = memo(function SceneSettlement({
                 key={buildStep}
                 className="pt-s3-build-layer is-entering"
                 src={`${ASSET_BASE}/${curStep.img}`}
-                alt={curStep.label}
+                alt={isEn ? curStep.labelEn : curStep.label}
                 decoding="async"
               />
             )}
@@ -208,7 +217,7 @@ const SceneSettlement = memo(function SceneSettlement({
           data-cursor="touch"
           role="button"
           tabIndex={active ? 0 : -1}
-          aria-label="Diêm dân ấp Bà Trao cào muối — chạm để tìm hiểu nghề làm muối xưa"
+          aria-label={isEn ? 'Bà Trao salt farmer — tap to learn about early salt pans' : 'Diêm dân ấp Bà Trao cào muối — chạm để tìm hiểu nghề làm muối xưa'}
           onClick={handleSaltClick}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -221,7 +230,7 @@ const SceneSettlement = memo(function SceneSettlement({
           <img
             className="pt-s3-salt-worker"
             src={`${ASSET_BASE}/c3-salt-worker.webp`}
-            alt="Diêm dân ấp Bà Trao cào muối"
+            alt={isEn ? 'Salt farmer raking sea salt' : 'Diêm dân ấp Bà Trao cào muối'}
             decoding="async"
           />
         </div>
@@ -231,7 +240,7 @@ const SceneSettlement = memo(function SceneSettlement({
           data-cursor="touch"
           role="button"
           tabIndex={active ? 0 : -1}
-          aria-label="Ụ muối ven bờ ấp Bà Trao — chạm để tìm hiểu nghề làm muối xưa"
+          aria-label={isEn ? 'Salt mounds along Bà Trao creek — tap for note' : 'Ụ muối ven bờ ấp Bà Trao — chạm để tìm hiểu nghề làm muối xưa'}
           onClick={handleSaltClick}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {

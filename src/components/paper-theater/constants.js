@@ -15,10 +15,6 @@ export const FAR_DEEP_1 = [
   { id: 'fd1-4', mod: 'pt-deep-islet--1d', img: 'c1-mangrove-d1-a.webp' },
   { id: 'fd1-5', mod: 'pt-deep-islet--1e', img: 'c1-islet-twin-far.webp?v=2' },
   { id: 'fd1-6', mod: 'pt-deep-islet--1f', img: 'c1-mangrove-d1-b.webp' },
-  { id: 'fd1-7', mod: 'pt-deep-islet--1g', img: 'c1-mangrove-d1-a.webp' },
-  { id: 'fd1-8', mod: 'pt-deep-islet--1h', img: 'c1-islet-twin-far.webp?v=2' },
-  { id: 'fd1-9', mod: 'pt-deep-islet--1i', img: 'c1-mangrove-d1-b.webp' },
-  { id: 'fd1-10', mod: 'pt-deep-islet--1j', img: 'c1-mangrove-d1-a.webp' },
 ];
 
 export const FAR_DEEP_2 = [
@@ -29,9 +25,6 @@ export const FAR_DEEP_2 = [
   { id: 'fd2-5', mod: 'pt-deep-islet--2e', img: 'c1-islet-twin-far.webp?v=2' },
   { id: 'fd2-6', mod: 'pt-deep-islet--2f', img: 'c1-mangrove-d2-a.webp' },
   { id: 'fd2-7', mod: 'pt-deep-islet--2g', img: 'c1-islet-twin-far.webp?v=2' },
-  { id: 'fd2-8', mod: 'pt-deep-islet--2h', img: 'c1-mangrove-d2-b.webp' },
-  { id: 'fd2-9', mod: 'pt-deep-islet--2i', img: 'c1-islet-twin-far.webp?v=2' },
-  { id: 'fd2-10', mod: 'pt-deep-islet--2j', img: 'c1-mangrove-d2-a.webp' },
 ];
 
 export const FAR_DEEP_3 = [
@@ -99,13 +92,6 @@ export const DUSK_MOTES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 
 export const SEA_GULLS = ['1', '2', '3'];
 
-export const SCENE_DISCOVERY_KEYS = [
-  ['s1-island', 's1-egret', 's1-water'],
-  ['s2-hero', 's2-escort', 's2-tod'],
-  ['s3-house', 's3-salt', 's3-egret'],
-  ['s4-hall', 's4-censer', 's4-blossom'],
-];
-
 export const EXTRA_HOTSPOTS = {
   vi: {
     'hs-estuary': {
@@ -155,12 +141,27 @@ export const EXTRA_HOTSPOTS = {
   },
 };
 
-export const SCENE_PLATES = [
-  'Rừng ngập mặn · Sông nước · Đời sống sơ khai',
-  'Vịnh Gành Rái · Đoàn thuyền Ghe Sấm · Hành trình mở đất',
-  'Ấp Bà Trao · Nhà sàn gỗ ven rạch · Buổi đầu khẩn hoang',
-  'Chân núi Nứa · Nhà Thánh & Cổng Tam Quan · Quần thể Nhà Lớn',
-];
+export const SCENE_PLATES = {
+  vi: [
+    'Rừng ngập mặn · Sông nước · Đời sống sơ khai',
+    'Vịnh Gành Rái · Đoàn thuyền Ghe Sấm · Hành trình mở đất',
+    'Ấp Bà Trao · Nhà sàn gỗ ven rạch · Buổi đầu khẩn hoang',
+    'Chân núi Nứa · Nhà Thánh & Cổng Tam Quan · Quần thể Nhà Lớn',
+  ],
+  en: [
+    'Mangrove Estuary · Tidal Creeks · Untouched Wilderness',
+    'Gành Rái Bay · Ghe Sấm Fleet · Voyage to the Island',
+    'Bà Trao Hamlet · Creekside Stilt House · First Settlement',
+    'Foot of Nứa Mountain · Sanctuary & Triple Gate · Nhà Lớn Complex',
+  ],
+};
+
+export const SCENE_ACTS = {
+  vi: ['HỒI I', 'HỒI II', 'HỒI III', 'HỒI IV'],
+  en: ['ACT I', 'ACT II', 'ACT III', 'ACT IV'],
+};
+
+export const SCENE_DEFAULT_TOD = ['day', 'day', 'dusk', 'night'];
 
 export const SCENE_AMBIENCE = [
   { src: `${AUDIO_BASE}/ambience-s1-day.mp3`, volume: 0.2 },
@@ -186,9 +187,16 @@ export const SFX_CONFIG = {
 export const TOD_ORDER = ['day', 'dusk', 'night'];
 
 export const TOD_LABELS = {
-  day: 'Trưa — bấm để sang chiều',
-  dusk: 'Chiều — bấm để sang tối',
-  night: 'Tối — bấm để sang trưa',
+  vi: {
+    day: 'Ban ngày — chạm để sang chiều vàng',
+    dusk: 'Chiều vàng — chạm để sang đêm đèn dầu',
+    night: 'Đêm đèn dầu — chạm để sang ban ngày',
+  },
+  en: {
+    day: 'Daylight — tap for golden dusk',
+    dusk: 'Golden dusk — tap for lantern night',
+    night: 'Lantern night — tap for daylight',
+  },
 };
 
 export const EGRET_FLOCK = ['1', '2', '3', '4'];
