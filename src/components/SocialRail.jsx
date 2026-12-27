@@ -3,7 +3,7 @@ import { ClipboardCheck, Share2, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import '../styles/social-rail.css';
 
-// Nốt nhạc TikTok vẽ 3 lớp: xanh ngọc, hồng lệch nhau phía sau nét trắng.
+// Nốt nhạc TikTok khắc nét mực đơn sắc đồng bộ bảng màu giấy mộc / gỗ trầm.
 const TIKTOK_STROKES = (
   <>
     <path d="M14 4v10.2a3.3 3.3 0 1 1-2.5-3.2" />
@@ -14,7 +14,7 @@ const TIKTOK_STROKES = (
 // Icon theo `id` trong socialLinks (src/content/story.vi.json).
 const ICONS = {
   facebook: (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <path
         fill="currentColor"
         d="M14.5 8H17V4.5h-2.5C11.9 4.5 10 6.4 10 9v2H7.5v3.5H10V20h3.6v-5.5h2.9l.5-3.5h-3.4V9.2c0-.7.4-1.2 1-1.2Z"
@@ -22,11 +22,9 @@ const ICONS = {
     </svg>
   ),
   tiktok: (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-      <g strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 1.2)">
-        <g stroke="#25F4EE" transform="translate(-0.75 -0.6)">{TIKTOK_STROKES}</g>
-        <g stroke="#FE2C55" transform="translate(0.75 0.6)">{TIKTOK_STROKES}</g>
-        <g stroke="currentColor">{TIKTOK_STROKES}</g>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 1.2)">
+        {TIKTOK_STROKES}
       </g>
     </svg>
   ),
@@ -35,7 +33,7 @@ const ICONS = {
       Zalo
     </span>
   ),
-  survey: <ClipboardCheck size={21} strokeWidth={2} aria-hidden="true" />,
+  survey: <ClipboardCheck size={17} strokeWidth={1.85} aria-hidden="true" />,
 };
 
 const LIST_ID = 'ls-social-links';
@@ -46,7 +44,7 @@ const CLOSE_SCROLL_PX = 28;
 // Chạm vào thì các nút bung lên kèm tên; chạm ra ngoài, cuộn tiếp, Esc hoặc Tab ra khỏi cụm thì gom lại.
 // CSS quyết định kiểu nào đang dùng, nên is-open không ảnh hưởng gì trên desktop.
 // Kênh nào để trống link (chưa có trang thật) thì không hiện nút.
-const SocialRail = memo(function SocialRail({ links: allLinks = [] }) {
+const SocialRail = memo(function SocialRail({ links: allLinks = [], isDark = false }) {
   const links = allLinks.filter((item) => item.href);
   const { t } = useI18n();
   const rootRef = useRef(null);
@@ -84,7 +82,7 @@ const SocialRail = memo(function SocialRail({ links: allLinks = [] }) {
   return (
     <aside
       ref={rootRef}
-      className={`ls-social-rail ${isOpen ? 'is-open' : ''}`}
+      className={`ls-social-rail ${isOpen ? 'is-open' : ''} ${isDark ? 'is-dark' : ''}`}
       aria-label={t('social.railLabel')}
     >
       <button

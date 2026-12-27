@@ -320,9 +320,9 @@
     }
   },
   "tourismSection": {
-    "kicker": "02 · Phát triển du lịch",
-    "heading": "Từ sức hút bản địa đến định hướng du lịch xanh 2030",
-    "lead": "Cách TP.HCM khoảng 2 giờ di chuyển qua QL51 và cầu Chà Và, Long Sơn hướng tới mô hình du lịch cộng đồng gắn bảo tồn: giữ nếp Nhà Lớn, mở rộng trải nghiệm làng nghề và bảo vệ vùng đệm rừng ngập mặn.",
+    "kicker": "02 · Nhịp sống trên đảo",
+    "heading": "Giữa đồng muối, rạch đước và nhịp sống cửa sông",
+    "lead": "Cách TP.HCM chừng hai giờ chạy xe qua QL51 và cầu Chà Và, Long Sơn giữ trọn nhịp sống chậm của một xã đảo: nếp cộng đồng Nhà Lớn, đồng muối mùa khô, làng bè cửa sông và những vạt rừng đước xanh quanh chân núi Nứa.",
     "itineraryKicker": "Gợi ý 1 ngày chậm trên đảo",
     "portal": {
       "kicker": "Bản đồ đảo Long Sơn",
@@ -385,8 +385,8 @@
     {
       "id": "sustainable-2030",
       "num": "03",
-      "tabLabel": "03 · Tầm nhìn 2030",
-      "kicker": "Định hướng · Văn hóa – Sinh thái – Sinh kế",
+      "tabLabel": "03 · Giữ màu xanh đảo",
+      "kicker": "Lâu dài · Văn hóa – Sinh thái – Sinh kế",
       "title": "Cộng đồng làm chủ và giữ vùng đệm xanh",
       "summary": "Định hướng dài hạn đặt người dân địa phương làm chủ thể cung cấp dịch vụ quy mô vừa, ưu tiên du lịch xanh ít bê tông hóa. Các dải rừng ngập mặn ven ba nhánh sông được bảo vệ nghiêm ngặt làm vùng đệm sinh thái tách bạch với khu công nghiệp, gắn bảo tồn với hấp thụ carbon.",
       "highlight": "Giữ mảng xanh tự nhiên ven cửa biển.",

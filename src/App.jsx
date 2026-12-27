@@ -8,6 +8,8 @@ import ChapterGeneral from './components/ChapterGeneral';
 import ChapterTourism from './components/ChapterTourism';
 import ChapterCulinary from './components/ChapterCulinary';
 import ChapterCustoms from './components/ChapterCustoms';
+import ChapterEpilogue from './components/ChapterEpilogue';
+import LongSonNow from './components/footer/LongSonNow';
 import ChapterDrawer from './components/ChapterDrawer';
 import SocialRail from './components/SocialRail';
 import EstuaryTidePreloaderRing from './components/EstuaryTidePreloaderRing';
@@ -35,7 +37,6 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
   const folioPillsRef = useRef([]);
   const heroProgressRef = useRef(0);
 
-  const lastHeroDarkRef = useRef(true);
   const lastNavBrandRef = useRef(false);
   const lastScrolledRef = useRef(false);
   const tourStopRef = useRef(null);
@@ -46,8 +47,8 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
   const finishRevealRef = useRef(null);
   const [showNavBrand, setShowNavBrand] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isHeroOverNav, setIsHeroOverNav] = useState(true);
   const [isTwilight, setIsTwilight] = useState(false);
+  const [isRitualDark, setIsRitualDark] = useState(false);
   const [activeNavId, setActiveNavId] = useState('chapter-01');
   const [activeDossierId, setActiveDossierId] = useState(null);
   const [isMapOpen, setIsMapOpen] = useState(false);
@@ -246,13 +247,6 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
       gsap.ticker.lagSmoothing(500, 33);
     }
 
-    const setHeroDark = (val) => {
-      if (val !== lastHeroDarkRef.current) {
-        lastHeroDarkRef.current = val;
-        setIsHeroOverNav(val);
-      }
-    };
-
     const setBrandVisible = (val) => {
       if (val !== lastNavBrandRef.current) {
         lastNavBrandRef.current = val;
@@ -273,14 +267,7 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
     let hardSafetyReveal = null;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: '.opening-essay',
-        start: 'top 58px',
-        onEnter: () => setHeroDark(false),
-        onLeaveBack: () => setHeroDark(true),
-      });
-
-      ['chapter-01', 'chapter-03', 'chapter-04', 'chapter-05'].forEach((chapId) => {
+      ['chapter-01', 'chapter-03', 'chapter-04', 'chapter-05', 'chapter-epilogue'].forEach((chapId) => {
         const el = document.getElementById(chapId);
         if (!el) return;
         ScrollTrigger.create({
@@ -300,6 +287,31 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
         onEnterBack: () => heroStageRef.current?.classList.remove('is-offscreen'),
       });
 
+      // Đồng bộ vùng tối Hoàng hôn (.sunset-section) và Chánh điện Nhà Lớn:
+      // .cr-gate cao 330svh (desktop) / 300svh (mobile) với stage sticky 100svh; mốc 93% bottom
+      // khớp chính xác tiến độ p = 0.90 khi khung mở toàn màn hình và lớp nền tối #0F0B08 bắt đầu phủ.
+      // Với reduced-motion, .cr-gate giữ nền giấy sáng (height: auto) nên chỉ bật tối từ .cr-hall.
+      ScrollTrigger.create({
+        trigger: '.sunset-section',
+        start: 'top 64px',
+        end: 'bottom 42%',
+        onToggle: (self) => setIsTwilight(self.isActive),
+      });
+
+      const crGateEl = rootRef.current?.querySelector('.cr-gate');
+      const crHallEl = rootRef.current?.querySelector('.cr-hall');
+      const crDawnEl = rootRef.current?.querySelector('.cr-dawn');
+      const ritualStartEl = prefersReducedMotion ? crHallEl : crGateEl;
+      if (ritualStartEl) {
+        ScrollTrigger.create({
+          trigger: ritualStartEl,
+          start: prefersReducedMotion ? 'top 64px' : '93% bottom',
+          endTrigger: crDawnEl || '.cr-wax',
+          end: crDawnEl ? '45% 64px' : 'bottom 64px',
+          onToggle: (self) => setIsRitualDark(self.isActive),
+        });
+      }
+
       if (prefersReducedMotion) {
         setBrandVisible(true);
         setIsSiteReady(true);
@@ -309,33 +321,6 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
 
       const stageEl = heroStageRef.current;
       let hasStartedBloom = false;
-
-      const turbEl = document.getElementById('riverRippleTurb');
-      let rippleTween = null;
-      if (turbEl) {
-        rippleTween = gsap.to(turbEl, {
-          attr: { baseFrequency: '0.011 0.068' },
-          duration: 3.4,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          paused: true,
-        });
-
-        ScrollTrigger.create({
-          trigger: '.hero-stage',
-          start: 'top bottom',
-          end: 'bottom top',
-          onEnter: () => {
-            if (stageEl?.classList.contains('is-settled')) rippleTween?.play();
-          },
-          onLeave: () => rippleTween?.pause(),
-          onEnterBack: () => {
-            if (stageEl?.classList.contains('is-settled')) rippleTween?.play();
-          },
-          onLeaveBack: () => rippleTween?.pause(),
-        });
-      }
 
       const finishSetupAndReveal = () => {
         if (heroCancelled || hasStartedBloom || !stageEl) return;
@@ -354,9 +339,6 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
               stageEl.classList.remove('is-entering', 'is-revealed');
               stageEl.classList.add('is-settled');
               setIsPreloaderMounted(false);
-              if (window.scrollY < window.innerHeight) {
-                rippleTween?.play();
-              }
             }, 1450);
           });
         });
@@ -561,16 +543,6 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
           .fromTo('.hero-paper-rise', { yPercent: 100, opacity: 0.85 }, { yPercent: 0, opacity: 1, ease: 'power2.in', duration: 0.22 }, 0.78);
       });
 
-      ScrollTrigger.create({
-        trigger: '.sunset-section',
-        start: 'top 64px',
-        end: 'bottom 64px',
-        onEnter: () => setIsTwilight(true),
-        onLeave: () => setIsTwilight(false),
-        onEnterBack: () => setIsTwilight(true),
-        onLeaveBack: () => setIsTwilight(false),
-      });
-
       gsap.fromTo(
         '.sunset-frame',
         { clipPath: 'inset(10% 8% 10% 8% round 4px)' },
@@ -686,10 +658,14 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
     };
   }, []);
 
-  const isNavLight = isHeroOverNav || isTwilight;
+  const isDarkAtmosphere = isTwilight || isRitualDark;
+  const isNavLight = isDarkAtmosphere;
 
   return (
-    <div ref={rootRef} className={`island-story ${isTwilight ? 'is-twilight' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`island-story ${isTwilight ? 'is-twilight' : ''} ${isRitualDark ? 'is-ritual-dark' : ''}`}
+    >
       {isPreloaderMounted && (
         <div
           className={`site-preloader ${isSiteReady ? 'is-done' : ''}`}
@@ -749,9 +725,7 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
         tourismSection={story.tourismSection}
         tourismMetrics={story.tourismMetrics}
         tourismTriptych={story.tourismTriptych}
-        dayItinerary={story.dayItinerary}
-        onOpenDossier={handleOpenDossier}
-        onOpenMap={handleOpenMap}
+        onScrollTo={scrollToSection}
       />
 
       <ChapterCulinary
@@ -766,6 +740,33 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
         customsRitual={story.customsRitual}
         siteFooter={story.siteFooter}
       />
+
+      <ChapterEpilogue
+        tourismSection={story.tourismSection}
+        dayItinerary={story.dayItinerary}
+        onOpenMap={handleOpenMap}
+      />
+
+      <footer className="monograph-footer">
+        <LongSonNow
+          festivals={story.siteFooter?.festivals}
+          message={story.siteFooter?.shipMessage}
+        />
+
+        <div className="monograph-footer__inner monograph-footer__base">
+          <div className="monograph-colophon">
+            <span>
+              {/* NBSP trước dấu "·" để dấu không rơi xuống đầu dòng khi xuống hàng */}
+              {[story.siteFooter?.colophonLeft, story.siteFooter?.colophonRight]
+                .filter(Boolean)
+                .join('\u00A0· ')}
+            </span>
+            {story.siteFooter?.copyright && (
+              <span className="monograph-colophon__copyright">{story.siteFooter.copyright}</span>
+            )}
+          </div>
+        </div>
+      </footer>
 
       <ChapterDrawer dossier={activeDossier} onClose={() => setActiveDossierId(null)} />
 
@@ -809,7 +810,7 @@ export default function App({ story, skipIntro = false, restorePointRef = null, 
           <path d="M5 12l7-7 7 7" />
         </svg>
       </button>
-      {!isMapOpen && <SocialRail links={story.socialLinks} />}
+      {!isMapOpen && <SocialRail links={story.socialLinks} isDark={isDarkAtmosphere} />}
     </div>
   );
 }

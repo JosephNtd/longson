@@ -1,0 +1,868 @@
+/* ==========================================================================
+   Chapter 02 — Hành Lang Không Gian Ngang Bất Đối Xứng (90° Horizontal Corridor)
+   Phá vỡ trục cuộn dọc: 01 Cửa ngõ Nhà Lớn → 02 Đồng muối & làng bè → 03 Rừng đước
+   → nét mực đỏ son gập 90° đổ thẳng xuống Chương 03 (Ẩm thực sông Chà Và).
+   KHÔNG Canvas hoạt hình, KHÔNG card SaaS, KHÔNG bộ đếm 02/03, KHÔNG chấm đỏ,
+   KHÔNG GSAP pin: true (chỉ dùng CSS position: sticky).
+   ========================================================================== */
+
+.tourism-corridor-section {
+  position: relative;
+  padding: 0;
+  overflow: clip;
+  background: #F5F1E8;
+}
+
+.tourism-corridor {
+  position: relative;
+  width: 100%;
+  height: 255svh;
+  margin-top: 0;
+  background: #F5F1E8;
+}
+
+.tourism-corridor__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  background: #F5F1E8;
+}
+
+/* Dải chữ nền IN HOA đồng bộ .culinary-row-bg-type của Chương 03:
+   nằm ở giữa vùng nội dung (top 56%), chạy sau đoạn thân bài & giữa bức ảnh,
+   trong khi tiêu đề h3 đứng sạch phía trên mép dải chữ nền */
+.tourism-corridor__watermark-band {
+  position: absolute;
+  top: 56%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+.tourism-corridor__watermark {
+  display: flex;
+  gap: 7vw;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: clamp(64px, 8.8vw, 132px);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.045;
+  -webkit-text-stroke: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+/* Băng trượt ngang chứa Folio 00 + 3 chặng bất đối xứng */
+.tourism-corridor__track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  will-change: transform;
+}
+
+/* Giữ position: static để offsetLeft của từng chặng tính trực tiếp theo .tourism-corridor__track */
+.corridor-slides {
+  display: flex;
+  flex-wrap: nowrap;
+  height: 100%;
+  align-items: stretch;
+}
+
+.corridor-stop {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(82px, 11vh, 112px) clamp(18px, 2.2vw, 32px) 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Folio 00 — Trang bìa mở hành lang (85% Spatial Peek, hé ngay Chặng 01 ở rìa phải) */
+.corridor-stop--intro {
+  width: calc(var(--stage-w, 100vw) * 0.85);
+  max-width: var(--stage-w, 100vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(290px, 0.88fr);
+  gap: clamp(28px, 4.2vw, 68px);
+  align-items: center;
+  padding: clamp(68px, 8.5vh, 96px) clamp(28px, 3.6vw, 56px) 28px
+    max(3.5vw, calc(var(--stage-w, 100vw) * 0.5 - 640px));
+}
+
+.tourism-corridor .corridor-intro__head.atlas-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: 0 0 clamp(16px, 3.5vh, 36px);
+  border-bottom: 0;
+}
+
+.tourism-corridor .corridor-intro__head .atlas-title {
+  margin: 12px 0 0;
+  font-size: clamp(38px, 4.1vw, 58px);
+  font-weight: 300;
+  line-height: 1.09;
+  letter-spacing: -0.02em;
+  max-width: 17ch;
+  color: var(--ink);
+}
+
+.tourism-corridor .corridor-intro__head .tourism-header-lead {
+  margin: 18px 0 0;
+  max-width: 48ch;
+  font-size: clamp(15px, 1.14vw, 17px);
+  font-weight: 300;
+  line-height: 1.72;
+  color: rgba(25, 27, 25, 0.78);
+}
+
+.tourism-corridor .corridor-intro__head::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 1.5px;
+  margin-top: 24px;
+  background: var(--accent);
+  opacity: 0.78;
+}
+
+/* 3 con số dạng sổ ghi kẻ chỉ dọc (field ledger), bỏ hẳn dải KPI 3 cột rời */
+.tourism-corridor .tourism-metrics-row.corridor-intro__metrics {
+  position: relative;
+  margin: 0;
+  padding: 0 0 clamp(16px, 3.5vh, 36px) clamp(28px, 3.4vw, 48px);
+  border-left: 1px solid rgba(25, 27, 25, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tourism-corridor .tourism-metrics-rule {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  left: clamp(28px, 3.4vw, 48px);
+  right: 0;
+  height: 1px;
+  background: rgba(25, 27, 25, 0.14);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.tourism-corridor .tourism-metric-item {
+  padding: clamp(18px, 2.5vh, 26px) 0;
+  border-bottom: 1px solid rgba(25, 27, 25, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.tourism-corridor .tourism-metric-val {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.tourism-corridor .tourism-metric-label {
+  margin: 0;
+  font-size: clamp(14px, 1vw, 15px);
+  font-weight: 300;
+  line-height: 1.55;
+  color: rgba(25, 27, 25, 0.68);
+  max-width: 38ch;
+}
+
+/* Ảnh thực địa sạch: KHÔNG khung hộp trắng bo góc, KHÔNG chữ đè ảnh */
+.corridor-frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: #E8E1D3;
+}
+
+.corridor-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.07);
+  will-change: transform;
+}
+
+/* Khối chữ biên tập */
+.corridor-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.3vh, 13px);
+}
+
+.corridor-num {
+  font-family: var(--font-serif);
+  font-size: clamp(50px, 5.4vw, 80px);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  opacity: 0.88;
+}
+
+.corridor-kicker {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(25, 27, 25, 0.58);
+}
+
+.corridor-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(29px, 2.85vw, 44px);
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.corridor-summary {
+  margin: 2px 0 0;
+  font-size: clamp(15px, 1.12vw, 16.5px);
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(25, 27, 25, 0.8);
+}
+
+.corridor-highlight {
+  margin: 6px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(16.5px, 1.3vw, 20px);
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+/* Chặng 01 — Spatial Peek 85%: lộ tự nhiên mép Chặng 02 ở rìa phải */
+.corridor-stop--0 {
+  width: calc(var(--stage-w, 100vw) * 0.85);
+  max-width: var(--stage-w, 100vw);
+  display: grid;
+  grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: stretch;
+  padding-left: max(3.5vw, calc(var(--stage-w, 100vw) * 0.5 - 640px));
+}
+
+.corridor-copy--lead {
+  align-self: center;
+  padding-bottom: clamp(28px, 6vh, 68px);
+  max-width: 460px;
+}
+
+.corridor-frame--gate {
+  align-self: center;
+  width: 100%;
+  height: clamp(280px, 56svh, 540px);
+  margin-top: 0;
+  box-shadow: 0 32px 68px -42px rgba(25, 24, 20, 0.45);
+}
+
+/* Chặng 02 — Spatial Peek 85%: ảnh sạch không hộp đè góc, lộ tự nhiên mép Chặng 03 ở rìa phải */
+.corridor-stop--1 {
+  width: calc(var(--stage-w, 100vw) * 0.85);
+  display: flex;
+  align-items: center;
+  padding-left: clamp(22px, 2.8vw, 44px);
+  padding-right: clamp(18px, 2.2vw, 32px);
+  padding-bottom: 24px;
+}
+
+.corridor-spread {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(270px, 0.78fr);
+  gap: clamp(26px, 3.4vw, 48px);
+  align-items: center;
+}
+
+.corridor-frame--wide {
+  width: 100%;
+  height: clamp(290px, 54svh, 520px);
+  box-shadow: 0 32px 68px -42px rgba(25, 24, 20, 0.42);
+}
+
+.corridor-copy--side {
+  max-width: 460px;
+  align-self: center;
+  padding-bottom: clamp(28px, 6vh, 68px);
+}
+
+/* Chặng 03 — Rừng đước vùng đệm: xẻ đôi màn hình, ảnh tràn sát mép phải + nét gập 90° */
+.corridor-stop--2 {
+  width: var(--stage-w, 100vw);
+  display: grid;
+  grid-template-columns: minmax(300px, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(28px, 4.5vw, 68px);
+  align-items: stretch;
+  padding-left: max(3.5vw, calc(var(--stage-w, 100vw) * 0.5 - 640px));
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+.corridor-copy--exit {
+  max-width: 460px;
+  align-self: center;
+  padding-bottom: clamp(28px, 6vh, 68px);
+}
+
+.corridor-frame--edge {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+}
+
+/* Nét mực đỏ son gập 90° dẫn mắt từ cuối hành lang xuống đầu sợi sông Chương 03 */
+.corridor-elbow {
+  position: absolute;
+  right: 16px;
+  bottom: 0;
+  width: 112px;
+  height: 184px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.corridor-elbow path {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* Wrapper trong suốt trên desktop để giữ nguyên hành vi flex của .corridor-nav */
+.corridor-nav-bar {
+  display: contents;
+}
+
+.corridor-slide-arrows {
+  display: none;
+}
+
+/* Thanh neo 3 chặng tối giản với nét nối mục lục động (Expanding Rule) — 0 vạch tiến độ full-width */
+.tourism-corridor .tourism-triptych.corridor-nav {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0 max(3.5vw, calc(50vw - 640px));
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(22px, 3vw, 38px);
+  background: rgba(245, 241, 232, 0.94);
+  will-change: auto;
+}
+
+.tourism-corridor .tourism-triptych-panel.corridor-nav__btn {
+  position: relative;
+  flex: 0 0 auto;
+  flex-direction: row;
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  color: rgba(25, 27, 25, 0.38);
+  font-family: var(--font-serif);
+  font-size: clamp(14.5px, 1.15vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: none;
+  transition: color 0.3s ease;
+}
+
+.corridor-nav__label {
+  white-space: nowrap;
+}
+
+.corridor-nav__rule {
+  display: block;
+  width: 0;
+  height: 1px;
+  margin-left: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+.tourism-corridor .tourism-triptych-panel.corridor-nav__btn:hover {
+  color: var(--ink);
+}
+
+.tourism-corridor .tourism-triptych-panel.corridor-nav__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.tourism-corridor .tourism-triptych-panel.corridor-nav__btn.is-expanded {
+  flex: 0 0 auto;
+  flex-direction: row;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  color: var(--ink);
+  font-style: italic;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.tourism-corridor .tourism-triptych-panel.corridor-nav__btn.is-expanded .corridor-nav__rule {
+  width: clamp(32px, 4vw, 56px);
+  margin-left: 16px;
+  opacity: 0.9;
+}
+
+/* Laptop thấp (1280×720): chữ nền IN HOA giữ ở giữa, tiêu đề h2/h3 đứng sạch phía trên */
+@media (min-width: 960px) and (max-height: 760px) {
+  .tourism-corridor__watermark-band {
+    top: 56%;
+  }
+
+  .tourism-corridor__watermark {
+    font-size: 76px;
+  }
+
+  .corridor-stop--intro {
+    padding-top: 68px;
+    padding-bottom: 18px;
+  }
+
+  .tourism-corridor .corridor-intro__head.atlas-header,
+  .tourism-corridor .tourism-metrics-row.corridor-intro__metrics {
+    padding-bottom: 18px;
+  }
+
+  .tourism-corridor .corridor-intro__head .atlas-title {
+    font-size: clamp(28px, 3vw, 40px);
+  }
+
+  .tourism-corridor .corridor-intro__head .tourism-header-lead {
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+
+  .tourism-corridor .corridor-intro__head::after {
+    margin-top: 18px;
+  }
+
+  .tourism-corridor .tourism-metric-item {
+    padding: 13px 0;
+  }
+
+  .tourism-corridor .tourism-metric-val {
+    font-size: 26px;
+  }
+
+  .corridor-stop {
+    padding-top: 76px;
+    padding-bottom: 18px;
+  }
+
+  .corridor-stop--1 {
+    padding-bottom: 18px;
+  }
+
+  .corridor-stop--2 {
+    padding-bottom: 0;
+  }
+
+  .corridor-copy--lead,
+  .corridor-copy--side,
+  .corridor-copy--exit {
+    padding-bottom: 24px;
+  }
+
+  .corridor-frame--gate {
+    height: clamp(250px, 54svh, 400px);
+  }
+
+  .corridor-frame--wide {
+    height: clamp(240px, 48svh, 390px);
+  }
+
+  .corridor-frame--edge {
+    height: 100%;
+    max-height: calc(100svh - 152px);
+  }
+
+  .corridor-num {
+    font-size: 46px;
+  }
+
+  .corridor-title {
+    font-size: clamp(24px, 2.2vw, 31px);
+  }
+
+  .corridor-summary {
+    font-size: 13.5px;
+    line-height: 1.58;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile (< 960px): Slide toàn màn hình 100% width + thanh chuyển chặng phía trên
+   -------------------------------------------------------------------------- */
+@media (max-width: 959px) {
+  .tourism-corridor-section {
+    padding: 36px 0 0;
+  }
+
+  .tourism-corridor {
+    height: auto;
+    margin-top: 0;
+  }
+
+  .tourism-corridor__stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tourism-corridor__watermark-band,
+  .corridor-elbow {
+    display: none;
+  }
+
+  /* Cho phép xếp thứ tự Folio 00 (1) → Thanh chuyển chặng (2) → Slide deck (3) */
+  .tourism-corridor__track {
+    display: contents;
+  }
+
+  .corridor-stop.corridor-stop--intro {
+    order: 1;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 8px 20px 24px;
+    box-sizing: border-box;
+  }
+
+  .tourism-corridor .corridor-intro__head.atlas-header {
+    padding: 0;
+  }
+
+  .tourism-corridor .corridor-intro__head .atlas-title {
+    font-size: clamp(28px, 7.6vw, 36px);
+    max-width: none;
+  }
+
+  .tourism-corridor .corridor-intro__head::after {
+    margin-top: 16px;
+  }
+
+  .tourism-corridor .tourism-metrics-row.corridor-intro__metrics {
+    padding: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(25, 27, 25, 0.14);
+  }
+
+  .tourism-corridor .tourism-metrics-rule {
+    left: 0;
+  }
+
+  .tourism-corridor .tourism-metric-item {
+    padding: 14px 0;
+  }
+
+  .corridor-nav-bar {
+    order: 2;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-top: 1px solid rgba(25, 27, 25, 0.14);
+    border-bottom: 1px solid rgba(25, 27, 25, 0.14);
+    background: #F5F1E8;
+  }
+
+  .tourism-corridor .tourism-triptych.corridor-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    padding: 0 16px 0 20px;
+    scroll-padding-inline: 20px;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 0;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  .tourism-corridor .tourism-triptych.corridor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tourism-corridor .tourism-triptych-panel.corridor-nav__btn,
+  .tourism-corridor .tourism-triptych-panel.corridor-nav__btn.is-expanded {
+    height: 46px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .tourism-corridor .tourism-triptych-panel.corridor-nav__btn.is-expanded .corridor-nav__rule {
+    width: 18px;
+    margin-left: 10px;
+  }
+
+  .corridor-slide-arrows {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    border-left: 1px solid rgba(25, 27, 25, 0.12);
+    padding: 0 6px;
+  }
+
+  .corridor-slide-arrow {
+    width: 38px;
+    height: 46px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .corridor-slide-arrow:disabled {
+    opacity: 0.26;
+    cursor: default;
+  }
+
+  .corridor-slide-arrow:not(:disabled):active {
+    color: var(--accent);
+  }
+
+  .corridor-slide-arrow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+
+  .corridor-slides {
+    order: 3;
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    height: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0;
+    padding: 0;
+    box-sizing: border-box;
+    align-items: start;
+    touch-action: pan-x pan-y;
+  }
+
+  .corridor-slides::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Từng slide chiếm trọn 100% màn hình — KHÔNG còn mảnh chữ cắt cụt bên phải */
+  .corridor-stop--0,
+  .corridor-stop--1,
+  .corridor-stop--2 {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    padding: 16px 20px 28px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    align-items: stretch;
+  }
+
+  .corridor-spread {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .corridor-frame,
+  .corridor-frame--gate,
+  .corridor-frame--wide,
+  .corridor-frame--edge {
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .corridor-frame img {
+    transform: none;
+  }
+
+  .corridor-copy,
+  .corridor-copy--lead,
+  .corridor-copy--side,
+  .corridor-copy--exit {
+    max-width: none;
+    padding: 0;
+    align-self: stretch;
+  }
+
+  .corridor-num {
+    font-size: 38px;
+  }
+
+  .corridor-title {
+    font-size: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Giảm chuyển động (prefers-reduced-motion: reduce): xếp dọc tĩnh gọn sạch
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .tourism-corridor {
+    height: auto;
+  }
+
+  .tourism-corridor__stage {
+    position: relative;
+    height: auto;
+  }
+
+  .tourism-corridor__watermark-band,
+  .corridor-elbow,
+  .corridor-nav-bar,
+  .tourism-corridor .tourism-triptych.corridor-nav {
+    display: none;
+  }
+
+  .tourism-corridor__track {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 48px;
+    padding: 36px 3.5vw 56px;
+    box-sizing: border-box;
+    transform: none !important;
+  }
+
+  .corridor-slides {
+    flex-direction: column;
+    gap: 48px;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .corridor-stop--intro {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1.12fr) minmax(290px, 0.88fr);
+    gap: 40px;
+  }
+
+  .tourism-corridor .tourism-metrics-rule {
+    transform: scaleX(1);
+  }
+
+  .corridor-stop,
+  .corridor-stop--0,
+  .corridor-stop--1,
+  .corridor-stop--2 {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .corridor-frame img {
+    transform: none !important;
+  }
+
+  .corridor-frame--gate,
+  .corridor-frame--wide,
+  .corridor-frame--edge {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 959px) {
+  .tourism-corridor__track {
+    padding: 0 20px 44px;
+    gap: 36px;
+  }
+
+  .corridor-stop--intro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+}

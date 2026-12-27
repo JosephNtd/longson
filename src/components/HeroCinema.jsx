@@ -1,9 +1,10 @@
 import { memo, useEffect } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { createTiltController } from './diorama/tiltController';
+import HeroAtmosphereCanvas from './hero/HeroAtmosphereCanvas';
 import '../styles/hero-journal.css';
 
-// Icon cho từng ô ở dải mục lục cuối hero, chọn theo trường `badge` của hero.highlights.
+// Họa phẩm khắc nét mực cổ điển cho từng ô ở dải mục lục cuối hero, đồng bộ nét in với badge-01.webp.
 const BAND_BADGES = {
   overview: () => (
     <img
@@ -15,28 +16,81 @@ const BAND_BADGES = {
     />
   ),
   river: () => (
-    <svg className="hj-band-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M36 28a10 10 0 0 1 16 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="hj-badge-accent" />
-      <path d="M44 10v4.5M53.5 14.5l-3 3M35 14.5l2.5 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="hj-badge-accent" />
-      <path d="M23 12v23" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-      <path d="M23 14c8.5 5 11.5 11.5 11.5 19H23" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10.5 35l3.5 6h21.5l4-6h-29Z" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
-      <path d="M43 34h11v6M42 40h13" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 45q6-2.6 12 0t12 0t12 0t12 0" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
-      <path d="M13 52q6-2.2 12 0t12 0t12 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity="0.78" />
+    <svg className="hj-band-badge hj-band-badge--engraved" viewBox="0 0 100 80" fill="none" aria-hidden="true">
+      {/* Tia nắng sớm đất nung đứt quãng đồng bộ badge-01.webp */}
+      <g className="hj-badge-accent" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round">
+        <path d="M56 19v-7M56 8V5" />
+        <path d="M47 21l-4-6M40 11l-1.8-2.6" />
+        <path d="M65 21l4-6M72 11l1.8-2.6" />
+        <path d="M39 27l-7-3.6M28 21.5l-2.8-1.4" />
+        <path d="M73 27l7-3.6M84 21.5l2.8-1.4" />
+        <path d="M77 35h7M88 35h3" />
+      </g>
+      {/* Chim hải âu cửa biển */}
+      <path d="M23 19c1.8-1.8 3.6-1.4 4.8.4c1.2-1.8 3-2.2 4.8-.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M75 15.5c1.3-1.4 2.7-1.1 3.6.3c.9-1.4 2.3-1.7 3.6-.3" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Vầng mặt trời sớm sau làng bè */}
+      <path d="M46 37a10.5 10.5 0 0 1 20 0" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+      {/* Thuyền ghe bầu Long Sơn với cánh buồm căng gió & nan buồm khắc mảnh */}
+      <path d="M27 16v30" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M27 17.5c11.5 4.8 17.5 13.8 18.2 25.5H27" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M27 24c6.6 1.2 11.4 2.4 14.4 4" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+      <path d="M27 31.5c8.4.8 13.4 1.6 16.8 2.6" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+      <path d="M27 38.5c9.6.4 14.6.8 17.8 1.2" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+      {/* Cánh buồm phụ phía mũi & dây chằng */}
+      <path d="M27 19.5L17.5 39h9.5" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 45.5c2.5 5 5.4 8 10.5 8.5h22.5c5.2-.5 8-3.8 10-8.5H12Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M15.5 49.5h35.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <circle cx="17.5" cy="47.6" r="1" fill="currentColor" />
+      {/* Nhà bè nuôi hàu trên cọc gỗ phía hữu ngạn */}
+      <path d="M62 43.5L74 36.5l12 7" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M65 42.5V54M83 42.5V54M71 45v9M77 45v9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M60.5 49.5h27" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M66.5 40.8h15" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      {/* Đường chân trời & 3 lớp sóng cửa biển */}
+      <path d="M4 54.5h92" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M8 60.5q5.5-3.2 11 0t11 0t11 0t11 0t11 0t11 0t11 0t7-1.6" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
+      <path d="M11 66.5q5.5-3.2 11 0t11 0t11 0t11 0t11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+      <path d="M16 72.5q5.5-3 11 0t11 0t11 0t11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
     </svg>
   ),
   heritage: () => (
-    <svg className="hj-band-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M32 10v4M22 14l2.5 2.5M42 14l-2.5 2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="hj-badge-accent" />
-      <path d="M13 20q2.2-2.2 4.4 0q2.2-2.2 4.4 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-      <path d="M10 31q11-2.5 22-13q11 10.5 22 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16 31h32" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M19 31v11M28 31v11M36 31v11M45 31v11" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
-      <path d="M28 35h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M8 42h48" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
-      <path d="M11 48q6-2.4 12 0t12 0t12 0" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" className="hj-badge-accent" />
-      <path d="M16 54q5.5-2 11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity="0.78" />
+    <svg className="hj-band-badge hj-band-badge--engraved" viewBox="0 0 100 80" fill="none" aria-hidden="true">
+      {/* Tia sáng đất nung tỏa sau nóc Nhà Lớn đồng bộ badge-01.webp */}
+      <g className="hj-badge-accent" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round">
+        <path d="M50 15V9M50 5.5V3.5" />
+        <path d="M40 17l-3.6-5.6M33.8 8.2L32 5.6" />
+        <path d="M60 17l3.6-5.6M66.2 8.2L68 5.6" />
+        <path d="M31 23l-6.4-3.8M20.6 17l-2.6-1.5" />
+        <path d="M69 23l6.4-3.8M79.4 17l2.6-1.5" />
+        <path d="M22 31h-6.5M11.5 31H9" />
+        <path d="M78 31h6.5M88.5 31H91" />
+      </g>
+      {/* Đôi chim bay trên mái ngói */}
+      <path d="M24 14.5c1.5-1.5 3-1.2 4 .3c1-1.5 2.5-1.8 4-.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M70 14.5c1.4-1.4 2.8-1.1 3.8.3c1-1.4 2.4-1.7 3.8-.3" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Nóc mái thượng Nhà Lớn Long Sơn với đầu đao uốn cong */}
+      <path d="M35 24c4.5-.8 10-2.6 15-5.8c5 3.2 10.5 5 15 5.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M31 28.5c6-1 13-3.5 19-8.2c6 4.7 13 7.2 19 8.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Mái ngói âm dương tầng chính xòe rộng */}
+      <path d="M16 39.5c11.5-1.8 23-6 34-12.5c11 6.5 22.5 10.7 34 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 39.5h56" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Đường sống ngói khắc mảnh */}
+      <path d="M38 30.8L31 39.2M44 29.2L41 39.2M50 28.2V39.2M56 29.2L59 39.2M62 30.8L69 39.2" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" />
+      {/* Hàng cột gỗ, hoành phi & gian chánh điện */}
+      <path d="M27 39.5V54M37 39.5V54M63 39.5V54M73 39.5V54" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+      <path d="M43 39.5V54M57 39.5V54" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      {/* Hoành phi & cửa gỗ chính */}
+      <rect x="44.5" y="42" width="11" height="3.8" rx="0.8" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M46.5 54v-5.5a3.5 3.5 0 0 1 7 0V54" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      {/* Tán cây cổ thụ hai bên sân */}
+      <path d="M12 54v-6.5M12 48.5c-2.5-1-3.2-3.6-1.2-5c1.4-1 3.6-.6 4.4.8c1.4-.4 2.8.8 2.4 2.4c-.3 1.4-1.8 2.2-3.2 2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M88 54v-6.5M88 48.5c2.5-1 3.2-3.6 1.2-5c-1.4-1-3.6-.6-4.4.8c-1.4-.4-2.8.8-2.4 2.4c.3 1.4 1.8 2.2 3.2 2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Nền sân gạch & 3 lớp sóng bao quanh đảo */}
+      <path d="M4 54.5h92" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M8 60.5q5.5-3.2 11 0t11 0t11 0t11 0t11 0t11 0t11 0t7-1.6" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
+      <path d="M11 66.5q5.5-3.2 11 0t11 0t11 0t11 0t11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
+      <path d="M16 72.5q5.5-3 11 0t11 0t11 0t11 0t11 0t11 0" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
     </svg>
   ),
 };
@@ -193,6 +247,8 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
 
           <div className="hj-top-paper-tint" aria-hidden="true" />
 
+          <HeroAtmosphereCanvas containerRef={heroStageRef} />
+
           <img
             src="/images/hero-assets/vintage-map.webp"
             alt=""
@@ -249,7 +305,7 @@ const HeroCinema = memo(function HeroCinema({ heroStageRef, hero, onExplore, onN
                 <button
                   type="button"
                   className="hj-btn-secondary"
-                  onClick={() => onNavigate && onNavigate('chapter-03')}
+                  onClick={() => onNavigate && onNavigate('chapter-epilogue')}
                 >
                   <span className="hj-btn-circle" aria-hidden="true">
                     <svg viewBox="0 0 12 12" width="10" height="10">

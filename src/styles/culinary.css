@@ -2,6 +2,15 @@
   background: #F5F1E8;
   color: var(--ink);
   overflow: clip;
+  position: relative;
+}
+
+.culinary-section::after {
+  content: '';
+  display: block;
+  height: clamp(32px, 5vh, 56px);
+  background: linear-gradient(to bottom, rgba(245, 241, 232, 0), #F5F1E8);
+  pointer-events: none;
 }
 
 .culinary-par-stage {
@@ -10,6 +19,16 @@
   isolation: isolate;
   padding: clamp(72px, 10vh, 124px) 3.5vw 0;
   overflow: hidden;
+}
+
+.culinary-ember-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .culinary-par-inner {
@@ -112,8 +131,8 @@
 .culinary-river-boat {
   position: absolute;
   z-index: 1;
-  width: 62px;
-  height: 28px;
+  width: 118px;
+  height: 52px;
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, calc(-50% + 7px)) scale(0.94);

@@ -3,15 +3,13 @@ import CustomsThreshold from './customs/CustomsThreshold.jsx';
 import CustomsCandleHall from './customs/CustomsCandleHall.jsx';
 import CustomsBambooWax from './customs/CustomsBambooWax.jsx';
 import CustomsQuoteWalk from './customs/CustomsQuoteWalk.jsx';
-import LongSonNow from './footer/LongSonNow.jsx';
 import { useI18n } from '../i18n/I18nContext';
 import '../styles/customs-ritual.css';
 
 // Chương 04 (id chapter-05) kể theo một mạch nghi lễ:
 // A ngưỡng cửa (để guốc lại) → B chánh điện tối (soi nến bốn nếp sống)
 // → C áo quan tre dùng chung → hừng sáng → câu trích "đọc theo bước chân" (xỏ lại guốc ra về,
-// con dấu đóng xuống) → footer. Nút mở hồ sơ chương đã bỏ: hồ sơ lặp lại nội dung ba cảnh.
-// Footer: "Long Sơn lúc này" (ô cửa nhìn về đảo đúng giờ thật) → dòng bản quyền.
+// con dấu đóng xuống). Footer (LongSonNow) được tách lên App.jsx sau ChapterEpilogue.
 const ChapterCustoms = memo(function ChapterCustoms({
   customsSection,
   heritageQuote,
@@ -51,22 +49,6 @@ const ChapterCustoms = memo(function ChapterCustoms({
         seal={siteFooter?.seal}
         label={t('customs.quoteLabel')}
       />
-
-      <footer className="monograph-footer">
-        <LongSonNow festivals={siteFooter?.festivals} message={siteFooter?.shipMessage} />
-
-        <div className="monograph-footer__inner monograph-footer__base">
-          <div className="monograph-colophon">
-            <span>
-              {/* NBSP trước dấu "·" để dấu không rơi xuống đầu dòng khi xuống hàng */}
-              {[siteFooter?.colophonLeft, siteFooter?.colophonRight].filter(Boolean).join('\u00A0· ')}
-            </span>
-            {siteFooter?.copyright && (
-              <span className="monograph-colophon__copyright">{siteFooter.copyright}</span>
-            )}
-          </div>
-        </div>
-      </footer>
     </>
   );
 });

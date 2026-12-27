@@ -1,0 +1,583 @@
+/* ==========================================================================
+   Chặng Kết (#chapter-epilogue + #act-sunset)
+   Đặt sau Chương 04 (Nhà Lớn), ngay trước Footer ("Long Sơn lúc này").
+   Thẩm mỹ: Sổ tay lữ hành kẻ chỉ mực mảnh trên giấy mộc — KHÔNG card SaaS,
+   KHÔNG bộ đếm 01/04, KHÔNG chấm trạng thái, KHÔNG tranh vector hoạt hình.
+   ========================================================================== */
+
+.epilogue-section {
+  position: relative;
+  --epilogue-bg: #F5F1E8;
+  padding: clamp(88px, 13vh, 148px) 0 clamp(68px, 10vh, 112px);
+  background: var(--epilogue-bg);
+  transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.epilogue-section > .atlas-inner {
+  padding-left: 3.5vw;
+  padding-right: 3.5vw;
+  box-sizing: border-box;
+}
+
+/* Sắc giấy chuyển nhẹ theo buổi trong ngày thực từ slot.time */
+.epilogue-phase--morning {
+  --epilogue-bg: #F2F2EB;
+}
+
+.epilogue-phase--midMorning {
+  --epilogue-bg: #F5F1E8;
+}
+
+.epilogue-phase--midday {
+  --epilogue-bg: #F4EDE0;
+}
+
+.epilogue-phase--afternoon {
+  --epilogue-bg: #F2E7D8;
+}
+
+.epilogue-ledger.print-timetable {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(32px, 5vw, 84px);
+  align-items: start;
+}
+
+/* Cột trái: Sticky nhẹ (KHÔNG GSAP pin) hiển thị giờ lớn mảnh kiểu ấn phẩm */
+.epilogue-lead-col {
+  position: sticky;
+  top: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.epilogue-hour-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(25, 27, 25, 0.16);
+}
+
+.epilogue-hour-big {
+  font-family: var(--font-serif);
+  font-size: clamp(64px, 7.6vw, 112px);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.epilogue-phase-name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(19px, 1.6vw, 24px);
+  font-weight: 300;
+  color: var(--ink);
+  opacity: 0.86;
+}
+
+.epilogue-active-title {
+  margin: 4px 0 0;
+  max-width: 30ch;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: rgba(25, 27, 25, 0.72);
+}
+
+/* Cột phải: Danh sách kẻ chỉ ngang (hairline ledger) cho 2–8 chặng */
+.epilogue-stops-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(25, 27, 25, 0.18);
+}
+
+.epilogue-stop-item {
+  border-bottom: 1px solid rgba(25, 27, 25, 0.14);
+}
+
+.epilogue-stop-btn {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: clamp(22px, 3vh, 30px) 8px clamp(22px, 3vh, 30px) 22px;
+  display: grid;
+  grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
+  gap: 10px 24px;
+  align-items: baseline;
+  cursor: pointer;
+  color: rgba(25, 27, 25, 0.62);
+  transition: color 0.32s ease, padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.epilogue-stop-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: var(--accent);
+  transform-origin: center;
+  transform: scaleY(0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.epilogue-stop-btn:hover {
+  color: var(--ink);
+}
+
+.epilogue-stop-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.epilogue-stop-btn.is-active {
+  color: var(--ink);
+  padding-left: 26px;
+}
+
+.epilogue-stop-btn.is-active::before {
+  transform: scaleY(1);
+}
+
+.epilogue-stop-time {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: rgba(25, 27, 25, 0.45);
+  transition: color 0.32s ease;
+}
+
+.epilogue-stop-btn.is-active .epilogue-stop-time {
+  color: var(--accent);
+}
+
+.epilogue-stop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.epilogue-stop-title {
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 1.9vw, 27px);
+  font-weight: 400;
+  line-height: 1.24;
+  color: inherit;
+}
+
+.epilogue-stop-detail {
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: rgba(25, 27, 25, 0.72);
+  max-width: 50ch;
+}
+
+/* Cổng mở Bản đồ 3D — dải biên tập phẳng với kẻ chỉ mảnh trên/dưới */
+.epilogue-map-band.tourism-map-portal {
+  margin-top: clamp(56px, 8vh, 88px);
+  padding: clamp(26px, 3.6vh, 36px) 0;
+  height: auto;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(25, 27, 25, 0.16);
+  border-bottom: 1px solid rgba(25, 27, 25, 0.16);
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) auto;
+  gap: clamp(20px, 3.2vw, 44px);
+  align-items: center;
+}
+
+.epilogue-map-band__preview.tourism-map-portal__preview {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  min-height: 0;
+  flex: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #E8E1D3;
+}
+
+.epilogue-map-band__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.epilogue-map-band__preview:hover img {
+  transform: scale(1.04);
+}
+
+.epilogue-map-band__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.epilogue-map-band__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.1vw, 31px);
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.epilogue-map-band__desc {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: rgba(25, 27, 25, 0.74);
+  max-width: 44ch;
+}
+
+.epilogue-map-link {
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--accent);
+  padding: 8px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s ease, gap 0.28s ease;
+}
+
+.epilogue-map-link:hover {
+  color: var(--accent);
+  gap: 14px;
+}
+
+.epilogue-map-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Hoàng hôn sông Chà Và (#act-sunset) — chỉnh sắc quang học CSS thuần, không vẽ đốm sáng giả AI */
+.sunset-frame .sunset-photo {
+  transition:
+    filter 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sunset-moment--0 .sunset-photo {
+  filter: brightness(1.02) contrast(1.02) saturate(1.06);
+}
+
+.sunset-moment--1 .sunset-photo {
+  filter: brightness(0.9) contrast(1.06) saturate(1.06);
+}
+
+.sunset-moment--2 .sunset-photo {
+  filter: brightness(0.76) contrast(1.08) saturate(0.92);
+}
+
+.sunset-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 1.1s ease, background 1.1s ease;
+}
+
+.sunset-moment--0 .sunset-grade {
+  background: linear-gradient(
+    to bottom,
+    rgba(226, 152, 78, 0.14) 0%,
+    rgba(226, 152, 78, 0.04) 48%,
+    rgba(226, 152, 78, 0) 100%
+  );
+}
+
+.sunset-moment--1 .sunset-grade {
+  background: linear-gradient(
+    to bottom,
+    rgba(64, 34, 24, 0.18) 0%,
+    rgba(176, 86, 42, 0.12) 48%,
+    rgba(176, 86, 42, 0) 100%
+  );
+}
+
+.sunset-moment--2 .sunset-grade {
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 22, 38, 0.42) 0%,
+    rgba(34, 22, 24, 0.22) 52%,
+    rgba(16, 14, 18, 0) 100%
+  );
+}
+
+.sunset-frame .sunset-vignette {
+  z-index: 2;
+  background: linear-gradient(
+    to bottom,
+    rgba(22, 16, 13, 0.14) 0%,
+    rgba(22, 16, 13, 0.04) 36%,
+    rgba(20, 14, 11, 0.64) 72%,
+    rgba(16, 12, 10, 0.90) 100%
+  );
+}
+
+.sunset-frame .sunset-overlay {
+  z-index: 3;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.sunset-moments {
+  padding-top: 16px;
+  border-top: 1px solid rgba(244, 239, 230, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 0;
+}
+
+.sunset-moment-btn {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 4px 10px 6px 0;
+  margin-right: 10px;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(244, 239, 230, 0.56);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+@media (min-width: 1080px) {
+  .sunset-moments {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+}
+
+.sunset-moment-btn:not(:last-child) {
+  border-right: 1px solid rgba(244, 239, 230, 0.22);
+}
+
+.sunset-moment-btn:last-child {
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.sunset-moment-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: #F0AE72;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sunset-moment-btn:last-child::after {
+  right: 0;
+}
+
+.sunset-moment-btn:hover {
+  color: rgba(250, 246, 236, 0.92);
+}
+
+.sunset-moment-btn:focus-visible {
+  outline: 2px solid #FFC67A;
+  outline-offset: 4px;
+}
+
+.sunset-moment-btn.is-passed {
+  color: rgba(244, 239, 230, 0.78);
+}
+
+.sunset-moment-btn.is-active {
+  color: #FFE4BE;
+  font-weight: 500;
+}
+
+.sunset-moment-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 959px) {
+  .epilogue-section {
+    padding: 68px 0 52px;
+  }
+
+  .epilogue-section > .atlas-inner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .epilogue-ledger.print-timetable {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .epilogue-lead-col {
+    position: sticky;
+    top: 56px;
+    z-index: 4;
+    align-self: stretch;
+    width: calc(100% + 40px);
+    box-sizing: border-box;
+    margin: 0 -20px 12px;
+    padding: 8px 20px 10px;
+    gap: 2px;
+    background-color: var(--epilogue-bg);
+    border-bottom: 1px solid rgba(25, 27, 25, 0.14);
+    transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .epilogue-hour-stage {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 2px;
+    border-top: 0;
+  }
+
+  .epilogue-hour-big {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .epilogue-phase-name {
+    font-size: 15.5px;
+    text-align: right;
+  }
+
+  .epilogue-active-title {
+    display: none;
+  }
+
+  .epilogue-stops-list {
+    border-top: 0;
+  }
+
+  .epilogue-stop-btn {
+    min-height: 48px;
+    grid-template-columns: minmax(52px, auto) minmax(0, 1fr);
+    gap: 8px 14px;
+    padding: 18px 4px 18px 14px;
+  }
+
+  .epilogue-stop-btn.is-active {
+    padding-left: 18px;
+  }
+
+  .epilogue-stop-title {
+    font-size: 19px;
+  }
+
+  .epilogue-map-band.tourism-map-portal {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 44px;
+    padding: 24px 0;
+  }
+
+  .epilogue-map-link {
+    min-height: 44px;
+    padding: 10px 2px;
+  }
+
+  .sunset-section {
+    padding: 0 0 6vh;
+  }
+
+  .sunset-frame {
+    min-height: 76svh;
+    padding-top: 32svh;
+  }
+
+  .sunset-frame .sunset-vignette {
+    background: linear-gradient(
+      to bottom,
+      rgba(22, 16, 13, 0.16) 0%,
+      rgba(22, 16, 13, 0.08) 38%,
+      rgba(20, 14, 11, 0.72) 66%,
+      rgba(14, 10, 8, 0.94) 100%
+    );
+  }
+
+  .sunset-overlay {
+    padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+    gap: 16px;
+  }
+
+  .sunset-overlay__left h2 {
+    font-size: clamp(30px, 8.6vw, 42px);
+  }
+
+  .sunset-overlay__right p {
+    font-size: 14.5px;
+    line-height: 1.72;
+    margin-bottom: 16px;
+  }
+
+  .sunset-moments {
+    gap: 4px 14px;
+    padding-top: 12px;
+  }
+
+  .sunset-moment-btn {
+    min-height: 40px;
+    padding: 8px 0;
+    display: inline-flex;
+    align-items: center;
+    margin-right: 0;
+    border-right: 0 !important;
+  }
+
+  .sunset-moment-btn::after {
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epilogue-section,
+  .epilogue-lead-col,
+  .epilogue-stop-btn,
+  .epilogue-stop-btn::before,
+  .epilogue-stop-time,
+  .epilogue-map-band__preview img,
+  .epilogue-map-link,
+  .sunset-frame .sunset-photo,
+  .sunset-grade,
+  .sunset-moment-btn,
+  .sunset-moment-btn::after {
+    transition: none;
+  }
+}

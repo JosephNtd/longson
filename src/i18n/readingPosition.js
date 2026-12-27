@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Ghi nhớ người dùng đang đọc tới đâu trước khi đổi ngôn ngữ, để dựng lại trang xong thì
 // đưa họ về đúng đoạn đó. Bản tiếng Anh dài ngắn khác bản tiếng Việt, nên không giữ số pixel
 // mà giữ "đang ở section nào, đã đọc được bao nhiêu phần của section đó".
-const ANCHOR_IDS = ['chapter-01', 'chapter-03', 'act-sunset', 'chapter-04', 'chapter-05'];
+const ANCHOR_IDS = ['chapter-01', 'chapter-03', 'chapter-04', 'chapter-05', 'chapter-epilogue', 'act-sunset'];
 
 function absoluteTop(el) {
   return el.getBoundingClientRect().top + window.scrollY;

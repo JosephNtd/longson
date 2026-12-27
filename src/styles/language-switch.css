@@ -112,7 +112,8 @@
 .ls-lang-veil {
   position: fixed;
   inset: 0;
-  z-index: 1400; /* trên mọi lớp khác của trang (cao nhất hiện là 1300) */
+  z-index: 1400;
+  /* trên mọi lớp khác của trang (cao nhất hiện là 1300) */
   background: #F5F1E8;
   opacity: 0;
   visibility: hidden;
@@ -132,6 +133,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .ls-lang-btn,
   .ls-lang-veil,
   .ls-lang-veil.is-active {

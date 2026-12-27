@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CulinaryInkSketches from './culinary/CulinaryInkSketches.jsx';
 import CulinaryLandSpread from './culinary/CulinaryLandSpread.jsx';
+import EstuaryWoodenBoat from './culinary/EstuaryWoodenBoat.jsx';
+import CulinaryEmberVeil from './culinary/CulinaryEmberVeil.jsx';
 import { useI18n } from '../i18n/I18nContext';
 
 const STEP_THRESHOLDS = [0, 0.22, 0.44, 0.66];
@@ -37,28 +39,6 @@ const RIVER_BOAT_STAGES = [
   { id: 'boat-2', min: 0.5, max: 0.8, mirror: true },
   { id: 'boat-3', min: 0.8, max: 1.01, mirror: false },
 ];
-
-function RiverBoatSketch({ mirror = false }) {
-  return (
-    <svg
-      className={`culinary-river-boat-svg ${mirror ? 'is-mirrored' : ''}`}
-      viewBox="0 0 76 34"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M 8 19 Q 36 25.5 67 16.5 L 61.5 23.5 Q 36 27.5 14 23 Z"
-        className="culinary-boat-hull"
-      />
-      <path d="M 11 20.5 Q 36 25.5 63.5 18.2" className="culinary-boat-ink" />
-      <path d="M 25 19.8 Q 31 12.5 41 13.5 L 43 19.5" className="culinary-boat-ink" />
-      <path d="M 29 19.5 L 30.5 14.5" className="culinary-boat-ink-thin" />
-      <path d="M 46 19.5 L 55 9" className="culinary-boat-accent" />
-      <path d="M 6 28 Q 22 26 37 28 T 68 27.5" className="culinary-boat-wave" />
-      <path d="M 18 31.2 Q 33 29.8 49 31.2" className="culinary-boat-wave-soft" />
-    </svg>
-  );
-}
 
 const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onScrollTo }) {
   const { t } = useI18n();
@@ -865,6 +845,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onScro
       aria-label={t('culinary.label')}
     >
       <div className="culinary-par-stage">
+        <CulinaryEmberVeil />
         <div className="culinary-par-inner">
           <header className="culinary-par-header">
             <div>
@@ -939,7 +920,7 @@ const ChapterCulinary = memo(function ChapterCulinary({ culinaryShowcase, onScro
                 data-max={stage.max}
                 aria-hidden="true"
               >
-                <RiverBoatSketch mirror={stage.mirror} />
+                <EstuaryWoodenBoat mirror={stage.mirror} />
               </div>
             ))}
 

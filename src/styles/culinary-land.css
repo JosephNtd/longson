@@ -18,7 +18,7 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   padding: clamp(74px, 9.2vh, 92px) 3.5vw 0;
@@ -88,7 +88,7 @@
   position: relative;
   flex: 1;
   width: 100%;
-  overflow: hidden;
+  overflow: clip;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.28) 92%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.28) 92%, rgba(0, 0, 0, 0) 100%);
 }
