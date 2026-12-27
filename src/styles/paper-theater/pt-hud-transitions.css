@@ -1,0 +1,1079 @@
+.pt-crumple-hd--3 {
+  width: min(46vw, 560px);
+  max-height: 66vh;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 42px rgba(34, 26, 18, 0.34));
+}
+
+.pt-crumple-hd--4 {
+  width: min(36vw, 440px);
+  max-height: 54vh;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 30px 48px rgba(30, 22, 14, 0.4));
+}
+
+.pt-overlay[data-tod='night'] .pt-crumple-hd--1 {
+  mix-blend-mode: normal;
+  filter: brightness(0.28) saturate(0.65) hue-rotate(175deg) contrast(1.1);
+}
+
+.pt-overlay[data-tod='night'] .pt-crumple-hd--2,
+.pt-overlay[data-tod='night'] .pt-crumple-hd--3,
+.pt-overlay[data-tod='night'] .pt-crumple-hd--4 {
+  filter: brightness(0.44) saturate(0.68) hue-rotate(172deg) drop-shadow(0 26px 44px rgba(4, 8, 16, 0.65));
+}
+
+.pt-copy {
+  position: absolute;
+  top: clamp(72px, min(10.5vh, 11dvh), 116px);
+  left: clamp(28px, 4.6vw, 72px);
+  z-index: 14;
+  max-width: min(460px, 84vw);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.42s ease,
+    transform 0.56s var(--pt-ease);
+}
+
+.pt-copy.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  transition-delay: 0.18s;
+}
+
+.pt-copy.is-past {
+  opacity: 0;
+  transform: translate3d(-34px, 0, 0);
+  transition-delay: 0s;
+}
+
+.pt-copy.is-next {
+  opacity: 0;
+  transform: translate3d(34px, 0, 0);
+  transition-delay: 0s;
+}
+
+.pt-era {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pt-era-color);
+  transition: color 0.55s ease;
+}
+
+.pt-era-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pt-meta-rule {
+  width: clamp(32px, 4.2vw, 58px);
+  height: 1px;
+  background: var(--pt-rule-color);
+  transition: background-color 0.55s ease;
+}
+
+.pt-title {
+  margin: 10px 0 11px;
+  font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', 'Times New Roman', serif);
+  font-size: clamp(25px, min(2.75vw, 4.5dvh), 40px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--pt-ink);
+  transition: color 0.55s ease;
+  text-wrap: balance;
+}
+
+.pt-caption {
+  margin: 0;
+  max-width: 43ch;
+  font-family: var(--font-serif, 'Newsreader', 'Palatino Linotype', 'Times New Roman', serif);
+  font-size: clamp(13.5px, min(1vw, 1.82dvh), 15.8px);
+  font-weight: 400;
+  line-height: 1.68;
+  color: #2c2d27;
+  transition: color 0.55s ease;
+  text-wrap: pretty;
+}
+
+.pt-stage[data-tod='night'] .pt-caption {
+  color: var(--pt-ink-soft);
+}
+
+.pt-copy-rule {
+  position: relative;
+  margin-top: 15px;
+  width: 66px;
+  height: 1px;
+  background: var(--pt-rule-color);
+  transition: background-color 0.55s ease;
+}
+
+.pt-copy-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--pt-era-color);
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0.78;
+}
+
+.pt-corner-label {
+  position: absolute;
+  top: clamp(68px, 9.6vh, 108px);
+  right: clamp(26px, 4.2vw, 66px);
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pt-ink-corner);
+  transition: color 0.55s ease;
+  opacity: 0.85;
+}
+
+.pt-scene-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  z-index: 1240;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+.pt-scene-nav::before {
+  content: '';
+  position: absolute;
+  inset: -4px -8px;
+  z-index: -1;
+  background: url('/images/paper-theater/pt-btn-strip.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 12px rgba(28, 22, 16, 0.22));
+  transition: filter 0.45s ease;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-scene-nav::before {
+  filter: sepia(0.28) brightness(0.92) drop-shadow(0 5px 12px rgba(38, 24, 14, 0.28));
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-nav::before {
+  filter: brightness(0.22) saturate(0.55) hue-rotate(185deg) drop-shadow(0 6px 16px rgba(4, 8, 14, 0.55));
+}
+
+.pt-scene-btn {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #24231e;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-btn {
+  color: #ece4d2;
+}
+
+.pt-scene-btn:hover:not(:disabled) {
+  background: rgba(143, 58, 36, 0.09);
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-btn:hover:not(:disabled) {
+  background: rgba(242, 234, 217, 0.12);
+}
+
+.pt-scene-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.pt-scene-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-left: 1px solid rgba(59, 49, 41, 0.16);
+  border-right: 1px solid rgba(59, 49, 41, 0.16);
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dots {
+  border-color: rgba(232, 224, 206, 0.16);
+}
+
+.pt-scene-dot {
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(36, 35, 30, 0.56);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dot {
+  color: rgba(236, 228, 210, 0.58);
+}
+
+.pt-scene-dot.is-active {
+  background: #8f3a24;
+  color: #f8f2e6;
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dot.is-active {
+  background: #c77b58;
+  color: #161c22;
+}
+
+.pt-bottom-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 clamp(20px, 4vw, 56px);
+  background: var(--pt-plate-bg);
+  border-top: 1px solid var(--pt-plate-border);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pt-plate-ink);
+  transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+  white-space: nowrap;
+}
+
+.pt-plate-line {
+  flex: 1;
+  max-width: 240px;
+  height: 1px;
+  background: var(--pt-rule-color);
+  transition: background-color 0.55s ease;
+}
+
+.pt-topbar {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: clamp(24px, 3.6vw, 48px);
+  z-index: 1250;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  gap: 14px;
+}
+
+.pt-overlay .pt-topbar .flp-modal-back-btn,
+.pt-overlay .pt-topbar .pt-mode-switch,
+.pt-sound-btn,
+.pt-calm-btn {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: 0;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(28, 29, 26, 0.78);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.pt-overlay .pt-topbar .flp-modal-back-btn svg,
+.pt-sound-btn svg,
+.pt-calm-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.pt-overlay .pt-topbar .flp-modal-back-btn::before,
+.pt-overlay .pt-topbar .pt-mode-switch::before,
+.pt-sound-btn::before,
+.pt-calm-btn::before {
+  content: none;
+}
+
+.pt-overlay .pt-topbar .flp-modal-back-btn {
+  gap: 6px;
+}
+
+.pt-overlay .pt-topbar .pt-mode-switch {
+  position: relative;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.pt-overlay .pt-topbar .pt-mode-switch::before,
+.pt-overlay .pt-topbar .pt-mode-switch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 13px;
+  background: rgba(59, 49, 41, 0.22);
+}
+
+.pt-overlay .pt-topbar .pt-mode-switch::before {
+  left: 0;
+}
+
+.pt-overlay .pt-topbar .pt-mode-switch::after {
+  right: 0;
+}
+
+.pt-overlay .pt-topbar .pt-mode-pill {
+  position: relative;
+  height: 28px;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: rgba(28, 29, 26, 0.45);
+  background: transparent;
+  transition: color 0.2s ease;
+}
+
+.pt-overlay .pt-topbar .pt-mode-pill:hover {
+  color: rgba(28, 29, 26, 0.85);
+}
+
+.pt-overlay .pt-topbar .pt-mode-pill.is-active {
+  background: transparent;
+  color: #8f3a24;
+}
+
+.pt-overlay .pt-topbar .pt-mode-pill.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1.5px;
+  background: #8f3a24;
+}
+
+.pt-sound-btn {
+  width: 24px;
+  cursor: pointer;
+}
+
+.pt-calm-btn {
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pt-overlay .pt-topbar .flp-modal-back-btn:hover,
+.pt-sound-btn:hover,
+.pt-calm-btn:hover {
+  color: #1c1d1a;
+}
+
+.pt-calm-btn.is-active {
+  color: #2f5441;
+  font-weight: 600;
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar .flp-modal-back-btn,
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-switch,
+.pt-overlay[data-tod='night'] .pt-sound-btn,
+.pt-overlay[data-tod='night'] .pt-calm-btn {
+  color: rgba(236, 228, 210, 0.82);
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-switch::before,
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-switch::after {
+  background: rgba(232, 224, 206, 0.22);
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-pill {
+  color: rgba(236, 228, 210, 0.45);
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-pill.is-active {
+  color: #d8906e;
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar .pt-mode-pill.is-active::after {
+  background: #d8906e;
+}
+
+.pt-overlay[data-tod='night'] .pt-calm-btn.is-active {
+  color: #8cc4a2;
+}
+
+@media (max-width: 767px) {
+  .pt-calm-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pt-calm-btn span {
+    display: none;
+  }
+}
+
+.pt-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-overlay,
+  .pt-overlay button,
+  .pt-overlay [data-cursor] {
+    cursor: none;
+  }
+
+  .pt-cursor {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .pt-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .pt-cursor__dot {
+    position: fixed;
+    top: -3.5px;
+    left: -3.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8f3a24;
+    box-shadow: 0 0 0 1.5px rgba(245, 239, 225, 0.75);
+    will-change: transform;
+  }
+
+  .pt-cursor__ring {
+    position: fixed;
+    top: -15px;
+    left: -15px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.2px solid rgba(143, 58, 36, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition:
+      width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .pt-cursor__label {
+    font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8f3a24;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .pt-cursor[data-mode='touch'] .pt-cursor__ring {
+    top: -27px;
+    left: -27px;
+    width: 54px;
+    height: 54px;
+    background: rgba(245, 239, 225, 0.56);
+    border-color: rgba(143, 58, 36, 0.78);
+    backdrop-filter: blur(2px);
+  }
+
+  .pt-cursor[data-mode='touch'] .pt-cursor__dot {
+    opacity: 0;
+  }
+
+  .pt-cursor[data-mode='touch'] .pt-cursor__label {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .pt-cursor[data-mode='ui'] .pt-cursor__ring {
+    top: -11px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    border-color: rgba(143, 58, 36, 0.76);
+    background: rgba(143, 58, 36, 0.1);
+  }
+
+  .pt-cursor.is-down .pt-cursor__ring {
+    border-width: 2px;
+    background: rgba(143, 58, 36, 0.18);
+  }
+}
+
+@keyframes ptShaftBreathe {
+  0% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes ptCloudTraverse {
+  0% {
+    transform: translate3d(26vw, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ptCloudSway {
+  0% {
+    transform: translate3d(-12px, 0, 0);
+  }
+  100% {
+    transform: translate3d(16px, -4px, 0);
+  }
+}
+
+@keyframes ptTileDriftLeft {
+  from {
+    transform: translate3d(0, -2px, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--tile-w) * -0.5), 2px, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--tile-w) * -1), -2px, 0);
+  }
+}
+
+@keyframes ptTileDriftRight {
+  from {
+    transform: translate3d(calc(var(--tile-w) * -1), 2px, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--tile-w) * -0.5), -2px, 0);
+  }
+  to {
+    transform: translate3d(0, 2px, 0);
+  }
+}
+
+@keyframes ptEgretTraverse {
+  0% {
+    transform: translate3d(104vw, 13vh, 0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.96;
+  }
+  74% {
+    opacity: 0.96;
+  }
+  94% {
+    transform: translate3d(25vw, -15vh, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(21vw, -17vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ptEgretThermal {
+  0% {
+    transform: translate3d(0, 6px, 0) rotate(-1.4deg);
+  }
+  100% {
+    transform: translate3d(0, -7px, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes ptEgretFlap {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 120% 0%;
+  }
+}
+
+@keyframes ptSplashRing {
+  0% {
+    transform: translate3d(var(--splash-x), 0, 0) scale(0.22);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(var(--splash-x), 0, 0) scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes ptTreeSway {
+  0% {
+    transform: skewX(-1.3deg);
+  }
+  100% {
+    transform: skewX(1.3deg);
+  }
+}
+
+@keyframes ptTreeSwayAlt {
+  0% {
+    transform: skewX(1.2deg);
+  }
+  100% {
+    transform: skewX(-1.4deg);
+  }
+}
+
+@keyframes ptReedTipSway {
+  0% {
+    transform: skewX(-2.4deg);
+  }
+  50% {
+    transform: skewX(1deg);
+  }
+  100% {
+    transform: skewX(2.6deg);
+  }
+}
+
+@keyframes ptShipSurgeFar {
+  0% {
+    transform: translate3d(-10px, 2px, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(4px, -2px, 0) rotate(1.1deg);
+  }
+  100% {
+    transform: translate3d(14px, 1.5px, 0) rotate(-0.6deg);
+  }
+}
+
+@keyframes ptShipSurgeMid {
+  0% {
+    transform: translate3d(-16px, 2.5px, 0) rotate(-1.3deg);
+  }
+  50% {
+    transform: translate3d(8px, -3px, 0) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(22px, 2px, 0) rotate(-0.8deg);
+  }
+}
+
+@keyframes ptShipSurgeHero {
+  0% {
+    transform: translate3d(-14px, 3.5px, 0) rotate(-1.6deg);
+  }
+  45% {
+    transform: translate3d(10px, -4px, 0) rotate(1.9deg);
+  }
+  100% {
+    transform: translate3d(26px, 2px, 0) rotate(-0.9deg);
+  }
+}
+
+@keyframes ptCloudSailLeft {
+  0% {
+    transform: translate3d(114vw, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(26vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes ptMtnSailLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--mtn-tile-w) * -1), 0, 0);
+  }
+}
+
+@keyframes ptSailPass {
+  from {
+    transform: translate3d(118vw, 0, 0);
+  }
+  to {
+    transform: translate3d(-34vw, 0, 0);
+  }
+}
+
+@keyframes ptWakeTrail {
+  0% {
+    transform: translate3d(8px, 0, 0) scaleX(0.86);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-24px, 0, 0) scaleX(1.14);
+    opacity: 0.78;
+  }
+}
+
+@keyframes ptFleetEnterHero {
+  0% {
+    transform: translate3d(-26vw, 0, 0) rotate(-0.8deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ptFleetEnterMid {
+  0% {
+    transform: translate3d(-22vw, 0, 0) rotate(-0.6deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ptFleetEnterRightLead {
+  0% {
+    transform: translate3d(-24vw, 0, 0) rotate(-0.6deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ptFleetEnterFar {
+  0% {
+    transform: translate3d(-18vw, 0, 0) rotate(-0.4deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ptShipRock {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  18% {
+    transform: translate3d(0, 4px, 0) rotate(-5.2deg);
+  }
+  42% {
+    transform: translate3d(0, -2.5px, 0) rotate(3.6deg);
+  }
+  66% {
+    transform: translate3d(0, 1.5px, 0) rotate(-1.9deg);
+  }
+  84% {
+    transform: translate3d(0, -0.5px, 0) rotate(0.8deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes ptShipRippleOut {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes ptTreeRustle {
+  0% {
+    transform: skewX(0deg);
+  }
+  25% {
+    transform: skewX(-4deg);
+  }
+  55% {
+    transform: skewX(2.8deg);
+  }
+  80% {
+    transform: skewX(-1.2deg);
+  }
+  100% {
+    transform: skewX(0deg);
+  }
+}
+
+@keyframes ptTreeRustleAlt {
+  0% {
+    transform: skewX(0deg);
+  }
+  28% {
+    transform: skewX(3.6deg);
+  }
+  58% {
+    transform: skewX(-2.4deg);
+  }
+  82% {
+    transform: skewX(1deg);
+  }
+  100% {
+    transform: skewX(0deg);
+  }
+}
+
+@media (max-width: 920px) {
+  /* Sân khấu toàn cảnh rộng 1080px chuẩn tỉ lệ máy tính — vuốt trái/phải lia vừa khít từ mép trái tới mép phải trên cả điện thoại lẫn máy tính bảng */
+  .pt-stage {
+    --pt-pan-span: max(0px, calc((1080px - 100vw) / 2));
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: max(100vw, 1080px);
+    translate: calc(-50% + var(--pt-pan) * var(--pt-pan-span) * -1) 0;
+  }
+
+  .pt-corner-label,
+  .pt-sun-shafts,
+  .pt-plate-line {
+    display: none;
+  }
+
+  .pt-copy {
+    top: 68px;
+    left: 50%;
+    right: auto;
+    width: min(calc(100vw - 36px), 440px);
+    max-width: none;
+    translate: calc(-50% + var(--pt-pan) * var(--pt-pan-span)) 0;
+  }
+
+  .pt-title {
+    font-size: clamp(23px, 6.6vw, 32px);
+  }
+
+  .pt-caption {
+    font-size: 13.5px;
+  }
+
+  /* Chuyển các vật thể dùng vw sang % theo sân khấu 1080px để giữ đúng tỉ lệ máy tính */
+  .pt-fg-tree--left {
+    left: -3%;
+    bottom: 1vh;
+    width: 22%;
+  }
+
+  .pt-fg-tree--right {
+    right: -3%;
+    bottom: 2vh;
+    width: 22%;
+  }
+
+  .pt-s2-landing-tree {
+    left: -4%;
+    bottom: 0;
+    width: 22%;
+  }
+
+  .pt-island {
+    left: 50%;
+    width: 44%;
+    bottom: 12vh;
+  }
+
+  .pt-fleet-ship--far-1 {
+    left: 16%;
+    bottom: 24.4vh;
+    width: 11%;
+  }
+
+  .pt-fleet-ship--mid-1 {
+    left: 20%;
+    bottom: 20.2vh;
+    width: 16%;
+  }
+
+  .pt-fleet-ship--hero {
+    left: 36.5%;
+    bottom: 13vh;
+    width: 27%;
+  }
+
+  /* Trên di động cho đoàn thuyền vào khung ngay khi mở Cảnh 02, không phải đợi trống mặt nước */
+  .pt-stage[data-scene='1'] .pt-fleet-ship--hero {
+    animation-duration: 1.5s;
+    animation-delay: -0.55s;
+  }
+
+  .pt-stage[data-scene='1'] .pt-fleet-ship--mid-1,
+  .pt-stage[data-scene='1'] .pt-fleet-ship--mid-2,
+  .pt-stage[data-scene='1'] .pt-fleet-ship--far-1,
+  .pt-stage[data-scene='1'] .pt-fleet-ship--far-2 {
+    animation-duration: 1.7s;
+    animation-delay: -0.55s;
+  }
+
+  .pt-scene-nav {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .pt-scene-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .pt-scene-dot {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+
+  .pt-s2-landing {
+    left: 158vw;
+    width: 78vw;
+  }
+
+  .pt-midbank--left {
+    left: -2vw;
+    width: 40vw;
+  }
+
+  .pt-fg-rocks--right {
+    right: 24px;
+    width: 26vw;
+  }
+
+  .pt-reeds--left,
+  .pt-reeds--right {
+    width: 28vw;
+    bottom: -14px;
+  }
+
+  .pt-egret-track--1 {
+    top: 44vh;
+    width: 62px;
+  }
+
+  .pt-egret-track--2 {
+    top: 48vh;
+    width: 52px;
+  }
+
+  .pt-egret-track--3 {
+    top: 41vh;
+    width: 42px;
+  }
+
+  .pt-egret-track--4 {
+    display: none;
+  }
+
+  .pt-sun,
+  .pt-sun-hit {
+    top: max(18px, env(safe-area-inset-top));
+    right: 18px;
+    width: 38px;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .pt-bottom-plate {
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
+    padding: 0 10px;
+  }
+}
+
+.pt-stage[data-calm='true'],
+.pt-stage[data-calm='true'] *,
+.pt-stage[data-calm='true'] *::before,
+.pt-stage[data-calm='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+.pt-stage[data-calm='true'] .pt-copy {
+  transition: opacity 0.28s ease !important;
+  transform: none !important;
+}
+
+.pt-stage[data-calm='true'] .pt-s2-fg-pass,
+.pt-stage[data-calm='true'] .pt-ambient-life {
+  display: none;
+}
+

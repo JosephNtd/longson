@@ -8,25 +8,44 @@ import {
 export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
   const [soundOn, setSoundOn] = useState(true);
   const soundOnRef = useRef(true);
+  const [volume, setVolumeState] = useState(0.85);
+  const volumeRef = useRef(0.85);
   const ambiencePoolRef = useRef(new Map());
   const sfxPoolRef = useRef({});
   const lastFishSfxRef = useRef(0);
   const audioCtxRef = useRef(null);
+  const fadeRafRef = useRef(0);
+  const fadeTargetsRef = useRef(new Map());
+
+  const withAudioCtx = useCallback((fn) => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx
+          .resume()
+          .then(() => {
+            if (audioCtxRef.current === ctx && ctx.state === 'running') {
+              fn(ctx);
+            }
+          })
+          .catch(() => {});
+      } else if (ctx.state === 'running') {
+        fn(ctx);
+      }
+    } catch {
+      // Ignore Web Audio errors on restricted devices
+    }
+  }, []);
 
   const playWingFlaps = useCallback(
     ({ count = 5, interval = 0.26, baseGain = 0.22, fadeOut = true } = {}) => {
       if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-
+      withAudioCtx((ctx) => {
         const now = ctx.currentTime;
         const puffDur = 0.22;
         const bufLen = Math.floor(ctx.sampleRate * puffDur);
@@ -62,24 +81,14 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
           src.start(t);
           src.stop(t + puffDur + 0.02);
         }
-      } catch {
-        // Ignore Web Audio errors on restricted devices
-      }
+      });
     },
-    [calmModeRef]
+    [calmModeRef, withAudioCtx]
   );
 
   const playPaperPopupSequence = useCallback(() => {
     if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
+    withAudioCtx((ctx) => {
       const now = ctx.currentTime;
       const dur = 0.24;
       const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
@@ -173,22 +182,12 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
         bSrc.start(bt);
         bSrc.stop(bt + 0.045);
       }
-    } catch {
-      // Ignore Web Audio errors on restricted devices
-    }
-  }, [calmModeRef]);
+    });
+  }, [calmModeRef, withAudioCtx]);
 
   const playPaperFoldDownSequence = useCallback(() => {
     if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
+    withAudioCtx((ctx) => {
       const now = ctx.currentTime;
       const dur = 0.2;
       const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
@@ -221,32 +220,25 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
         src.start(t);
         src.stop(t + dur + 0.02);
       });
-    } catch {
-      // Ignore Web Audio errors
-    }
-  }, [calmModeRef]);
+    });
+  }, [calmModeRef, withAudioCtx]);
 
   const playPaperStageOpen = useCallback(
     (variant = 'estuary') => {
       if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
-      try {
-        // 1. Một nhịp tiếng giấy lật thật rất êm ở đầu màn mở sách
-        const pageEl = sfxPoolRef.current.pageTurn;
-        if (pageEl) {
+      const pageEl = sfxPoolRef.current.pageTurn;
+      if (pageEl) {
+        try {
           pageEl.volume = 0.22;
           pageEl.currentTime = 0;
           const p = pageEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {
+          // Ignore autoplay restriction
         }
+      }
 
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
+      withAudioCtx((ctx) => {
         const now = ctx.currentTime;
         // 2. Chuỗi 5 nốt Ngũ cung Nam Bộ giả lập tiếng gảy Đàn Tranh / ống tre ấm áp khớp 5 nhịp Pop-Up
         const notes =
@@ -315,24 +307,14 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
           osc2.stop(t + dur + 0.04);
           harm.stop(t + dur * 0.46);
         });
-      } catch {
-        // Ignore Web Audio errors
-      }
+      });
     },
-    [calmModeRef]
+    [calmModeRef, withAudioCtx]
   );
 
   const playTempleChime = useCallback(() => {
     if (!soundOnRef.current || document.hidden) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
+    withAudioCtx((ctx) => {
       const now = ctx.currentTime;
       // Tiếng chuông đồng / khánh cổ rất êm và trầm ấm khi chạm vào Nhà Lớn
       [
@@ -352,16 +334,67 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
         osc.start(now);
         osc.stop(now + dur + 0.03);
       });
-    } catch {
-      // Ignore Web Audio errors
-    }
-  }, []);
+    });
+  }, [withAudioCtx]);
 
-  const playSfx = useCallback((key, vol = 0.45) => {
+  const playButotaiOpen = useCallback(() => {
+    if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+
+      // 1. Crisp wooden hyoshigi / brass latch unclick (0.00s & 0.14s)
+      [
+        { delay: 0.0, freq: 860, endFreq: 310, dur: 0.07, gain: 0.12 * master },
+        { delay: 0.14, freq: 1120, endFreq: 420, dur: 0.06, gain: 0.09 * master },
+      ].forEach(({ delay, freq, endFreq, dur, gain }) => {
+        const t = now + delay;
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      });
+
+      // 2. Soft dry wooden door swing whoosh (0.32s -> 1.15s)
+      const dur = 0.85;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const tSwing = now + 0.32;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.8, tSwing);
+      bp.frequency.setValueAtTime(240, tSwing);
+      bp.frequency.exponentialRampToValueAtTime(520, tSwing + 0.35);
+      bp.frequency.exponentialRampToValueAtTime(180, tSwing + dur);
+      const wg = ctx.createGain();
+      wg.gain.setValueAtTime(0.0001, tSwing);
+      wg.gain.linearRampToValueAtTime(0.09 * master, tSwing + 0.16);
+      wg.gain.exponentialRampToValueAtTime(0.0001, tSwing + dur);
+      src.connect(bp);
+      bp.connect(wg);
+      wg.connect(ctx.destination);
+      src.start(tSwing);
+      src.stop(tSwing + dur + 0.02);
+    });
+  }, [calmModeRef, withAudioCtx]);
+
+  const playSfx = useCallback((key, vol = 0.45, rateJitter = 0) => {
     const el = sfxPoolRef.current[key];
     if (!soundOnRef.current || !el) return;
     try {
-      el.volume = vol;
+      el.volume = Math.max(0, Math.min(1, vol * volumeRef.current));
+      el.playbackRate = rateJitter > 0 ? 1 + (Math.random() * 2 - 1) * rateJitter : 1;
       el.currentTime = 0;
       const p = el.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -370,23 +403,256 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     }
   }, []);
 
+  const playSaltRake = useCallback((speed = 1) => {
+    if (!soundOnRef.current || document.hidden) return;
+    const clamped = Math.max(0.5, Math.min(2.2, speed));
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.24 / Math.sqrt(clamped);
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.35 ? 1 : 0.25);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(2900 + clamped * 480, now);
+      hp.frequency.exponentialRampToValueAtTime(4200 + clamped * 520, now + dur);
+      hp.Q.setValueAtTime(1.6, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.min(0.16, 0.085 * clamped) * master, now + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  const playWindGust = useCallback((intensity = 1) => {
+    if (!soundOnRef.current || document.hidden) return;
+    const k = Math.max(0.45, Math.min(1.9, intensity));
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.65 + k * 0.16;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.35, now);
+      bp.frequency.setValueAtTime(240 + k * 60, now);
+      bp.frequency.exponentialRampToValueAtTime(520 + k * 220, now + 0.24);
+      bp.frequency.exponentialRampToValueAtTime(195, now + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.min(0.18, 0.11 * k) * master, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  // Cozy evening wood-ember crackle when stoking the Act III stilt-house hearth
+  const playHearthCrackle = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.52;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        const spark = Math.random() > 0.986 ? (Math.random() * 2 - 1) * 0.95 : (Math.random() * 2 - 1) * 0.12;
+        data[i] = spark;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1850, now);
+      bp.Q.setValueAtTime(0.9, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.12 * master, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  // Authentic low ceremonial communal drum (Trống cái Nhà Lớn — Đạo Ông Trần, 1910–1929)
+  const playVillageDrum = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(64, now + 0.34);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.24 * master, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.72);
+
+      // Crisp skin-slap transient
+      const dur = 0.06;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(420, now);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.14 * master, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(lp);
+      lp.connect(sg);
+      sg.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    });
+  }, [withAudioCtx]);
+
+  const playCardSlide = useCallback(() => {
+    if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.34;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.8, now);
+      bp.frequency.setValueAtTime(420, now);
+      bp.frequency.exponentialRampToValueAtTime(980, now + dur * 0.72);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.09 * master, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [calmModeRef, withAudioCtx]);
+
+  const pentatonicIdxRef = useRef(0);
+  const playPentatonicTouch = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    const scale = [293.66, 329.63, 392.0, 440.0, 587.33, 659.25];
+    const freq = scale[pentatonicIdxRef.current % scale.length];
+    pentatonicIdxRef.current += 1;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.85;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(freq * 4.2, now);
+      lp.frequency.exponentialRampToValueAtTime(freq * 1.5, now + dur * 0.7);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.052 * master, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    });
+  }, [withAudioCtx]);
+
   const playFishSplash = useCallback(
     (vol) => {
       const nowMs = performance.now();
       if (document.hidden || nowMs - lastFishSfxRef.current <= 1200) return;
       lastFishSfxRef.current = nowMs;
-      playSfx('fish', vol);
+      playSfx('fish', vol, 0.12);
     },
     [playSfx]
   );
+
+  const runCrossfade = useCallback(() => {
+    if (fadeRafRef.current) return;
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(0.08, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      const rate = dt / 0.72;
+      let anyPending = false;
+      const pool = ambiencePoolRef.current;
+      const targets = fadeTargetsRef.current;
+
+      pool.forEach((el, src) => {
+        const target = targets.get(src) ?? 0;
+        const cur = Number.isFinite(el.volume) ? el.volume : 0;
+        const diff = target - cur;
+        if (Math.abs(diff) <= 0.006) {
+          el.volume = Math.max(0, Math.min(1, target));
+          if (target <= 0 && !el.paused) el.pause();
+        } else {
+          const nextVol = Math.max(0, Math.min(1, cur + Math.sign(diff) * Math.min(Math.abs(diff), rate * 0.25 + Math.abs(diff) * 0.14)));
+          el.volume = nextVol;
+          anyPending = true;
+        }
+      });
+
+      if (anyPending) {
+        fadeRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        fadeRafRef.current = 0;
+      }
+    };
+    fadeRafRef.current = window.requestAnimationFrame(step);
+  }, []);
 
   const syncAmbience = useCallback(
     (activeScene, enabled, activeTod = todRef.current) => {
       const pool = ambiencePoolRef.current;
       if (!pool.size) return;
 
-      if (!enabled) {
-        pool.forEach((el) => el.pause());
+      const targets = fadeTargetsRef.current;
+      if (!enabled || document.hidden) {
+        pool.forEach((el, src) => {
+          targets.set(src, 0);
+          if (!enabled) {
+            el.volume = 0;
+            el.pause();
+          }
+        });
+        if (enabled && document.hidden) {
+          pool.forEach((el) => el.pause());
+        }
         return;
       }
 
@@ -395,26 +661,56 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
           ? NIGHT_AMBIENCE_LAYERS
           : [SCENE_AMBIENCE[activeScene] || SCENE_AMBIENCE[0]];
 
-      const volScale = calmModeRef?.current ? 0.65 : 1;
+      const volScale = (calmModeRef?.current ? 0.65 : 1) * volumeRef.current;
       const wanted = new Map(activeSpecs.map((s) => [s.src, s.volume * volScale]));
 
       pool.forEach((el, src) => {
         if (!wanted.has(src)) {
-          el.pause();
+          targets.set(src, 0);
           return;
         }
-        el.volume = wanted.get(src);
-        const p = el.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        const targetVol = wanted.get(src);
+        targets.set(src, targetVol);
+        if (el.paused) {
+          el.volume = 0.001;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
       });
+
+      runCrossfade();
     },
-    [todRef, calmModeRef]
+    [todRef, calmModeRef, runCrossfade]
+  );
+
+  const setVolume = useCallback(
+    (rawVal) => {
+      const next = Math.max(0, Math.min(1, Number(rawVal) || 0));
+      volumeRef.current = next;
+      setVolumeState(next);
+      if (next === 0 && soundOnRef.current) {
+        soundOnRef.current = false;
+        setSoundOn(false);
+        syncAmbience(sceneIdxRef.current, false, todRef.current);
+      } else if (next > 0) {
+        if (!soundOnRef.current) {
+          soundOnRef.current = true;
+          setSoundOn(true);
+        }
+        syncAmbience(sceneIdxRef.current, true, todRef.current);
+      }
+    },
+    [sceneIdxRef, todRef, syncAmbience]
   );
 
   const toggleSound = useCallback(() => {
     setSoundOn((prev) => {
       const next = !prev;
       soundOnRef.current = next;
+      if (next && volumeRef.current <= 0.02) {
+        volumeRef.current = 0.75;
+        setVolumeState(0.75);
+      }
       syncAmbience(sceneIdxRef.current, next, todRef.current);
       return next;
     });
@@ -428,7 +724,8 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
       if (pool.has(src)) return;
       const el = new Audio(src);
       el.loop = true;
-      el.preload = 'auto';
+      el.preload = 'metadata';
+      el.volume = 0;
       pool.set(src, el);
     });
     ambiencePoolRef.current = pool;
@@ -436,21 +733,48 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     const sfx = {};
     Object.entries(SFX_CONFIG).forEach(([key, src]) => {
       const el = new Audio(src);
-      el.preload = 'auto';
+      el.preload = 'metadata';
       sfx[key] = el;
     });
     sfxPoolRef.current = sfx;
 
     syncAmbience(sceneIdxRef.current, soundOnRef.current, todRef.current);
 
-    const unlock = () => {
-      syncAmbience(sceneIdxRef.current, soundOnRef.current, todRef.current);
+    const removeUnlock = () => {
       window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
     };
+
+    const unlock = (e) => {
+      if (e?.target?.closest?.('[data-sound-toggle="true"]')) {
+        removeUnlock();
+        return;
+      }
+      if (soundOnRef.current) {
+        syncAmbience(sceneIdxRef.current, true, todRef.current);
+      }
+      removeUnlock();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        pool.forEach((el) => el.pause());
+      } else if (soundOnRef.current) {
+        syncAmbience(sceneIdxRef.current, true, todRef.current);
+      }
+    };
+
     window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      window.removeEventListener('pointerdown', unlock);
+      removeUnlock();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (fadeRafRef.current) {
+        window.cancelAnimationFrame(fadeRafRef.current);
+        fadeRafRef.current = 0;
+      }
       pool.forEach((el) => {
         el.pause();
         el.src = '';
@@ -471,6 +795,8 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
   return {
     soundOn,
     soundOnRef,
+    volume,
+    setVolume,
     toggleSound,
     syncAmbience,
     playSfx,
@@ -480,5 +806,12 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     playPaperFoldDownSequence,
     playPaperStageOpen,
     playTempleChime,
+    playButotaiOpen,
+    playSaltRake,
+    playWindGust,
+    playHearthCrackle,
+    playVillageDrum,
+    playCardSlide,
+    playPentatonicTouch,
   };
 }

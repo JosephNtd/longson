@@ -1,0 +1,487 @@
+/* ==========================================================================
+   KAMISHIBAI EDITORIAL PAPER-THEATER OPENING DOORS
+   100% Real Project Textures (paper-grain.webp, vintage-map.webp, watercolor
+   cutouts) · Zero Synthetic Wood Stripes · Razor-Thin 2px Center Seam ·
+   Crisp 1:1 Split Medallion Alignment · True 3D Outward Swing
+   ========================================================================== */
+
+.pt-butotai-stage {
+  --bt-paper-bg: #F3EDE0;
+  --bt-paper-edge: #E5DAC4;
+  --bt-trim: #2C2119;
+  --bt-ink: #241D16;
+  --bt-ink-soft: rgba(58, 46, 34, 0.62);
+  --bt-vermilion: #9C422B;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1620;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+.pt-butotai-stage--opening,
+.pt-butotai-stage--done {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   1. Warm Lightbox Glow Spilling Through the 2px Center Seam
+   -------------------------------------------------------------------------- */
+@keyframes ptBtSeamGlow {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.pt-bt-seam-flare {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  z-index: 18;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 228, 178, 0) 0%,
+    rgba(255, 232, 188, 0.42) 50%,
+    rgba(255, 228, 178, 0) 100%
+  );
+  filter: blur(2px);
+  animation: ptBtSeamGlow 2.8s ease-in-out infinite;
+  transition: opacity 0.24s ease;
+}
+
+.pt-butotai-stage--unlatch .pt-bt-seam-flare {
+  animation: none;
+  opacity: 0.28;
+}
+
+.pt-butotai-stage--opening .pt-bt-seam-flare {
+  animation: none;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. 3D Perspective Hinged Archival Doors (Zero Thick Center Column!)
+   -------------------------------------------------------------------------- */
+.pt-bt-doors-perspective {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  perspective: 2100px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.pt-bt-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 1.08s cubic-bezier(0.24, 0.08, 0.14, 1),
+    filter 0.95s ease;
+}
+
+.pt-bt-door--left {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+}
+
+.pt-bt-door--right {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(0deg);
+}
+
+.pt-butotai-stage--unlatch .pt-bt-door--left {
+  transform: rotateY(-3deg);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-butotai-stage--unlatch .pt-bt-door--right {
+  transform: rotateY(3deg);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-butotai-stage--opening .pt-bt-door--left {
+  transform: rotateY(-106deg);
+  filter: brightness(0.86) drop-shadow(18px 0 28px rgba(24, 16, 10, 0.26));
+}
+
+.pt-butotai-stage--opening .pt-bt-door--right {
+  transform: rotateY(106deg);
+  filter: brightness(0.86) drop-shadow(-18px 0 28px rgba(24, 16, 10, 0.26));
+}
+
+/* Archival Dó Paper Door Face with Subtle Matte Espresso Outer Trim */
+.pt-bt-door-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: radial-gradient(
+    ellipse 110% 90% at 50% 45%,
+    #F7F2E7 0%,
+    var(--bt-paper-bg) 56%,
+    var(--bt-paper-edge) 100%
+  );
+  border-top: 10px solid var(--bt-trim);
+  border-bottom: 10px solid var(--bt-trim);
+}
+
+.pt-bt-door--left .pt-bt-door-face {
+  border-left: 10px solid var(--bt-trim);
+  box-shadow: inset -10px 0 24px -16px rgba(42, 28, 16, 0.24);
+}
+
+.pt-bt-door--right .pt-bt-door-face {
+  border-right: 10px solid var(--bt-trim);
+  box-shadow: inset 10px 0 24px -16px rgba(42, 28, 16, 0.24);
+}
+
+/* Physical cardstock/wood board thickness visible during 3D swing */
+.pt-bt-door-thickness {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #3A2B1F;
+}
+
+.pt-bt-door-thickness--left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+.pt-bt-door-thickness--right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+/* Razor-thin 1px meeting rabbet on each door (forms clean 2px seam when closed) */
+.pt-bt-seam-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(58, 42, 28, 0.26);
+  pointer-events: none;
+}
+
+.pt-bt-seam-edge--left {
+  right: 0;
+}
+
+.pt-bt-seam-edge--right {
+  left: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Real Seamless Paper Grain + Subtle Vintage Long Sơn Map Watermark
+   -------------------------------------------------------------------------- */
+.pt-bt-paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url('/images/paper-theater/paper-grain.webp');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+}
+
+.pt-bt-map-watermark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200%;
+  pointer-events: none;
+  background-image: url('/images/hero-assets/vintage-map.webp');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+  filter: sepia(0.35) contrast(0.95);
+}
+
+.pt-bt-map-watermark--left {
+  left: 0;
+}
+
+.pt-bt-map-watermark--right {
+  right: 0;
+}
+
+/* Fine editorial hairline frame inset inside the doors */
+.pt-bt-inner-rule {
+  position: absolute;
+  top: clamp(18px, 3vh, 32px);
+  bottom: clamp(18px, 3vh, 32px);
+  border-top: 1px solid rgba(114, 86, 56, 0.28);
+  border-bottom: 1px solid rgba(114, 86, 56, 0.28);
+  pointer-events: none;
+}
+
+.pt-bt-inner-rule--left {
+  left: clamp(18px, 2.8vw, 36px);
+  right: 0;
+  border-left: 1px solid rgba(114, 86, 56, 0.28);
+}
+
+.pt-bt-inner-rule--right {
+  right: clamp(18px, 2.8vw, 36px);
+  left: 0;
+  border-right: 1px solid rgba(114, 86, 56, 0.28);
+}
+
+.pt-bt-corner-tick {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: rgba(156, 66, 43, 0.45);
+  border-style: solid;
+  border-width: 0;
+}
+
+.pt-bt-corner-tick--tl {
+  top: 5px;
+  left: 5px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.pt-bt-corner-tick--bl {
+  bottom: 5px;
+  left: 5px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.pt-bt-corner-tick--tr {
+  top: 5px;
+  right: 5px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.pt-bt-corner-tick--br {
+  bottom: 5px;
+  right: 5px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* Quiet museum folio labels on outer margins */
+.pt-bt-folio-mark {
+  position: absolute;
+  top: clamp(32px, 5vh, 52px);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(94, 72, 48, 0.52);
+  pointer-events: none;
+}
+
+.pt-bt-folio-mark--left {
+  left: clamp(34px, 4.6vw, 60px);
+}
+
+.pt-bt-folio-mark--right {
+  right: clamp(34px, 4.6vw, 60px);
+}
+
+/* --------------------------------------------------------------------------
+   4. Split 1:1 Handcrafted Paper-Cut Medallion (bt-longson-emblem.jpg)
+      Left door shows left 50%, Right door shows right 50% -> aligns to 0.5px!
+   -------------------------------------------------------------------------- */
+.pt-bt-aperture {
+  --bt-disc-size: clamp(248px, 31vw, 376px);
+  position: absolute;
+  top: 43%;
+  width: var(--bt-disc-size);
+  height: var(--bt-disc-size);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.pt-bt-aperture--left {
+  right: calc(var(--bt-disc-size) * -0.5);
+  clip-path: inset(0 50% 0 0);
+}
+
+.pt-bt-aperture--right {
+  left: calc(var(--bt-disc-size) * -0.5);
+  clip-path: inset(0 0 0 50%);
+}
+
+.pt-bt-aperture__disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 72%);
+}
+
+.pt-bt-aperture__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+/* Minimal Vermilion Seal Dot at Center Seam */
+.pt-bt-wax-seal {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 22;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-bt-wax-seal__dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bt-vermilion);
+  border: 2px solid #F7F2E7;
+  box-shadow: 0 2px 8px rgba(42, 24, 14, 0.35);
+}
+
+.pt-butotai-stage--unlatch .pt-bt-wax-seal,
+.pt-butotai-stage--opening .pt-bt-wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.6);
+}
+
+/* --------------------------------------------------------------------------
+   5. Clean Editorial Title Set Directly on Dó Paper Below Circular Aperture
+   -------------------------------------------------------------------------- */
+.pt-bt-editorial-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(44% + clamp(114px, 14.5vw, 166px));
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-butotai-stage--unlatch .pt-bt-editorial-caption,
+.pt-butotai-stage--opening .pt-bt-editorial-caption {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.pt-bt-editorial-kicker {
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--bt-ink);
+  white-space: nowrap;
+}
+
+.pt-bt-editorial-rule {
+  width: 44px;
+  height: 1.5px;
+  background: var(--bt-vermilion);
+  opacity: 0.72;
+}
+
+.pt-bt-editorial-sub {
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--bt-ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   6. Calm Mode & Prefers-Reduced-Motion Safe Crossfade
+   -------------------------------------------------------------------------- */
+.pt-butotai-stage[data-calm='true'] .pt-bt-seam-flare {
+  animation: none !important;
+}
+
+.pt-butotai-stage[data-calm='true'].pt-butotai-stage--opening {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.pt-butotai-stage[data-calm='true'].pt-butotai-stage--opening .pt-bt-door--left,
+.pt-butotai-stage[data-calm='true'].pt-butotai-stage--opening .pt-bt-door--right {
+  transform: rotateY(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-bt-seam-flare {
+    animation: none !important;
+  }
+
+  .pt-butotai-stage--opening {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .pt-butotai-stage--opening .pt-bt-door--left,
+  .pt-butotai-stage--opening .pt-bt-door--right {
+    transform: rotateY(0deg) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Mobile Responsive Polish
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .pt-bt-door-face {
+    border-top-width: 7px;
+    border-bottom-width: 7px;
+  }
+
+  .pt-bt-door--left .pt-bt-door-face {
+    border-left-width: 7px;
+  }
+
+  .pt-bt-door--right .pt-bt-door-face {
+    border-right-width: 7px;
+  }
+
+  .pt-bt-folio-mark {
+    display: none;
+  }
+
+  .pt-bt-aperture {
+    --bt-disc-size: 240px;
+    top: 41%;
+  }
+
+  .pt-bt-editorial-caption {
+    top: calc(41% + 126px);
+  }
+}

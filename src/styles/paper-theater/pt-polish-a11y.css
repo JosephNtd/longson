@@ -1,0 +1,709 @@
+
+/* ==========================================================================
+   PAPER THEATER — LIGHTBOX POLISH, HUD OVERRIDES, ACCESSIBILITY & MOTION
+   ========================================================================== */
+
+/* 1. 2-Corner Clean Topbar & Chapter 1 Token Alignment */
+.pt-topbar {
+  left: clamp(14px, 2.2vw, 28px);
+  right: clamp(14px, 2.2vw, 28px);
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.pt-topbar__left,
+.pt-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.pt-overlay .pt-grain {
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+}
+
+/* 2. True Warm Lightbox (Consistent opaque Kamishibai board — never flashes mid-slide) */
+.pt-overlay[data-tod='night'] .pt-scene-nav::before {
+  filter: brightness(0.32) saturate(0.75) sepia(0.28) contrast(1.06) drop-shadow(0 8px 20px rgba(8, 10, 20, 0.55));
+}
+
+.pt-overlay .pt-page-turn {
+  filter: none;
+  background: linear-gradient(
+    90deg,
+    #E8DEC9 0%,
+    #F5F1E8 48%,
+    #EAE0CD 100%
+  );
+  box-shadow:
+    -26px 0 52px rgba(24, 18, 12, 0.28),
+    26px 0 52px rgba(24, 18, 12, 0.22);
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-page-turn {
+  background: linear-gradient(
+    90deg,
+    #cfb492 0%,
+    #e2c8a6 48%,
+    #d4b690 100%
+  );
+  box-shadow:
+    -26px 0 52px rgba(42, 22, 10, 0.34),
+    26px 0 52px rgba(42, 22, 10, 0.26);
+}
+
+.pt-overlay[data-tod='night'] .pt-page-turn {
+  background: linear-gradient(
+    90deg,
+    #16212d 0%,
+    #223344 48%,
+    #182430 100%
+  );
+  box-shadow:
+    -28px 0 54px rgba(4, 8, 14, 0.58),
+    28px 0 54px rgba(4, 8, 14, 0.48);
+}
+
+/* Instant lighting swap behind the opaque Kamishibai board (exclude .pt-copy so its reveal never snaps) */
+.pt-stage[data-tod-instant='true'],
+.pt-stage[data-tod-instant='true'] > :not(.pt-copy),
+.pt-stage[data-tod-instant='true'] > :not(.pt-copy) * {
+  transition-duration: 0s !important;
+}
+
+/* Subtle Kamishibai wooden-cardstock proscenium depth */
+.pt-proscenium-frame {
+  border-color: rgba(112, 78, 48, 0.34);
+  box-shadow:
+    inset 0 0 0 5px rgba(245, 241, 232, 0.12),
+    inset 0 0 38px rgba(34, 24, 14, 0.14);
+}
+
+.pt-stage[data-tod='night'] .pt-proscenium-frame {
+  box-shadow:
+    inset 0 0 0 5px rgba(235, 202, 138, 0.08),
+    inset 0 0 54px rgba(8, 10, 20, 0.38);
+}
+
+/* 3. Museum Placard Copy — Editorial Vertical Spine, 4-Beat Staggered Reveal & 3-TOD Color Harmony */
+.pt-copy {
+  padding: 14px 20px 14px 22px;
+}
+
+.pt-copy::before {
+  content: '';
+  position: absolute;
+  inset: -40px -58px -46px -44px;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(18px);
+  background: radial-gradient(
+    ellipse 62% 58% at 42% 46%,
+    rgba(245, 241, 232, 0.78) 0%,
+    rgba(245, 241, 232, 0.38) 44%,
+    rgba(245, 241, 232, 0) 72%
+  );
+  pointer-events: none;
+  transition: background 1.2s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-copy::before {
+  background: radial-gradient(
+    ellipse 62% 58% at 42% 46%,
+    rgba(248, 222, 190, 0.72) 0%,
+    rgba(238, 196, 154, 0.34) 44%,
+    rgba(238, 196, 154, 0) 72%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-copy::before {
+  background: radial-gradient(
+    ellipse 62% 58% at 42% 46%,
+    rgba(14, 20, 32, 0.78) 0%,
+    rgba(14, 20, 32, 0.38) 44%,
+    rgba(14, 20, 32, 0) 72%
+  );
+}
+
+/* Editorial Vertical Accent Spine (draws downward on act enter, adapts to Day / Dusk / Night) */
+@keyframes ptCopySpineDraw {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ptCopyRuleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ptCopyRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ptCopyTitleRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(2.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.pt-copy::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 16px;
+  width: 1.5px;
+  background: linear-gradient(
+    180deg,
+    rgba(156, 66, 43, 0.78) 0%,
+    rgba(156, 66, 43, 0.28) 72%,
+    rgba(156, 66, 43, 0) 100%
+  );
+  transform-origin: top center;
+  opacity: 0;
+  pointer-events: none;
+  transition: background 0.8s ease;
+}
+
+.pt-copy.is-active::after {
+  animation: ptCopySpineDraw 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+.pt-stage[data-tod='dusk'] .pt-copy::after {
+  background: linear-gradient(
+    180deg,
+    rgba(139, 50, 25, 0.84) 0%,
+    rgba(139, 50, 25, 0.32) 72%,
+    rgba(139, 50, 25, 0) 100%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-copy::after {
+  background: linear-gradient(
+    180deg,
+    rgba(230, 191, 124, 0.8) 0%,
+    rgba(230, 191, 124, 0.28) 72%,
+    rgba(230, 191, 124, 0) 100%
+  );
+}
+
+/* 3-Time-of-Day Typography Color Harmony */
+.pt-stage[data-tod='day'] .pt-title {
+  color: #221C15;
+}
+
+.pt-stage[data-tod='day'] .pt-caption {
+  color: #362E24;
+}
+
+.pt-stage[data-tod='dusk'] .pt-era {
+  color: #8B3219;
+}
+
+.pt-stage[data-tod='dusk'] .pt-title {
+  color: #24160C;
+}
+
+.pt-stage[data-tod='dusk'] .pt-caption {
+  color: #3A2516;
+}
+
+.pt-stage[data-tod='night'] .pt-era {
+  color: #E6BF7C;
+}
+
+.pt-stage[data-tod='night'] .pt-title {
+  color: #FBF6EA;
+  text-shadow: 0 2px 14px rgba(8, 12, 22, 0.48);
+}
+
+.pt-stage[data-tod='night'] .pt-caption {
+  color: rgba(244, 236, 220, 0.88);
+  text-shadow: 0 1px 10px rgba(8, 12, 22, 0.42);
+}
+
+/* 4-Beat Staggered Museum Reveal (keyframe-driven so it always plays silky smooth after slide) */
+.pt-copy .pt-meta-rule {
+  transform-origin: left center;
+}
+
+.pt-copy.is-active .pt-era {
+  animation: ptCopyRise 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.pt-copy.is-active .pt-meta-rule {
+  animation: ptCopyRuleDraw 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+.pt-copy.is-active .pt-title {
+  animation: ptCopyTitleRise 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+.pt-copy.is-active .pt-caption {
+  animation: ptCopyRise 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}
+
+.pt-copy.is-active .pt-copy-rule,
+.pt-copy.is-active .pt-s3-progress,
+.pt-copy.is-active .pt-s4-timeline {
+  animation: ptCopyRise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both;
+}
+
+/* Disable staggered vertical motion in Calm Mode & prefers-reduced-motion */
+.pt-stage[data-calm='true'] .pt-copy::after,
+.pt-stage[data-calm='true'] .pt-copy .pt-era,
+.pt-stage[data-calm='true'] .pt-copy .pt-meta-rule,
+.pt-stage[data-calm='true'] .pt-copy .pt-title,
+.pt-stage[data-calm='true'] .pt-copy .pt-caption,
+.pt-stage[data-calm='true'] .pt-copy .pt-copy-rule,
+.pt-stage[data-calm='true'] .pt-copy .pt-s3-progress,
+.pt-stage[data-calm='true'] .pt-copy .pt-s4-timeline {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-copy::after,
+  .pt-copy .pt-era,
+  .pt-copy .pt-meta-rule,
+  .pt-copy .pt-title,
+  .pt-copy .pt-caption,
+  .pt-copy .pt-copy-rule,
+  .pt-copy .pt-s3-progress,
+  .pt-copy .pt-s4-timeline {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* 4. Reposition Curator's Marginalia to Bottom-Right (keep borderless mist aesthetic, never overlaps Sun/Moon orb) */
+.pt-hotspot-card {
+  top: auto;
+  bottom: 92px;
+  right: clamp(26px, 3.8vw, 56px);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* 5. Compositor-only Incense Smoke Drift (Scene 04) */
+@keyframes ptSmokeDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(3px, -5px, 0);
+  }
+  100% {
+    transform: translate3d(-2px, -9px, 0);
+  }
+}
+
+.pt-s4-smoke-drift {
+  animation: ptSmokeDrift 5.6s ease-in-out infinite alternate;
+}
+
+/* 6. Non-blocking Quick Hint */
+.pt-quick-hint {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1480;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 520px);
+  padding: 8px 12px 8px 14px;
+  border-radius: 99px;
+  background: rgba(251, 248, 241, 0.92);
+  border: 1px solid rgba(90, 74, 54, 0.24);
+  box-shadow: 0 10px 24px -12px rgba(24, 18, 12, 0.32);
+  color: #2E261E;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.pt-overlay[data-tod='night'] .pt-quick-hint {
+  background: rgba(24, 27, 40, 0.9);
+  border-color: rgba(235, 202, 138, 0.28);
+  color: #F5EFE1;
+}
+
+.pt-quick-hint__btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(90, 74, 54, 0.12);
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 7. Full Keyboard :focus-visible (WCAG AA for Day, Dusk, and Night) */
+.pt-overlay button:focus-visible,
+.pt-overlay [role='button']:focus-visible {
+  outline: 2.5px solid #9C422B;
+  outline-offset: 3px;
+}
+
+.pt-overlay[data-tod='night'] button:focus-visible,
+.pt-overlay[data-tod='night'] [role='button']:focus-visible {
+  outline-color: #F2C97D;
+}
+
+/* Screen-reader only utility */
+.pt-overlay .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 11. Comprehensive Calm Mode & Reduced Motion Safety across ALL 4 Scenes */
+.pt-stage[data-calm='true'] .pt-firefly,
+.pt-stage[data-calm='true'] .pt-dusk-mote,
+.pt-stage[data-calm='true'] .pt-glint-bar,
+.pt-stage[data-calm='true'] .pt-star-glint,
+.pt-stage[data-calm='true'] .pt-shooting-star,
+.pt-stage[data-calm='true'] .pt-s4-lantern,
+.pt-stage[data-calm='true'] .pt-s4-incense__wisp,
+.pt-stage[data-calm='true'] .pt-s4-smoke-drift,
+.pt-stage[data-calm='true'] .pt-s3-oil-lamp__flame,
+.pt-stage[data-calm='true'] .pt-s3-smoke__sprite,
+.pt-stage[data-calm='true'] .pt-water-tap-ripple {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-firefly,
+  .pt-dusk-mote,
+  .pt-glint-bar,
+  .pt-star-glint,
+  .pt-shooting-star,
+  .pt-s4-lantern,
+  .pt-s4-incense__wisp,
+  .pt-s4-smoke-drift,
+  .pt-s3-oil-lamp__flame,
+  .pt-s3-smoke__sprite,
+  .pt-water-tap-ripple {
+    animation: none !important;
+  }
+}
+
+/* 12. Mobile Responsive Polish */
+@media (max-width: 767px) {
+  .pt-topbar {
+    gap: 6px;
+  }
+
+  .pt-topbar__left,
+  .pt-topbar__right {
+    gap: 5px;
+  }
+
+  .pt-hotspot-card {
+    left: 14px;
+    right: 14px;
+    bottom: 76px;
+    width: auto;
+    max-width: none;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(251, 248, 241, 0.94);
+    border: 1px solid rgba(156, 66, 43, 0.24);
+    box-shadow: 0 14px 32px -14px rgba(24, 18, 12, 0.34);
+  }
+
+  .pt-hotspot-card::before {
+    display: none;
+  }
+
+  .pt-overlay[data-tod='night'] .pt-hotspot-card {
+    background: rgba(22, 26, 38, 0.94);
+    border-color: rgba(235, 202, 138, 0.28);
+  }
+
+  .pt-quick-hint {
+    bottom: 74px;
+    font-size: 11.5px;
+  }
+
+  .pt-volume-slider {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   PHASE 3A — NIGHT LIGHTBOX LANTERN, STORY PAUSE & COMPACT VOLUME SLIDER
+   ========================================================================== */
+
+/* 1. Subtle oil-lamp warmth following pointer ONLY when hovering (soft-light preserves deep night blacks) */
+/* Unified into compositor-only .pt-shadowbox-backlight to eliminate full-screen gradient repaints */
+.pt-night-lantern-spot {
+  display: none !important;
+}
+
+/* 2. Compact Volume Slider revealed on speaker hover/focus */
+.pt-sound-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pt-volume-slider {
+  width: 0;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: #9C422B;
+  cursor: pointer;
+  pointer-events: none;
+  transition: width 0.22s ease, opacity 0.2s ease, margin 0.22s ease;
+}
+
+.pt-overlay[data-tod='night'] .pt-volume-slider {
+  accent-color: #E6BF7C;
+}
+
+.pt-sound-wrap:hover .pt-volume-slider,
+.pt-sound-wrap:focus-within .pt-volume-slider {
+  width: 58px;
+  opacity: 0.92;
+  margin-right: 4px;
+  pointer-events: auto;
+}
+
+/* 3. Story Mode Pause/Resume Pill & Paused Progress Bar */
+.pt-cinema-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(156, 66, 43, 0.34);
+  border-radius: 99px;
+  background: rgba(251, 248, 241, 0.78);
+  color: #8F3A24;
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.pt-cinema-pause-btn:hover {
+  background: #FBF8F1;
+  border-color: #9C422B;
+}
+
+.pt-overlay[data-tod='night'] .pt-cinema-pause-btn {
+  background: rgba(24, 28, 42, 0.78);
+  border-color: rgba(235, 202, 138, 0.36);
+  color: #F2C97D;
+}
+
+.pt-cinema-bar.is-paused .pt-cinema-bar__fill {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   VISUAL CRAFT UPGRADE — ATMOSPHERIC DEPTH & ACT TOOLTIPS
+   ========================================================================== */
+
+/* 1. Atmospheric Perspective Veil (Zero GPU filter cost) & Subtle Foreground Bokeh */
+.pt-atmo-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 240, 230, 0.2) 0%,
+    rgba(240, 236, 224, 0.14) 36%,
+    rgba(240, 236, 224, 0) 64%
+  );
+  transition: background 1.4s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-atmo-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(248, 198, 146, 0.22) 0%,
+    rgba(232, 166, 114, 0.14) 38%,
+    rgba(232, 166, 114, 0) 66%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-atmo-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 28, 48, 0.28) 0%,
+    rgba(22, 34, 56, 0.16) 38%,
+    rgba(22, 34, 56, 0) 66%
+  );
+}
+
+/* Shallow cinematic foreground bokeh ONLY on outer frame leaves on desktop */
+@media (min-width: 960px) {
+  .pt-stage[data-calm='false'] .pt-fg-tree--left img,
+  .pt-stage[data-calm='false'] .pt-fg-tree--right img {
+    filter: blur(0.95px);
+  }
+}
+
+/* 3. Subtle Micro-Atmosphere per Act (Act I Morning Estuary Mist & Act IV Lantern Bounce) */
+@keyframes ptMorningMistDrift {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(4%, -1.5%, 0);
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+    opacity: 0.34;
+  }
+}
+
+.pt-s1-morning-mist {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 22%;
+  height: 24%;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 48% at 50% 56%,
+    rgba(248, 245, 236, 0.38) 0%,
+    rgba(242, 238, 228, 0.16) 52%,
+    rgba(242, 238, 228, 0) 78%
+  );
+  animation: ptMorningMistDrift 16s ease-in-out infinite;
+}
+
+.pt-stage[data-tod='night'] .pt-s1-morning-mist {
+  opacity: 0.14;
+}
+
+/* 4. Museum Act Preview Tooltip on Bottom Navigation Dots */
+.pt-scene-dot {
+  position: relative;
+}
+
+.pt-scene-dot__tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translate(-50%, 5px);
+  min-width: 158px;
+  max-width: 210px;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: #FBF8F1;
+  border: 1px solid rgba(156, 66, 43, 0.28);
+  box-shadow: 0 12px 26px -12px rgba(24, 18, 12, 0.36);
+  color: #241E18;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: normal;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 40;
+}
+
+.pt-scene-dot__tip strong {
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9C422B;
+}
+
+.pt-scene-dot__tip span {
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #1F1B16;
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dot__tip {
+  background: rgba(24, 28, 42, 0.94);
+  border-color: rgba(235, 202, 138, 0.32);
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dot__tip strong {
+  color: #E6BF7C;
+}
+
+.pt-overlay[data-tod='night'] .pt-scene-dot__tip span {
+  color: #F5EFE1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-scene-dot:not(.is-active):not(:active):hover .pt-scene-dot__tip,
+  .pt-scene-dot:not(.is-active):focus-visible .pt-scene-dot__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .pt-scene-dot__tip {
+    display: none;
+  }
+}
