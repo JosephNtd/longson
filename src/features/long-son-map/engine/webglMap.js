@@ -3,6 +3,12 @@ import { createPaperTreeLayer } from './paperTrees.js';
 import { createGlbLandmarkLayer } from './glbModel.js';
 import { createFloatingRaftsLayer } from './floatingRafts.js';
 import { createChaVaBridgeLayer } from './chaVaBridge.js';
+import { createRiverBoatsLayer } from './riverBoats.js';
+import { createOysterFarmsLayer } from './oysterFarms.js';
+import { createGatewayBridgesLayer } from './gatewayBridges.js';
+import { createNuiNuaMountainLayer } from './nuiNuaMountain.js';
+import { createLspIndustrialLayer } from './lspIndustrial.js';
+import { createVillageClustersLayer } from './villageClusters.js';
 
 const VS_SRC = `
   attribute vec2 aPos;
@@ -139,26 +145,48 @@ const FS_SRC = `
         shallowTint = (nearA * 0.55 + nearB * 0.45) * isWaterTex;
       }
 
-      vec3 shallowCol = vec3(0.82, 0.91, 0.90);
+      vec3 shallowCol = vec3(0.80, 0.90, 0.89);
+      vec3 deepCol    = vec3(0.64, 0.81, 0.87);
       vec3 contourInk = vec3(0.32, 0.51, 0.58);
-      texCol = mix(texCol, shallowCol, shallowTint * 0.16);
-      texCol = mix(texCol, contourInk, bathyContour * 0.52);
+      // Soften printed horizontal map hatching on open water at higher zoom so organic ripples shine
+      float openWater = (1.0 - clamp(shallowTint * 1.1, 0.0, 1.0)) * isWaterTex;
+      texCol = mix(texCol, deepCol, openWater * 0.22);
+      texCol = mix(texCol, shallowCol, shallowTint * 0.20);
+      texCol = mix(texCol, contourInk, bathyContour * 0.48);
 
-      float flowWave = sin(vWorldXZ.x * 0.022 + vWorldXZ.y * 0.052 - uTime * 0.9) *
-                       cos(vWorldXZ.x * 0.045 - vWorldXZ.y * 0.028 - uTime * 0.65);
-      float glintWave = sin(vWorldXZ.x * 0.11 + uTime * 1.35) * cos(vWorldXZ.y * 0.14 - uTime * 0.95);
-      float glint = (smoothstep(0.70, 0.98, glintWave) * 0.05 + smoothstep(0.62, 0.96, flowWave) * 0.035) * isWaterTex;
-      float shorePulse = (0.5 + 0.5 * sin(vWorldXZ.x * 0.035 + vWorldXZ.y * 0.035 - uTime * 1.05)) * 0.020 * isWaterTex;
+      // Smooth directional estuary wave ribbons (zero grid/polka-dot artifacts!)
+      float p1 = vWorldXZ.x * 0.018 + vWorldXZ.y * 0.055;
+      float p2 = vWorldXZ.x * 0.031 - vWorldXZ.y * 0.042;
+      float wA = sin(p1 - uTime * 0.85 + sin(p2 * 0.6) * 1.4);
+      float wB = sin(vWorldXZ.x * 0.012 + vWorldXZ.y * 0.095 - uTime * 1.15 + sin(vWorldXZ.x * 0.025) * 1.8);
+      float streak = smoothstep(0.68, 0.99, wA * 0.55 + wB * 0.45) * 0.048 * isWaterTex;
+      float shorePulse = (0.5 + 0.5 * sin(vWorldXZ.x * 0.022 + vWorldXZ.y * 0.038 - uTime * 0.95)) * 0.016 * isWaterTex;
 
       vec3 viewDir = normalize(uEyePos - vec3(vWorldXZ.x, 0.0, vWorldXZ.y));
-      vec3 sunL = normalize(vec3(uSunDir.x, abs(uSunDir.y) + 0.35, uSunDir.z));
+      vec3 sunL = normalize(vec3(uSunDir.x, abs(uSunDir.y) + 0.34, uSunDir.z));
       vec3 halfV = normalize(viewDir + sunL);
-      float sunSheen = pow(max(halfV.y, 0.0), 16.0) * 0.12 * isWaterTex;
+      float sunSheen = pow(max(halfV.y, 0.0), 16.0) * 0.14 * isWaterTex;
+      float sunGlint = pow(max(halfV.y, 0.0), 28.0) * smoothstep(0.45, 0.98, wB) * 0.11 * isWaterTex;
+      vec3 sheenTint = mix(vec3(1.0, 0.96, 0.86), vec3(1.0, 0.82, 0.56), clamp(1.0 - uSunCol.b, 0.0, 1.0));
 
-      texCol = texCol * (1.0 - shoreShadow * 0.14) * uSunCol + vec3(1.0, 0.96, 0.88) * (glint + shorePulse + sunSheen) * (1.0 - uNight * 0.45);
-      // Mặt nước đêm ánh chàm dịu giống bản vẽ footer "Long Sơn lúc này"
-      vec3 moonWater = vec3(0.18, 0.28, 0.44) + vec3(0.14, 0.20, 0.30) * (glint + sunSheen);
-      texCol = mix(texCol, moonWater, isWaterTex * uNight * 0.52);
+      texCol = texCol * (1.0 - shoreShadow * 0.15) * uSunCol + sheenTint * (streak + shorePulse + sunSheen + sunGlint) * (1.0 - uNight * 0.48);
+
+      // Mặt nước đêm ánh chàm dịu + phản chiếu ánh trăng & dải đèn Cầu Chà Và trên sông
+      vec3 moonWater = vec3(0.16, 0.26, 0.42) + vec3(0.16, 0.24, 0.36) * (streak + sunSheen + sunGlint * 0.7);
+      texCol = mix(texCol, moonWater, isWaterTex * uNight * 0.54);
+
+      if (uNight > 0.10 && isWaterTex > 0.2) {
+        float nightGlow = smoothstep(0.10, 0.55, uNight);
+        // Phản chiếu hàng đèn Cầu Chà Và (x: 1554..1706, z: 716.5) lung linh trên mặt sông
+        float onBridgeSpan = smoothstep(1548.0, 1564.0, vWorldXZ.x) * (1.0 - smoothstep(1698.0, 1714.0, vWorldXZ.x));
+        float zDist = abs(vWorldXZ.y - 716.5);
+        float zFade = exp(-zDist * 0.032) * smoothstep(2.0, 7.0, zDist);
+        float lampCols = 0.55 + 0.45 * pow(0.5 + 0.5 * cos((vWorldXZ.x - 1556.0) * 0.34), 3.0);
+        float waterShimmer = 0.62 + 0.38 * sin(vWorldXZ.y * 0.42 + vWorldXZ.x * 0.08 - uTime * 2.8);
+        float bridgeRefl = onBridgeSpan * zFade * lampCols * waterShimmer * nightGlow * isWaterTex;
+        texCol += vec3(1.0, 0.78, 0.40) * bridgeRefl * 0.42;
+      }
+
       baseCol = mix(outerCol, texCol, inMapMask);
     }
 
@@ -267,6 +295,12 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     minZoom: 1.45,
   });
   const floatingRafts = createFloatingRaftsLayer(gl, isSoftwareRenderer, tilesBase);
+  const oysterFarms = createOysterFarmsLayer(gl, compileShader, isSoftwareRenderer, tilesBase);
+  const gatewayBridges = createGatewayBridgesLayer(gl, compileShader, isSoftwareRenderer);
+  const nuiNuaMountain = createNuiNuaMountainLayer(gl, compileShader);
+  const lspIndustrial = createLspIndustrialLayer(gl, compileShader, isSoftwareRenderer);
+  const villageClusters = createVillageClustersLayer(gl, compileShader, isSoftwareRenderer);
+  const riverBoats = createRiverBoatsLayer(gl, compileShader);
   const chaVaBridge = createChaVaBridgeLayer(gl, isSoftwareRenderer);
 
   const locs = {
@@ -497,9 +531,15 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
 
     gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
 
+    nuiNuaMountain.draw(basis, cam, light);
     nhaLonGlb.draw(basis, cam, light, demTex, DEM_HEIGHT_SCALE, now);
     langBeChaVaGlb.draw(basis, cam, light, demTex, DEM_HEIGHT_SCALE, now);
     floatingRafts.draw(basis, cam, light, now);
+    oysterFarms.draw(basis, cam, light, now);
+    lspIndustrial.draw(basis, cam, light, now);
+    villageClusters.draw(basis, cam, light);
+    riverBoats.draw(basis, cam, light, now);
+    gatewayBridges.draw(basis, cam, light, now);
     chaVaBridge.draw(basis, cam, light, now);
     paperTrees.draw(basis, cam, light, demTex, DEM_HEIGHT_SCALE, now);
   }
@@ -537,7 +577,13 @@ export function createWebglMap(glCanvas, isMobile, tilesBase = './tiles') {
     paperTrees.dispose?.();
     nhaLonGlb.dispose?.();
     langBeChaVaGlb.dispose?.();
+    nuiNuaMountain.dispose?.();
     floatingRafts.dispose?.();
+    oysterFarms.dispose?.();
+    lspIndustrial.dispose?.();
+    villageClusters.dispose?.();
+    gatewayBridges.dispose?.();
+    riverBoats.dispose?.();
     chaVaBridge.dispose?.();
 
     if (gl && !gl.isContextLost()) {
