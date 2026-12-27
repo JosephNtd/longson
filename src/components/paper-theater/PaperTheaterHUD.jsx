@@ -106,21 +106,16 @@ export const PaperTheaterTopbar = memo(function PaperTheaterTopbar({
           type="button"
           className={`pt-cinema-btn${cinemaPlaying ? ' is-active' : ''}`}
           onClick={onToggleCinema}
-          disabled={calmMode}
           aria-pressed={cinemaPlaying}
           aria-label={cinemaPlaying ? (isEn ? 'Stop story' : 'Dừng kể chuyện') : (isEn ? 'Play 4-act story' : 'Kể sử truyện 4 hồi')}
           title={
-            calmMode
+            cinemaPlaying
               ? isEn
-                ? 'Disable Gentle mode to play auto story'
-                : 'Tắt chế độ Dịu mắt để phát Kể chuyện tự động'
-              : cinemaPlaying
-                ? isEn
-                  ? 'Stop story'
-                  : 'Dừng kể chuyện'
-                : isEn
-                  ? 'Auto-play the 4-act paper story'
-                  : 'Tự động trình diễn sử truyện 4 hồi'
+                ? 'Stop story'
+                : 'Dừng kể chuyện'
+              : isEn
+                ? 'Auto-play the 4-act paper story'
+                : 'Tự động trình diễn sử truyện 4 hồi'
           }
         >
           {cinemaPlaying ? (
@@ -143,27 +138,27 @@ export const PaperTheaterTopbar = memo(function PaperTheaterTopbar({
           aria-label={
             calmMode
               ? isEn
-                ? 'Gentle mode active — tap to restore motion'
-                : 'Đang bật Dịu mắt — bấm để bật lại chuyển động'
+                ? 'Still mode active — tap to restore motion'
+                : 'Đang bật Xem tĩnh — bấm để bật lại chuyển động'
               : isEn
-                ? 'Gentle mode (reduce motion)'
-                : 'Dịu mắt (giảm chuyển động)'
+                ? 'Still mode (pause motion)'
+                : 'Xem tĩnh (dừng chuyển động)'
           }
           title={
             calmMode
               ? isEn
-                ? 'Gentle mode active — tap to restore motion'
-                : 'Đang bật Dịu mắt — bấm để bật lại chuyển động'
+                ? 'Still mode active — tap to restore motion'
+                : 'Đang bật Xem tĩnh — bấm để bật lại chuyển động'
               : isEn
-                ? 'Gentle mode — pause ambient motion & soften transitions'
-                : 'Dịu mắt — dừng chuyển động nền & làm dịu chuyển cảnh'
+                ? 'Still mode — pause ambient motion & use gentle crossfade'
+                : 'Xem tĩnh — dừng chuyển động nền & chuyển hồi êm dịu'
           }
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
             <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
           </svg>
-          <span>{calmMode ? (isEn ? 'Gentle: On' : 'Dịu mắt: Bật') : (isEn ? 'Gentle' : 'Dịu mắt')}</span>
+          <span>{calmMode ? (isEn ? 'Still: On' : 'Xem tĩnh: Bật') : (isEn ? 'Still' : 'Xem tĩnh')}</span>
         </button>
         <button
           type="button"

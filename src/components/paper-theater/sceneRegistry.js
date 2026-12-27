@@ -63,27 +63,92 @@ export function getSceneMeta(index) {
 }
 
 /**
- * Data-driven Cinema Story Mode cue timeline (36s total).
- * Each cue specifies its timestamp (ms) and declarative action.
+ * Data-driven Cinema Story Mode cue timeline (44s Kamishibai short film).
+ * Includes gentle 1-line storyteller narrations and a serene Act IV Epilogue climax.
  */
 export const CINEMA_CUES = [
-  { atMs: 0, action: 'setTod', tod: 'day', sceneIdx: 0 },
+  {
+    atMs: 0,
+    action: 'setTod',
+    tod: 'day',
+    sceneIdx: 0,
+    caption: {
+      vi: 'Thuở sơ khai, ba nhánh sông Chà Và – Rạng – Dinh ôm lấy cồn đước bình minh yên ả…',
+      en: 'At dawn before 1900, three braided rivers cradle the untouched mangrove islets…',
+    },
+  },
   { atMs: 0, action: 'goSceneIfDifferent', sceneIdx: 0 },
-  { atMs: 2600, action: 'triggerEgret', requireScene: 0 },
-  { atMs: 8200, action: 'goScene', sceneIdx: 1 },
-  { atMs: 9600, action: 'setTod', tod: 'dusk', sceneIdx: 1 },
-  { atMs: 9600, action: 'windGust', sfx: 'boat', vol: 0.3 },
-  { atMs: 16400, action: 'goScene', sceneIdx: 2 },
-  { atMs: 18200, action: 'resetSettlement', requireScene: 2 },
-  { atMs: 18550, action: 'buildSettlement', requireScene: 2 },
-  { atMs: 26200, action: 'setTod', tod: 'night', sceneIdx: 3 },
-  { atMs: 26200, action: 'goScene', sceneIdx: 3 },
-  { atMs: 28600, action: 'lightIncense', requireScene: 3 },
-  { atMs: 36000, action: 'finish' },
+  {
+    atMs: 3200,
+    action: 'triggerEgret',
+    requireScene: 0,
+    caption: {
+      vi: 'Đàn cò trắng cất cánh trên làn sương sớm dưới chân núi Nứa.',
+      en: 'White egrets lift off through the morning mist beneath Nứa Mountain.',
+    },
+  },
+  {
+    atMs: 10200,
+    action: 'goScene',
+    sceneIdx: 1,
+    caption: {
+      vi: 'Năm 1900, đoàn thuyền Ghe Sấm của gia tộc Ông Trần vượt Vịnh Gành Rái tiến vào đảo…',
+      en: 'In 1900, Ông Trần’s Ghe Sấm fleet sails across Gành Rái Bay toward the island…',
+    },
+  },
+  {
+    atMs: 12200,
+    action: 'windGust',
+    sfx: 'boat',
+    vol: 0.3,
+    caption: {
+      vi: 'Gió biển căng buồm đưa hai mươi con người mở cõi cập vào cửa rạch.',
+      en: 'A sea breeze fills the sails as twenty pioneers approach the creek mouth.',
+    },
+  },
+  {
+    atMs: 19600,
+    action: 'goScene',
+    sceneIdx: 2,
+    caption: {
+      vi: 'Ánh chiều vàng phủ xuống ấp Bà Trao — bà con đắp ruộng muối, dựng nếp nhà sàn ven rạch.',
+      en: 'Golden dusk settles over Bà Trao as settlers dike salt pans and raise stilt houses.',
+    },
+  },
+  { atMs: 21400, action: 'resetSettlement', requireScene: 2 },
+  {
+    atMs: 21800,
+    action: 'buildSettlement',
+    requireScene: 2,
+    caption: {
+      vi: 'Từng nhịp cột gỗ, mái lá dừa nước nối nhau thành mái ấm đầu tiên giữa rừng đước.',
+      en: 'Timber posts and nipa thatch rise beam by beam into the island’s first homestead.',
+    },
+  },
+  { atMs: 31400, action: 'setTod', tod: 'night', sceneIdx: 3 },
+  {
+    atMs: 31400,
+    action: 'goScene',
+    sceneIdx: 3,
+    caption: {
+      vi: '1910 – 1929: Từ mái Nhà Thánh ban đầu, quần thể Nhà Lớn Long Sơn sáng đèn dưới chân núi.',
+      en: '1910 – 1929: From the first sanctuary hall, the Nhà Lớn complex glows beneath the mountain.',
+    },
+  },
+  {
+    atMs: 34600,
+    action: 'lightIncense',
+    requireScene: 3,
+    caption: {
+      vi: 'Một nén hương trầm tỏa khói "Bình an" — giữ trọn nếp sống nghĩa tình qua hơn một thế kỷ.',
+      en: 'A wisp of incense writes "Peace" in the night air — preserving a century of community.',
+    },
+  },
+  { atMs: 44000, action: 'finish' },
 ];
 
 export const CRITICAL_PRELOAD_ASSETS = [
-  'bt-longson-emblem.jpg',
+  'bt-longson-emblem.webp',
   'c1-nui-nua-tile.webp',
   'c1-wave-horizon-tile.webp',
   'c1-wave-back-tile.webp',

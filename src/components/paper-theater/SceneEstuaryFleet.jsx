@@ -301,7 +301,7 @@ const SceneEstuaryFleet = memo(function SceneEstuaryFleet({
           <span className="pt-ship-ripple" aria-hidden="true" />
           <span className="pt-ship-rocker">
             <span className="pt-ship-lantern pt-ship-lantern--sm" aria-hidden="true" />
-            <img src={`${ASSET_BASE}/c2-escort-mid.webp?v=4`} alt="" decoding="async" />
+            <img src={`${ASSET_BASE}/c2-sampan-cargo-boat.webp?v=3`} alt="" decoding="async" />
           </span>
         </div>
         <div
@@ -321,7 +321,7 @@ const SceneEstuaryFleet = memo(function SceneEstuaryFleet({
           <span className="pt-ship-ripple" aria-hidden="true" />
           <span className="pt-ship-rocker">
             <span className="pt-ship-lantern pt-ship-lantern--sm" aria-hidden="true" />
-            <img src={`${ASSET_BASE}/c2-escort-mid.webp?v=4`} alt="" decoding="async" />
+            <img src={`${ASSET_BASE}/c2-sampan-cargo-boat.webp?v=3`} alt="" decoding="async" />
           </span>
         </div>
       </div>

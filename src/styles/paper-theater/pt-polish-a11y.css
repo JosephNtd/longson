@@ -34,16 +34,41 @@
 }
 
 .pt-overlay .pt-page-turn {
-  filter: none !important;
+  filter: none;
   background: linear-gradient(
     90deg,
     #E8DEC9 0%,
     #F5F1E8 48%,
     #EAE0CD 100%
-  ) !important;
+  );
   box-shadow:
     -26px 0 52px rgba(24, 18, 12, 0.28),
     26px 0 52px rgba(24, 18, 12, 0.22);
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-page-turn {
+  background: linear-gradient(
+    90deg,
+    #cfb492 0%,
+    #e2c8a6 48%,
+    #d4b690 100%
+  );
+  box-shadow:
+    -26px 0 52px rgba(42, 22, 10, 0.34),
+    26px 0 52px rgba(42, 22, 10, 0.26);
+}
+
+.pt-overlay[data-tod='night'] .pt-page-turn {
+  background: linear-gradient(
+    90deg,
+    #16212d 0%,
+    #223344 48%,
+    #182430 100%
+  );
+  box-shadow:
+    -28px 0 54px rgba(4, 8, 14, 0.58),
+    28px 0 54px rgba(4, 8, 14, 0.48);
 }
 
 /* Instant lighting swap behind the opaque Kamishibai board (exclude .pt-copy so its reveal never snaps) */
@@ -460,24 +485,9 @@
    ========================================================================== */
 
 /* 1. Subtle oil-lamp warmth following pointer ONLY when hovering (soft-light preserves deep night blacks) */
+/* Unified into compositor-only .pt-shadowbox-backlight to eliminate full-screen gradient repaints */
 .pt-night-lantern-spot {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: soft-light;
-  background: radial-gradient(
-    circle clamp(150px, 20vw, 260px) at var(--pt-lx, 50%) var(--pt-ly, 46%),
-    rgba(255, 214, 146, 0.36) 0%,
-    rgba(240, 174, 92, 0.14) 40%,
-    rgba(240, 174, 92, 0) 72%
-  );
-  transition: opacity 0.6s ease;
-}
-
-.pt-stage[data-tod='night'][data-calm='false']:hover .pt-night-lantern-spot {
-  opacity: 0.72;
+  display: none !important;
 }
 
 /* 2. Compact Volume Slider revealed on speaker hover/focus */
@@ -685,8 +695,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pt-scene-dot:hover .pt-scene-dot__tip,
-  .pt-scene-dot:focus-visible .pt-scene-dot__tip {
+  .pt-scene-dot:not(.is-active):not(:active):hover .pt-scene-dot__tip,
+  .pt-scene-dot:not(.is-active):focus-visible .pt-scene-dot__tip {
     opacity: 1;
     transform: translate(-50%, 0);
   }

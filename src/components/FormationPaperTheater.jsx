@@ -77,6 +77,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   const cursorDotRef = useRef(null);
   const cursorRingRef = useRef(null);
   const pageTurnRef = useRef(null);
+  const lanternRef = useRef(null);
+  const firefliesRef = useRef(null);
+  const windCurRef = useRef(0);
+  const windVelRef = useRef(0);
+  const windSwipeRef = useRef({ active: false, lastX: 0, lastTs: 0, lastGustAt: 0 });
+  const [s4AcousticKey, setS4AcousticKey] = useState(0);
 
   const [guideAnchors, setGuideAnchors] = useState(null);
   const sceneIdxRef = useRef(0);
@@ -142,6 +148,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   const [isStageReady, setIsStageReady] = useState(false);
   const [s1Open, setS1Open] = useState(false);
   const [s2Open, setS2Open] = useState(true);
+  const [s4Open, setS4Open] = useState(true);
   const prevSceneForOpenRef = useRef(-1);
 
   const [openHotspotId, setOpenHotspotId] = useState(null);
@@ -157,6 +164,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   });
   const showGuideRef = useRef(false);
   showGuideRef.current = showGuide;
+  const [doorsOpened, setDoorsOpened] = useState(false);
+  const [cinemaCaption, setCinemaCaption] = useState('');
+  const [showEpilogue, setShowEpilogue] = useState(false);
+  const lastWheelNavRef = useRef(0);
 
   const hotspotsById = useMemo(() => {
     const map = { ...(EXTRA_HOTSPOTS[langKey] || EXTRA_HOTSPOTS.vi) };
@@ -198,6 +209,18 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
   // Always start animated by default; only enable Gentle/static mode when user explicitly toggles it
   const [calmMode, setCalmMode] = useState(false);
   const calmModeRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const prevHtml = document.documentElement.style.overflow;
+    const prevBody = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof onSceneChange === 'function') {
@@ -297,6 +320,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     playPaperStageOpen,
     playTempleChime,
     playButotaiOpen,
+    playSaltRake,
+    playWindGust,
+    playHearthCrackle,
+    playVillageDrum,
+    playCardSlide,
+    playPentatonicTouch,
   } = usePaperAudio(sceneIdxRef, todRef, calmModeRef);
 
   useEffect(() => {
@@ -326,6 +355,42 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     const raf = window.requestAnimationFrame(() => {
       setS2Open(true);
       playPaperStageOpen('fleet');
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isStageReady, sceneIdx, playPaperStageOpen]);
+
+  useEffect(() => {
+    if (!isStageReady || sceneIdx !== 1) return undefined;
+    // Warm Act III textures in the background while viewing Act II so 2 -> 3 conveyor slide starts with zero decode hitch
+    const tid = window.setTimeout(() => {
+      [
+        'c3-mountain-foothill.webp?v=2',
+        'c3-shore-meadow.webp?v=4',
+        'c3-bantrao-salt-pans.webp?v=3',
+        'c3-tiny-jetty.webp?v=3',
+        'c3-timber-frame-1900.webp',
+        'c3-salt-worker.webp',
+        'c3-bamboo-coconut-fg.webp',
+        'c3-build-step-1.webp',
+      ].forEach((file) => {
+        const img = new Image();
+        img.src = `${ASSET_BASE}/${file}`;
+        if (typeof img.decode === 'function') img.decode().catch(() => {});
+      });
+    }, 650);
+    return () => window.clearTimeout(tid);
+  }, [isStageReady, sceneIdx]);
+
+  useEffect(() => {
+    if (!isStageReady) return undefined;
+    if (calmModeRef.current || sceneIdx !== 3) {
+      setS4Open(true);
+      return undefined;
+    }
+    setS4Open(false);
+    const raf = window.requestAnimationFrame(() => {
+      setS4Open(true);
+      playPaperStageOpen('estuary');
     });
     return () => window.cancelAnimationFrame(raf);
   }, [isStageReady, sceneIdx, playPaperStageOpen]);
@@ -387,13 +452,13 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       if (reducedMotion) {
         pt.active = true;
         pt.elapsed = 0;
-        pt.dur = 0.24;
+        pt.dur = 0.56;
         pt.target = target;
         pt.dir = target >= cur ? 1 : -1;
         pt.swapped = false;
         pt.mode = 'fade';
         setIsTransitioning(true);
-        playSfx('pageTurn', 0.22);
+        playSfx('pageTurn', 0.2);
         if (typeof wakeRafRef.current === 'function') wakeRafRef.current();
         return;
       }
@@ -407,7 +472,6 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         playSfx('boat', 0.28);
         sceneIdxRef.current = target;
         setSceneIdx(target);
-        applySceneMood(target);
         panTargetRef.current = 0;
         panCurRef.current = 0;
         if (stageRef.current) {
@@ -415,6 +479,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           stageRef.current.style.setProperty('--pt-time', String(target));
         }
         if (typeof wakeRafRef.current === 'function') wakeRafRef.current();
+        // Stagger day <-> dusk filter transitions slightly after conveyor starts moving so frame 1 stays 60fps
+        window.setTimeout(() => {
+          if (sceneIdxRef.current === target) applySceneMood(target);
+        }, 120);
         return;
       }
 
@@ -665,14 +733,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
         if (!pt.swapped && p >= 0.48) {
           pt.swapped = true;
-          if (pt.mode === 'slide') {
-            stage.dataset.todInstant = 'true';
+          stage.dataset.todInstant = 'true';
+          window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
-              window.requestAnimationFrame(() => {
-                if (stage.isConnected) delete stage.dataset.todInstant;
-              });
+              if (stage.isConnected) delete stage.dataset.todInstant;
             });
-          }
+          });
           sceneIdxRef.current = pt.target;
           setSceneIdx(pt.target);
           applySceneMood(pt.target);
@@ -686,9 +752,12 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         }
 
         if (pt.mode === 'fade') {
-          const dip = Math.sin(Math.PI * p);
-          stage.style.opacity = (1 - dip * 0.38).toFixed(4);
-          if (sheet) sheet.style.opacity = '0';
+          const veil = Math.pow(Math.sin(Math.PI * p), 1.15) * 0.96;
+          stage.style.opacity = '';
+          if (sheet) {
+            sheet.style.transform = 'translate3d(0%, 0, 0)';
+            sheet.style.opacity = veil.toFixed(4);
+          }
         } else {
           const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
           const dir = pt.dir || 1;
@@ -748,13 +817,50 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         stage.style.setProperty('--pt-my', curY.toFixed(4));
       }
 
-      // Soi đèn lồng ban đêm (smooth oil-lamp follow in night lightbox mode)
+      // Act IV / Night: move sky-masked soft-light oil-lantern sprite (zero glare in Dusk/Day, zero full-screen repaints)
+      let lanternMoving = false;
       if (!calm && todRef.current === 'night') {
-        const lampLerp = Math.min(1, dt * 5.2);
-        lampCurX += (lampTargetX - lampCurX) * lampLerp;
-        lampCurY += (lampTargetY - lampCurY) * lampLerp;
-        stage.style.setProperty('--pt-lx', `${lampCurX.toFixed(1)}%`);
-        stage.style.setProperty('--pt-ly', `${lampCurY.toFixed(1)}%`);
+        const lampLerp = Math.min(1, dt * 6.0);
+        const dxL = lampTargetX - lampCurX;
+        const dyL = lampTargetY - lampCurY;
+        if (Math.abs(dxL) > 0.04 || Math.abs(dyL) > 0.04) {
+          lampCurX += dxL * lampLerp;
+          lampCurY += dyL * lampLerp;
+          lanternMoving = true;
+        }
+        if (lanternRef.current) {
+          const lxPx = (lampCurX / 100) * window.innerWidth;
+          const lyPx = (lampCurY / 100) * window.innerHeight;
+          lanternRef.current.style.transform = `translate3d(${lxPx.toFixed(1)}px, ${lyPx.toFixed(1)}px, 0)`;
+        }
+        if (sceneIdxRef.current === 3 && firefliesRef.current) {
+          const nodes = firefliesRef.current.children;
+          const count = Math.min(5, nodes.length);
+          const lxNorm = (lampCurX - 50) / 50;
+          const lyNorm = (lampCurY - 50) / 50;
+          for (let i = 0; i < count; i += 1) {
+            const el = nodes[i];
+            const pull = 28 + i * 11;
+            const ox = lxNorm * pull;
+            const oy = lyNorm * (pull * 0.65);
+            el.style.setProperty('--pt-ff-x', `${ox.toFixed(1)}px`);
+            el.style.setProperty('--pt-ff-y', `${oy.toFixed(1)}px`);
+          }
+        }
+      }
+
+      // Gió Chướng spring-damped wind physics (Acts I, II, IV)
+      let windActive = false;
+      if (!calm && (Math.abs(windCurRef.current) > 0.002 || Math.abs(windVelRef.current) > 0.002)) {
+        const acc = -16 * windCurRef.current - 4.8 * windVelRef.current;
+        windVelRef.current += acc * dt;
+        windCurRef.current = Math.max(-1.2, Math.min(1.2, windCurRef.current + windVelRef.current * dt));
+        stage.style.setProperty('--pt-wind', windCurRef.current.toFixed(4));
+        windActive = true;
+      } else if (windCurRef.current !== 0) {
+        windCurRef.current = 0;
+        windVelRef.current = 0;
+        stage.style.setProperty('--pt-wind', '0');
       }
 
       const canPanNow = sceneIdxRef.current === 0 || window.innerWidth <= 920;
@@ -765,23 +871,34 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         stage.style.setProperty('--pt-pan', panCurRef.current.toFixed(4));
       }
 
+      let cursorMoving = false;
       if (cursorVisible && cursorDotRef.current && cursorRingRef.current) {
-        ringPxX += (mousePxX - ringPxX) * Math.min(1, dt * 13);
-        ringPxY += (mousePxY - ringPxY) * Math.min(1, dt * 13);
+        const dxC = mousePxX - ringPxX;
+        const dyC = mousePxY - ringPxY;
+        ringPxX += dxC * Math.min(1, dt * 13);
+        ringPxY += dyC * Math.min(1, dt * 13);
         cursorDotRef.current.style.transform = `translate3d(${mousePxX.toFixed(1)}px, ${mousePxY.toFixed(1)}px, 0)`;
         cursorRingRef.current.style.transform = `translate3d(${ringPxX.toFixed(1)}px, ${ringPxY.toFixed(1)}px, 0)`;
+        cursorMoving = Math.abs(dxC) > 0.25 || Math.abs(dyC) > 0.25;
       }
 
-      if (!reducedMotion && !calm && (sceneIdxRef.current === 0 || sceneIdxRef.current === 1)) {
+      const fishActive = !reducedMotion && !calm && (sceneIdxRef.current === 0 || sceneIdxRef.current === 1);
+      if (fishActive) {
         for (const r of runners) stepFish(r, dt);
       }
+
+      const parallaxMoving =
+        !calm && (Math.abs(targetX * 0.6 - curX) > 0.001 || Math.abs(targetY * 0.6 - curY) > 0.001);
 
       const needsKeepRunning =
         pt.active ||
         av.active ||
-        Math.abs(panGoal - panCurRef.current) > 0.001 ||
-        cursorVisible ||
-        (!calm && !reducedMotion);
+        fishActive ||
+        windActive ||
+        lanternMoving ||
+        parallaxMoving ||
+        cursorMoving ||
+        Math.abs(panGoal - panCurRef.current) > 0.001;
 
       if (needsKeepRunning) {
         rafLoop = window.requestAnimationFrame(tick);
@@ -818,23 +935,56 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     const onPointerDown = (e) => {
       if (e.pointerType !== 'mouse') return;
       if (cursorRef.current) cursorRef.current.classList.add('is-down');
+      const isControl = Boolean(e.target?.closest?.('button, [role="button"], .pt-topbar, .pt-scene-nav, .pt-hotspot-card'));
       const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
-      if (e.button === 0 && canPan && !e.target?.closest?.('button, [role="button"], .pt-topbar, .pt-scene-nav')) {
-        dragRef.current = { active: true, startX: e.clientX, startPan: panTargetRef.current };
+      if (e.button === 0 && !isControl) {
+        if (canPan) {
+          dragRef.current = { active: true, startX: e.clientX, startPan: panTargetRef.current };
+        }
+        if (!calmModeRef.current && (sceneIdxRef.current === 0 || sceneIdxRef.current === 1 || sceneIdxRef.current === 3)) {
+          windSwipeRef.current = {
+            active: true,
+            lastX: e.clientX,
+            lastTs: performance.now(),
+            lastGustAt: windSwipeRef.current.lastGustAt || 0,
+          };
+        }
       }
     };
 
     const onPointerDragMove = (e) => {
+      if (e.pointerType !== 'mouse') return;
       const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
-      if (e.pointerType === 'mouse' && dragRef.current.active && canPan) {
+      if (dragRef.current.active && canPan) {
         const dx = dragRef.current.startX - e.clientX;
         const divisor = window.innerWidth <= 920 ? 240 : 420;
         panTargetRef.current = Math.max(-1, Math.min(1, dragRef.current.startPan + dx / divisor));
+        startRaf();
+      }
+      const ws = windSwipeRef.current;
+      if (ws.active && !calmModeRef.current) {
+        const now = performance.now();
+        const dtMs = Math.max(8, now - ws.lastTs);
+        const dx = e.clientX - ws.lastX;
+        const vx = dx / dtMs; // px/ms
+        ws.lastX = e.clientX;
+        ws.lastTs = now;
+        if (Math.abs(vx) > 0.35) {
+          const impulse = Math.max(-2.8, Math.min(2.8, vx * 1.35));
+          windVelRef.current = Math.max(-3.6, Math.min(3.6, windVelRef.current + impulse));
+          startRaf();
+          if (now - ws.lastGustAt > 560) {
+            ws.lastGustAt = now;
+            playWindGust(Math.min(1.75, 0.65 + Math.abs(vx) * 0.55));
+            if (sceneIdxRef.current === 1) setS2WindKey((k) => k + 1);
+          }
+        }
       }
     };
 
     const onPointerUp = () => {
       dragRef.current.active = false;
+      windSwipeRef.current.active = false;
       if (cursorRef.current) cursorRef.current.classList.remove('is-down');
     };
 
@@ -918,22 +1068,44 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       stopRaf();
     };
-  }, [applySceneMood, playFishSplash]);
+  }, [applySceneMood, playFishSplash, playWindGust]);
 
   useEffect(() => {
     const el = overlayRef.current;
     if (!el) return undefined;
     const onNativeWheel = (e) => {
       e.preventDefault();
-      if (pageTurnAnimRef.current.active || arriveAnimRef.current.active || sceneIdxRef.current !== 0) return;
+      if (pageTurnAnimRef.current.active || arriveAnimRef.current.active) return;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      panTargetRef.current = Math.max(-1, Math.min(1, panTargetRef.current + delta / 920));
-      if (typeof wakeRafRef.current === 'function') wakeRafRef.current();
-      dismissGuide();
+      if (sceneIdxRef.current === 0) {
+        const prevPan = panTargetRef.current;
+        const nextPan = Math.max(-1, Math.min(1, prevPan + delta / 920));
+        panTargetRef.current = nextPan;
+        if (typeof wakeRafRef.current === 'function') wakeRafRef.current();
+        dismissGuide();
+        // Smooth Act I -> Act II handoff once panoramic pan reaches right edge
+        const now = performance.now();
+        if (prevPan >= 0.99 && delta > 28 && now - lastWheelNavRef.current > 720) {
+          lastWheelNavRef.current = now;
+          goScene(1);
+        }
+        return;
+      }
+      // On Acts II–IV, debounced mouse wheel steps smoothly between acts instead of feeling unresponsive
+      const now = performance.now();
+      if (Math.abs(delta) > 28 && now - lastWheelNavRef.current > 720) {
+        lastWheelNavRef.current = now;
+        dismissGuide();
+        if (delta > 0 && sceneIdxRef.current < totalScenes - 1) {
+          goScene((c) => c + 1);
+        } else if (delta < 0 && sceneIdxRef.current > 0) {
+          goScene((c) => c - 1);
+        }
+      }
     };
     el.addEventListener('wheel', onNativeWheel, { passive: false });
     return () => el.removeEventListener('wheel', onNativeWheel);
-  }, [dismissGuide]);
+  }, [dismissGuide, goScene, totalScenes]);
 
   const handleTouchStart = useCallback((e) => {
     const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
@@ -945,11 +1117,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
   const handleTouchMove = useCallback((e) => {
     const touch = e.touches?.[0];
-    if (touch && stageRef.current && todRef.current === 'night' && !calmModeRef.current) {
-      const lx = Math.max(6, Math.min(94, (touch.clientX / Math.max(1, window.innerWidth)) * 100));
-      const ly = Math.max(8, Math.min(90, (touch.clientY / Math.max(1, window.innerHeight)) * 100));
-      stageRef.current.style.setProperty('--pt-lx', `${lx.toFixed(1)}%`);
-      stageRef.current.style.setProperty('--pt-ly', `${ly.toFixed(1)}%`);
+    if (touch && lanternRef.current && (todRef.current === 'night' || todRef.current === 'dusk') && !calmModeRef.current) {
+      lanternRef.current.style.transform = `translate3d(${touch.clientX.toFixed(1)}px, ${touch.clientY.toFixed(1)}px, 0)`;
+      if (stageRef.current) stageRef.current.dataset.touchLantern = 'true';
     }
     const canPan = sceneIdxRef.current === 0 || window.innerWidth <= 920;
     if (!dragRef.current.active || !canPan) return;
@@ -962,6 +1132,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
   const handleTouchEnd = useCallback(() => {
     dragRef.current.active = false;
+    if (stageRef.current) delete stageRef.current.dataset.touchLantern;
   }, []);
 
   const handleShipTap = useCallback(
@@ -974,9 +1145,11 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         toggleSceneLight('s2');
         toggleHotspot('hs-ghe-sam');
       }
-      playSfx('boat', 0.36);
+      playWindGust();
+      playSfx('boat', 0.34, 0.08);
+      playPentatonicTouch();
     },
-    [playSfx, toggleSceneLight, toggleHotspot]
+    [playSfx, playWindGust, playPentatonicTouch, toggleSceneLight, toggleHotspot]
   );
 
   const handleWaterTap = useCallback(
@@ -993,9 +1166,10 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         setWaterRipples((prev) => prev.filter((r) => r.id !== id));
       }, 1150);
       waterRippleTimersRef.current.add(tid);
-      playSfx('fish', 0.24);
+      playSfx('fish', 0.24, 0.14);
+      playPentatonicTouch();
     },
-    [playSfx]
+    [playSfx, playPentatonicTouch]
   );
 
   const handleWaterKeyActivate = useCallback(() => {
@@ -1153,6 +1327,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       const startTodIdx = Math.max(0, TOD_ORDER.indexOf(startTod));
       setS3StartTod(startTod);
 
+      // Single tap smoothly completes the full 8-frame time-lapse stilt-house assembly
+      const maxStepForThisTap = S3_BUILD_STEPS.length - 1;
+
       let step = currentStep;
       const advance = () => {
         if (sceneIdxRef.current !== 2) {
@@ -1166,7 +1343,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         setS3BuildStep(next);
         s3BuildStepRef.current = next;
 
-        if (!calmModeRef.current && next === 3) {
+        if (!calmModeRef.current && next === 4) {
           const midTod = TOD_ORDER[(startTodIdx + 1) % TOD_ORDER.length];
           todRef.current = midTod;
           setTod(midTod);
@@ -1181,14 +1358,16 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         }
 
         if (next === S3_BUILD_STEPS.length - 1) {
-          playSfx('timber', 0.15);
+          playSfx('timber', 0.16);
+          playPentatonicTouch();
         } else if (next % 2 === 1) {
-          playSfx('timber', 0.18 + next * 0.015);
+          playSfx('timber', 0.18 + next * 0.015, 0.06);
+          playPentatonicTouch();
         }
 
         step = next;
-        if (step < S3_BUILD_STEPS.length - 1) {
-          s3BuildTimerRef.current = window.setTimeout(advance, 430);
+        if (step < maxStepForThisTap) {
+          s3BuildTimerRef.current = window.setTimeout(advance, opts.autoAll ? 430 : 320);
         } else {
           s3BuildTimerRef.current = 0;
           setS3IsBuilding(false);
@@ -1197,7 +1376,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       };
       advance();
     },
-    [playSfx, syncAmbience, soundOnRef]
+    [playSfx, playPentatonicTouch, syncAmbience, soundOnRef]
   );
 
   useEffect(() => {
@@ -1241,6 +1420,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
     cinemaStartTsRef.current = 0;
     setCinemaPaused(false);
     setCinemaPlaying(false);
+    setCinemaCaption('');
   }, []);
 
   const scheduleCinemaFrom = useCallback(
@@ -1255,6 +1435,9 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         if (typeof cue.requireScene === 'number' && sceneIdxRef.current !== cue.requireScene) {
           return;
         }
+        if (cue.caption) {
+          setCinemaCaption(cue.caption[langKey] || cue.caption.vi || '');
+        }
         switch (cue.action) {
           case 'setTod':
             todRef.current = cue.tod;
@@ -1266,12 +1449,14 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             break;
           case 'goScene':
             goScene(cue.sceneIdx);
+            playCardSlide();
             break;
           case 'triggerEgret':
             triggerEgretFlight();
             break;
           case 'windGust':
             setS2WindKey((k) => k + 1);
+            playWindGust();
             if (cue.sfx) playSfx(cue.sfx, cue.vol || 0.3);
             break;
           case 'resetSettlement':
@@ -1280,7 +1465,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             s3BuildStepRef.current = 0;
             break;
           case 'buildSettlement':
-            handleS3BuildStep(null, { forceFromZero: true });
+            handleS3BuildStep(null, { forceFromZero: true, autoAll: true });
             break;
           case 'lightIncense':
             setAutoIncenseKey((k) => k + 1);
@@ -1291,6 +1476,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             cinemaElapsedRef.current = 0;
             setCinemaPaused(false);
             setCinemaPlaying(false);
+            setCinemaCaption('');
+            setShowEpilogue(true);
             break;
           default:
             break;
@@ -1308,14 +1495,14 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         }
       });
     },
-    [goScene, syncAmbience, soundOnRef, triggerEgretFlight, playSfx, handleS3BuildStep, playTempleChime]
+    [langKey, goScene, syncAmbience, soundOnRef, triggerEgretFlight, playSfx, playWindGust, playCardSlide, handleS3BuildStep, playTempleChime]
   );
 
-  // Data-driven Cinema Story Mode with Pause/Resume support
+  // Data-driven Cinema Story Mode with Pause/Resume support (works even in Gentle mode!)
   const startCinema = useCallback(() => {
     stopCinema();
-    if (calmModeRef.current) return;
     setShowGuide(false);
+    setShowEpilogue(false);
     setCinemaPaused(false);
     setCinemaPlaying(true);
     cinemaElapsedRef.current = 0;
@@ -1340,10 +1527,6 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       return false;
     });
   }, [cinemaPlaying, scheduleCinemaFrom]);
-
-  useEffect(() => {
-    if (calmMode && cinemaPlaying) stopCinema();
-  }, [calmMode, cinemaPlaying, stopCinema]);
 
   useEffect(() => () => stopCinema(), [stopCinema]);
 
@@ -1382,6 +1565,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
       ref={overlayRef}
       className="pt-overlay"
       data-tod={tod}
+      data-guide-open={showGuide ? 'true' : 'false'}
+      data-cinema={cinemaPlaying ? 'true' : 'false'}
       data-lenis-prevent
       data-lenis-prevent-wheel
       data-lenis-prevent-touch
@@ -1428,6 +1613,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         data-calm={calmMode ? 'true' : 'false'}
         data-s1-open={s1Open ? 'true' : 'false'}
         data-s2-open={s2Open ? 'true' : 'false'}
+        data-s4-open={s4Open ? 'true' : 'false'}
         data-timelapse={s3IsBuilding && !calmMode ? 'true' : 'false'}
       >
         <SceneEstuaryFleet
@@ -1477,8 +1663,16 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             toggleHotspot('hs-stilt');
           }}
           onSaltTap={() => {
-            playSfx('leaf', 0.22);
+            playSaltRake();
+            playPentatonicTouch();
             toggleHotspot('hs-salt');
+          }}
+          onSaltRake={(speed) => {
+            playSaltRake(speed);
+          }}
+          onHearthStoke={() => {
+            playHearthCrackle();
+            setLitScenes((prev) => ({ ...prev, s3: true }));
           }}
         />
 
@@ -1489,19 +1683,32 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
           stageIdx={s4Stage}
           isLit={litScenes.s4}
           autoIncenseKey={autoIncenseKey}
+          windRef={windCurRef}
+          acousticPulseKey={s4AcousticKey}
           onHallTap={(e) => {
+            setS4AcousticKey((k) => k + 1);
             toggleSceneLight('s4');
             toggleHotspot('hs-nha-lon');
             handleHallTap(e);
           }}
+          onGateTap={() => {
+            playVillageDrum();
+            setS4AcousticKey((k) => k + 1);
+          }}
           onCenserTap={() => {
             playTempleChime();
+            playPentatonicTouch();
+            setLitScenes((prev) => ({ ...prev, s4: true }));
+            window.setTimeout(() => {
+              if (sceneIdxRef.current === 3) setShowEpilogue(true);
+            }, 3400);
           }}
           onBlossomTap={() => {
-            playSfx('leaf', 0.34);
+            playSfx('leaf', 0.34, 0.1);
+            playPentatonicTouch();
           }}
           onVillagersTap={() => {
-            playSfx('leaf', 0.24);
+            playTempleChime();
             toggleHotspot('hs-ong-tran');
           }}
         />
@@ -1567,8 +1774,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
                 <span>
                   {s3BuildStep >= S3_BUILD_STEPS.length - 1
                     ? isEn
-                      ? 'The first stilt house glows with hearth light'
-                      : 'Ngôi nhà sàn đầu tiên đã sáng bếp lửa'
+                      ? 'The first stilt house glows — hold on the house to stoke the hearth'
+                      : 'Ngôi nhà sàn đầu tiên đã sáng bếp lửa — giữ tay để thổi bùng bếp chiều'
                     : s3IsBuilding
                       ? s3StartTod === 'day'
                         ? isEn
@@ -1582,8 +1789,8 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
                             ? 'From night to morning… finished by golden dusk'
                             : 'Từ đêm tới sáng… chiều xuống nhà vừa xong'
                       : isEn
-                        ? 'Tap the timber piles to help raise the first house'
-                        : 'Chạm vào móng nhà để góp sức dựng nhà cùng bà con'}
+                        ? 'Lend a hand to raise the settlers’ first roof'
+                        : 'Góp một tay cùng bà con dựng mái nhà đầu tiên'}
                 </span>
                 {s3BuildStep >= S3_BUILD_STEPS.length - 1 && (
                   <>
@@ -1642,7 +1849,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
             <span key={id} className={`pt-dusk-mote pt-dusk-mote--${id}`} />
           ))}
         </div>
-        <div className="pt-fireflies" aria-hidden="true">
+        <div ref={firefliesRef} className="pt-fireflies" aria-hidden="true">
           {FIREFLIES.map((id) => (
             <span key={id} className={`pt-firefly pt-firefly--${id}`} />
           ))}
@@ -1651,19 +1858,64 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         <div className="pt-tod-wash" aria-hidden="true" />
         <div className="pt-atmo-veil" aria-hidden="true" />
         {sceneIdx === 0 && !calmMode && <div className="pt-s1-morning-mist" aria-hidden="true" />}
-        <div className="pt-night-lantern-spot" aria-hidden="true" />
+        <div className="pt-shadowbox-lantern-mask" aria-hidden="true">
+          <div ref={lanternRef} className="pt-shadowbox-backlight" />
+        </div>
         <div className="pt-lightbox-lamp" aria-hidden="true" />
         <div className="pt-lightbox-frame" aria-hidden="true" />
         <div className="pt-proscenium-frame" aria-hidden="true">
-          <span className="pt-pf-corner pt-pf-corner--tl" />
-          <span className="pt-pf-corner pt-pf-corner--tr" />
-          <span className="pt-pf-corner pt-pf-corner--bl" />
-          <span className="pt-pf-corner pt-pf-corner--br" />
+          <img
+            className="pt-proscenium-arch-img"
+            src={`${ASSET_BASE}/pt-proscenium-slim.webp?v=3`}
+            alt=""
+            decoding="async"
+          />
         </div>
         <div className="pt-grain" aria-hidden="true" />
       </section>
 
       <div ref={pageTurnRef} className="pt-page-turn" aria-hidden="true" />
+
+      {cinemaPlaying && cinemaCaption && (
+        <div className="pt-cinema-narration" role="status" aria-live="polite">
+          {cinemaCaption}
+        </div>
+      )}
+
+      {showEpilogue && !cinemaPlaying && sceneIdx === 3 && (
+        <aside className="pt-epilogue-bar" aria-label={isEn ? 'Story epilogue' : 'Lời kết hành trình'}>
+          <span className="pt-epilogue-bar__text">
+            {isEn
+              ? 'From wild mangrove estuary to Nhà Lớn — over a century of Long Sơn heritage.'
+              : 'Từ cửa biển hoang sơ đến mái Nhà Lớn — hơn một thế kỷ nghĩa tình Long Sơn.'}
+          </span>
+          <span className="pt-epilogue-bar__actions">
+            <button
+              type="button"
+              className="pt-epilogue-bar__btn"
+              onClick={() => {
+                setShowEpilogue(false);
+                goScene(0);
+              }}
+            >
+              {isEn ? '↺ Replay Act I' : '↺ Xem lại từ Hồi I'}
+            </button>
+            {typeof onClose === 'function' && (
+              <button type="button" className="pt-epilogue-bar__btn" onClick={onClose}>
+                {isEn ? 'Back to story' : 'Về bài viết'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="pt-epilogue-bar__close"
+              onClick={() => setShowEpilogue(false)}
+              aria-label={isEn ? 'Dismiss' : 'Đóng'}
+            >
+              ×
+            </button>
+          </span>
+        </aside>
+      )}
 
       <PaperTheaterOverlays
         isEn={isEn}
@@ -1678,19 +1930,22 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         onCloseHotspot={() => setOpenHotspotId(null)}
         onSelectScene={(idx) => {
           stopCinema();
+          setShowEpilogue(false);
           goScene(idx);
         }}
         onPrevScene={() => {
           stopCinema();
+          setShowEpilogue(false);
           goScene((c) => c - 1);
         }}
         onNextScene={() => {
           stopCinema();
+          setShowEpilogue(false);
           goScene((c) => c + 1);
         }}
       />
 
-      {showGuide && isStageReady && (
+      {showGuide && isStageReady && doorsOpened && (
         <PaperTheaterGuide
           isEn={isEn}
           tod={tod}
@@ -1705,6 +1960,7 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
         isEn={isEn}
         calmMode={calmMode}
         onPlayOpenSound={playButotaiOpen}
+        onDoorsOpened={() => setDoorsOpened(true)}
       />
 
       {cinemaPlaying && (

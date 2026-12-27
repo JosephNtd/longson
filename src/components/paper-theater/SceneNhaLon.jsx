@@ -25,7 +25,10 @@ const SceneNhaLon = memo(function SceneNhaLon({
   stageIdx,
   isLit = false,
   autoIncenseKey = 0,
+  windRef = null,
+  acousticPulseKey = 0,
   onHallTap,
+  onGateTap,
   onCenserTap,
   onBlossomTap,
   onVillagersTap,
@@ -33,6 +36,8 @@ const SceneNhaLon = memo(function SceneNhaLon({
   const [incenseLit, setIncenseLit] = useState(false);
   const [petalBurst, setPetalBurst] = useState(0);
   const incenseTimerRef = useRef(0);
+  const smokeRibbonRef = useRef(null);
+  const acousticKickRef = useRef(0);
   const smokeTurbRef = useRef(null);
   const smokeDispRef = useRef(null);
   const smokeBlurRef = useRef(null);
@@ -119,8 +124,14 @@ const SceneNhaLon = memo(function SceneNhaLon({
       }
       if (smokeDispRef.current) {
         const dissolve = p <= 0.58 ? 0 : Math.pow((p - 0.58) / 0.42, 1.45);
-        const scale = 0.65 + Math.sin(t * 1.2) * 0.35 + dissolve * 44;
+        const windAmt = Math.abs(windRef?.current || 0);
+        acousticKickRef.current *= 0.92;
+        const scale = 0.65 + Math.sin(t * 1.2) * 0.35 + dissolve * 44 + windAmt * 12 + acousticKickRef.current * 9;
         smokeDispRef.current.setAttribute('scale', scale.toFixed(2));
+      }
+      if (smokeRibbonRef.current) {
+        const w = windRef?.current || 0;
+        smokeRibbonRef.current.style.transform = `skewX(${(-w * 11).toFixed(2)}deg) translateX(${(w * 24).toFixed(1)}px)`;
       }
       if (smokeBlurRef.current) {
         const dissolve = p <= 0.6 ? 0 : Math.pow((p - 0.6) / 0.4, 1.35);
@@ -157,6 +168,11 @@ const SceneNhaLon = memo(function SceneNhaLon({
   }, [active, stageIdx]);
 
   useEffect(() => {
+    if (!acousticPulseKey) return;
+    acousticKickRef.current = 1;
+  }, [acousticPulseKey]);
+
+  useEffect(() => {
     if (!autoIncenseKey || !active || stageIdx < 1) return undefined;
     setIncenseLit(true);
     if (incenseTimerRef.current) window.clearTimeout(incenseTimerRef.current);
@@ -170,6 +186,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
   const handleCenserClick = (e) => {
     e.stopPropagation();
     setIncenseLit(true);
+    setPetalBurst((k) => k + 1);
     if (incenseTimerRef.current) window.clearTimeout(incenseTimerRef.current);
     incenseTimerRef.current = window.setTimeout(() => {
       incenseTimerRef.current = 0;
@@ -185,7 +202,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
   };
   return (
     <div
-      className={`pt-s4-world${active ? ' is-active' : ''}${isLit ? ' is-lit' : ''}`}
+      className={`pt-s4-world${active ? ' is-active' : ''}${isLit ? ' is-lit' : ''}${incenseLit ? ' is-grand-lit' : ''}`}
       data-s4-stage={stageIdx}
       aria-hidden={!active}
     >
@@ -194,10 +211,9 @@ const SceneNhaLon = memo(function SceneNhaLon({
         <span className="pt-s4-night-halo" />
       </div>
 
-      <div className="pt-s4-back-woods" aria-hidden="true">
-        <img className="pt-s4-tree pt-s4-tree--l" src={`${ASSET_BASE}/c1-mangrove-b.webp`} alt="" decoding="async" />
-        <img className="pt-s4-tree pt-s4-tree--mid-r" src={`${ASSET_BASE}/c1-mangrove-b.webp`} alt="" decoding="async" />
-        <img className="pt-s4-tree pt-s4-tree--r" src={`${ASSET_BASE}/c1-mangrove-a.webp`} alt="" decoding="async" />
+      {/* Authentic highland sanctuary grove: fine-scale areca palms & frangipani (folds up with 1929 complex!) */}
+      <div className={`pt-s4-back-woods pt-s4-back-woods--temple${stageIdx >= 1 ? ' is-built' : ''}`} aria-hidden="true">
+        <img className="pt-s4-temple-flora" src={`${ASSET_BASE}/c4-temple-flora-backdrop.webp?v=3`} alt="" decoding="async" />
       </div>
 
       {/* Lớp Lầu Cấm 2 tầng & hàng dừa phía sau — hiện lên cùng mốc 1929 hoàn thiện quần thể */}
@@ -252,6 +268,9 @@ const SceneNhaLon = memo(function SceneNhaLon({
         />
       </div>
 
+      {/* Natural inter-plane sanctuary atmosphere & warm oil-lamp haze between side halls and main hall */}
+      <div className="pt-s4-sanctuary-haze" aria-hidden="true" />
+
       <div className="pt-s4-ground-plane" aria-hidden="true">
         <img className="pt-s4-garden-strip" src={`${ASSET_BASE}/c3-shore-meadow.webp?v=4`} alt="" decoding="async" />
         <img className="pt-s4-village-road" src={`${ASSET_BASE}/c4-village-road.webp?v=5`} alt="" decoding="async" />
@@ -292,7 +311,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
 
         {/* Lư hương đồng cổ & chậu hoa sứ giữa sân trong — chạm để thắp nén nhang bình an */}
         <div
-          className={`pt-s4-censer${stageIdx >= 1 ? ' is-built' : ''}${incenseLit ? ' is-lit-incense' : ''}`}
+          className={`pt-s4-censer pt-s4-censer-hit${stageIdx >= 1 ? ' is-built' : ''}${incenseLit ? ' is-lit-incense' : ''}`}
           data-cursor="touch"
           role="button"
           tabIndex={active && stageIdx >= 1 ? 0 : -1}
@@ -317,7 +336,7 @@ const SceneNhaLon = memo(function SceneNhaLon({
             <span className="pt-s4-incense__wisp pt-s4-incense__wisp--3" />
           </div>
           {incenseLit && (
-            <div className="pt-s4-smoke-ribbon" aria-hidden="true">
+            <div ref={smokeRibbonRef} className="pt-s4-smoke-ribbon" aria-hidden="true">
               <svg className="pt-s4-smoke-svg" viewBox="0 0 440 260" fill="none">
                 <defs>
                   <linearGradient id="ptSmokeGradDay" x1="0%" y1="96%" x2="100%" y2="8%">
@@ -401,7 +420,22 @@ const SceneNhaLon = memo(function SceneNhaLon({
         </div>
         <div
           className={`pt-s4-tam-quan${stageIdx >= 1 ? ' is-built' : ''}`}
-          aria-hidden="true"
+          data-cursor={stageIdx >= 1 ? 'touch' : undefined}
+          role={stageIdx >= 1 ? 'button' : undefined}
+          tabIndex={active && stageIdx >= 1 ? 0 : -1}
+          aria-label={isEn ? 'Tam Quan Triple Gate 1929 — tap to sound the communal drum' : 'Cổng Tam Quan Nhà Lớn 1929 — chạm để điểm tiếng trống cái Nhà Lớn'}
+          onClick={(e) => {
+            if (stageIdx < 1) return;
+            e.stopPropagation();
+            if (typeof onGateTap === 'function') onGateTap(e);
+          }}
+          onKeyDown={(e) => {
+            if (stageIdx < 1) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (typeof onGateTap === 'function') onGateTap(e);
+            }
+          }}
         >
           <span className="pt-s4-ground-shadow pt-s4-ground-shadow--gate" aria-hidden="true" />
           <span className="pt-s4-gate-glow" aria-hidden="true" />
@@ -411,6 +445,12 @@ const SceneNhaLon = memo(function SceneNhaLon({
             <span className="pt-s4-lantern pt-s4-lantern--gr" />
           </div>
         </div>
+        {acousticPulseKey > 0 && !calmMode && (
+          <svg key={`ring-${acousticPulseKey}`} className="pt-s4-sound-rings" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+            <circle className="pt-s4-sound-ring pt-s4-sound-ring--1" cx="120" cy="120" r="34" />
+            <circle className="pt-s4-sound-ring pt-s4-sound-ring--2" cx="120" cy="120" r="34" />
+          </svg>
+        )}
 
         {/* Cư dân Long Sơn mặc áo bà ba đen, tóc búi tó, đi chân đất tiến về Cổng Tam Quan (1929) */}
         <div

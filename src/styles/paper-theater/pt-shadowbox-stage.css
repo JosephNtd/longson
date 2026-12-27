@@ -1,0 +1,952 @@
+/* ==========================================================================
+   PAPER THEATER — SHADOWBOX LIGHTING, SLIM CARVED FRAME & CLEAN AI ASSETS
+   ========================================================================== */
+
+/* 1. Refined Slim Carved Kamishibai Proscenium Frame (flush to screen edges, sits cleanly above 32px bottom plate!) */
+.pt-proscenium-frame {
+  top: -2px !important;
+  left: -2px !important;
+  right: -2px !important;
+  bottom: 32px !important;
+  border: none !important;
+  box-shadow: none !important;
+  z-index: 16;
+  pointer-events: none;
+}
+
+/* Recessed physical shadowbox inner wall shadow inside the walnut Kamishibai frame */
+.pt-proscenium-frame::after {
+  content: '';
+  position: absolute;
+  inset: 12px 14px 10px 14px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 18px 30px -12px rgba(24, 16, 10, 0.34),
+    inset 16px 0 24px -14px rgba(24, 16, 10, 0.22),
+    inset -16px 0 24px -14px rgba(24, 16, 10, 0.22);
+  transition: box-shadow 0.8s ease;
+}
+
+.pt-stage[data-tod='night'] .pt-proscenium-frame::after {
+  box-shadow:
+    inset 0 22px 38px -10px rgba(4, 8, 16, 0.62),
+    inset 18px 0 28px -12px rgba(4, 8, 16, 0.44),
+    inset -18px 0 28px -12px rgba(4, 8, 16, 0.44);
+}
+
+.pt-scene-nav {
+  bottom: 50px;
+  transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-scene-nav {
+    opacity: 0.78;
+  }
+
+  .pt-scene-nav:hover,
+  .pt-scene-nav:focus-within,
+  .pt-overlay[data-guide-open='true'] .pt-scene-nav {
+    opacity: 1;
+    transform: translate(-50%, -2px);
+  }
+}
+
+.pt-proscenium-arch-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 12px rgba(24, 16, 10, 0.2));
+  transition: filter 0.8s ease, opacity 0.5s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-proscenium-arch-img {
+  filter: sepia(0.16) brightness(0.92) drop-shadow(0 0 16px rgba(42, 22, 10, 0.28));
+}
+
+.pt-stage[data-tod='night'] .pt-proscenium-arch-img {
+  filter: brightness(0.46) contrast(1.06) saturate(0.82) drop-shadow(0 0 22px rgba(4, 8, 18, 0.64));
+}
+
+/* Center Kamishibai Torn-Paper Control Strip at top-center (exact same pt-btn-strip.webp craft as bottom nav!) */
+.pt-topbar {
+  top: max(18px, env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  width: max-content !important;
+  max-width: calc(100vw - 180px);
+  height: auto !important;
+  padding: 7px 18px;
+  gap: 12px !important;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  isolation: isolate;
+  pointer-events: auto !important;
+}
+
+.pt-topbar::before {
+  content: '';
+  position: absolute;
+  inset: -4px -10px;
+  z-index: -1;
+  background: url('/images/paper-theater/pt-btn-strip.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 5px 12px rgba(28, 22, 16, 0.22));
+  transition: filter 0.45s ease;
+  pointer-events: none;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-topbar::before {
+  filter: sepia(0.28) brightness(0.92) drop-shadow(0 5px 12px rgba(38, 24, 14, 0.28));
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar::before {
+  filter: brightness(0.32) saturate(0.75) sepia(0.28) contrast(1.06) drop-shadow(0 8px 20px rgba(8, 10, 20, 0.55));
+}
+
+.pt-topbar__left {
+  padding-right: 12px;
+  border-right: 1px solid rgba(59, 49, 41, 0.2);
+}
+
+.pt-overlay[data-tod='night'] .pt-topbar__left {
+  border-right-color: rgba(235, 202, 138, 0.22);
+}
+
+/* Desktop Peek-and-Slide Tab: gently tucks into top wood rail while viewing, glides down smoothly on hover/focus */
+@media (hover: hover) and (pointer: fine) {
+  .pt-topbar {
+    transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Invisible generous hover trigger zone below the tucked tab so pointer triggers effortlessly */
+  .pt-topbar::after {
+    content: '';
+    position: absolute;
+    left: -24px;
+    right: -24px;
+    top: -22px;
+    bottom: -24px;
+    z-index: -2;
+  }
+
+  .pt-topbar .pt-topbar__left,
+  .pt-topbar .pt-topbar__right {
+    transition: opacity 0.32s ease;
+  }
+
+  .pt-overlay[data-guide-open='false'][data-cinema='false'] .pt-topbar:not(:hover):not(:focus-within) {
+    transform: translateX(-50%) translateY(calc(-100% - 4px));
+  }
+
+  .pt-overlay[data-guide-open='false'][data-cinema='false'] .pt-topbar:not(:hover):not(:focus-within) .pt-topbar__left,
+  .pt-overlay[data-guide-open='false'][data-cinema='false'] .pt-topbar:not(:hover):not(:focus-within) .pt-topbar__right {
+    opacity: 0;
+  }
+
+  /* Crisp subtle pill grip on the bottom torn-paper lip when tucked (zero ghostly faded text!) */
+  .pt-overlay[data-guide-open='false'][data-cinema='false'] .pt-topbar:not(:hover):not(:focus-within)::after {
+    background: linear-gradient(
+      to right,
+      transparent calc(50% - 14px),
+      rgba(92, 62, 38, 0.34) calc(50% - 14px),
+      rgba(92, 62, 38, 0.34) calc(50% + 14px),
+      transparent calc(50% + 14px)
+    ) 0 calc(100% - 21px) / 100% 2px no-repeat;
+  }
+}
+
+.pt-copy {
+  top: clamp(78px, min(11vh, 11.5dvh), 118px);
+  left: clamp(54px, 5.6vw, 92px);
+}
+
+@media (max-width: 767px) {
+  .pt-proscenium-arch-img {
+    opacity: 0.45;
+  }
+
+  .pt-topbar {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    max-width: calc(100vw - 24px);
+    padding: 5px 12px;
+    gap: 8px !important;
+  }
+
+  .pt-topbar__left {
+    padding-right: 8px;
+  }
+
+  .pt-copy {
+    left: 18px;
+  }
+}
+
+/* 2. Legible Archival Paper Hotspot Card (WCAG AA on Day, Dusk, and Night — never transparent!) */
+.pt-overlay .pt-hotspot-card {
+  background: rgba(251, 247, 238, 0.94) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(138, 66, 40, 0.28) !important;
+  border-radius: 10px !important;
+  padding: 15px 18px 16px !important;
+  box-shadow:
+    0 16px 36px -14px rgba(24, 16, 10, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-hotspot-card {
+  background: rgba(252, 243, 228, 0.95) !important;
+  border-color: rgba(142, 60, 28, 0.34) !important;
+}
+
+.pt-overlay[data-tod='night'] .pt-hotspot-card {
+  background: rgba(18, 25, 36, 0.94) !important;
+  border-color: rgba(235, 202, 138, 0.32) !important;
+  box-shadow:
+    0 18px 42px -12px rgba(4, 8, 16, 0.68),
+    inset 0 1px 0 rgba(235, 202, 138, 0.14) !important;
+}
+
+/* 3. Intimate Night-Only Oil-Lantern (soft-light blend + sky-masked so it ONLY warms physical paper cutouts, never glaring in empty sky or Dusk!) */
+.pt-shadowbox-lantern-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+  /* Mask out upper empty night sky so the oil lamp only catches paper silhouettes, roofs, boats & foliage below */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 28%, rgba(0, 0, 0, 0.65) 48%, #000 66%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 28%, rgba(0, 0, 0, 0.65) 48%, #000 66%, #000 100%);
+}
+
+.pt-shadowbox-backlight {
+  position: absolute;
+  left: -160px;
+  top: -160px;
+  width: 320px;
+  height: 320px;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 50%;
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+  transform: translate3d(50vw, 60vh, 0);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 226, 168, 0.62) 0%,
+    rgba(244, 188, 112, 0.28) 38%,
+    rgba(232, 160, 82, 0.08) 64%,
+    transparent 82%
+  );
+  transition: opacity 0.55s ease;
+}
+
+.pt-stage[data-tod='night'][data-calm='false']:hover .pt-shadowbox-backlight,
+.pt-stage[data-tod='night'][data-calm='false'][data-touch-lantern='true'] .pt-shadowbox-backlight {
+  opacity: 0.72;
+  animation: ptOilWickBreath 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes ptOilWickBreath {
+  0% {
+    opacity: 0.66;
+  }
+  50% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0.69;
+  }
+}
+
+/* 4. Act III — True Eye-Level Bà Trao Coastal Salt-Evaporation Flat */
+.pt-s3-salt-pans-art {
+  position: absolute;
+  right: 2.5%;
+  bottom: 7.2%;
+  width: min(36vw, 460px);
+  height: auto;
+  z-index: 2;
+  opacity: 0.96;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(42, 28, 16, 0.18));
+}
+
+.pt-stage[data-tod='dusk'] .pt-s3-salt-pans-art {
+  filter: sepia(0.18) saturate(0.98) brightness(0.92) drop-shadow(0 3px 8px rgba(64, 34, 14, 0.22));
+}
+
+.pt-stage[data-tod='night'] .pt-s3-salt-pans-art {
+  filter: brightness(0.54) saturate(0.72) hue-rotate(8deg);
+}
+
+/* 5. Act II — Delay ship wakes, ripples & water reflection until each ship finishes popping upright */
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship .pt-bow-wake,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship .pt-ship-wake,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship .pt-ship-ripple,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship .pt-ship-reflection {
+  opacity: 0;
+  transition: none;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--far-1 .pt-ship-ripple,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--far-2 .pt-ship-ripple {
+  transition: opacity 0.42s ease 0.44s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--mid-1 .pt-ship-ripple,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--mid-2 .pt-ship-ripple {
+  transition: opacity 0.42s ease 0.56s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--hero .pt-bow-wake,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--hero .pt-ship-wake,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--hero .pt-ship-ripple {
+  transition: opacity 0.48s ease 0.72s;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='true'] .pt-fleet-ship--hero .pt-ship-reflection {
+  transition: opacity 0.65s ease 0.76s, transform 0.65s ease;
+}
+
+/* 6. Act IV — Authentic Kamishibai 6-Beat Cardstock Spring Pop-Up + Puppet-String Clouds (identical physics to Act I & II!) */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-mountain-strip__tile,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-foothill-img,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-garden-strip,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-village-road,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-nha-thanh,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-fg-rim__strip,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-road-prop,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-fg-left img,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-s4-fg-right img {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: rotate, opacity;
+  rotate: 1 0 0 86deg;
+  opacity: 0;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-cloud--sun,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-cloud--far,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='false'] .pt-cloud-drift {
+  translate: 0 -46vh;
+}
+
+.pt-stage[data-scene='3'][data-tod='day'][data-calm='false'][data-s4-open='false'] .pt-sun {
+  translate: 0 -48vh;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-mountain-strip,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-foothill,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-ground-plane,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-hall-plane,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-rim,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-plane,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-left,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-right {
+  perspective: 1100px;
+}
+
+/* Beat 1 (0.00s–0.07s): Far blue-green mountain horizon strips unfold upright first */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-mountain-strip__tile {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.18s var(--pt-spring-cardstock) 0s,
+    opacity 0.24s ease 0s;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-mountain-strip--near .pt-mountain-strip__tile {
+  transition-delay: 0.07s, 0.07s;
+}
+
+/* Beat 2 (0.14s): Núi Nứa foothill unfolds upright with physical cardstock spring */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-foothill-img {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.18s var(--pt-spring-cardstock) 0.14s,
+    opacity 0.24s ease 0.14s,
+    filter 0.8s ease;
+}
+
+/* Beat 3 (0.24s): Courtyard meadow & village road fold upright */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-garden-strip,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-village-road {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.2s var(--pt-spring-cardstock) 0.24s,
+    opacity 0.24s ease 0.24s;
+}
+
+/* Beat 4 (0.36s): 1910 Sanctuary Hall springs boldly into focus */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-nha-thanh {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.3s var(--pt-spring-cardstock) 0.36s,
+    opacity 0.26s ease 0.36s;
+}
+
+/* Beat 5 (0.48s): Foreground grass rim & roadside rocks/reeds unfold */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-rim__strip,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-road-prop {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.22s var(--pt-spring-cardstock) 0.48s,
+    opacity 0.24s ease 0.48s;
+}
+
+/* Beat 6 (0.58s): Framing foreground trees fold up on left & right wings */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-left img,
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-s4-fg-right img {
+  transform-origin: center bottom;
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.24s var(--pt-spring-cardstock) 0.58s,
+    opacity 0.26s ease 0.58s;
+}
+
+/* Hanging clouds & daytime sun drop on puppet strings with elastic multi-bounce */
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-cloud--sun {
+  translate: 0 0;
+  transition: translate 1.38s var(--pt-spring-string) 0.12s;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-cloud--far {
+  translate: 0 0;
+  transition: translate 1.44s var(--pt-spring-string) 0.24s;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'][data-s4-open='true'] .pt-cloud-drift {
+  translate: 0 0;
+  transition: translate 1.4s var(--pt-spring-string) 0.18s;
+}
+
+.pt-stage[data-scene='3'][data-tod='day'][data-calm='false'][data-s4-open='true'] .pt-sun {
+  transition:
+    translate 1.36s var(--pt-spring-string) 0.08s,
+    opacity 0.25s ease 0s,
+    box-shadow 1.4s ease;
+}
+
+/* 1929 Expansion Beat: Temple Grove folds upright with exact cardstock spring ahead of Pavilions & Gate */
+.pt-s4-back-woods--temple {
+  position: absolute;
+  top: auto;
+  right: auto;
+  left: 50%;
+  bottom: 18%;
+  width: min(72vw, 960px);
+  z-index: 1;
+  perspective: 1100px;
+  transform: translate3d(calc(-50% + var(--pt-mx, 0) * -7px), 0, 0);
+  pointer-events: none;
+}
+
+.pt-s4-temple-flora {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: rotate, opacity;
+  opacity: 0;
+  rotate: 1 0 0 86deg;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  filter: drop-shadow(0 4px 10px rgba(22, 26, 18, 0.16));
+  transition:
+    rotate 1.22s var(--pt-spring-cardstock) 0.08s,
+    opacity 0.28s ease 0.08s,
+    filter 0.8s ease;
+}
+
+.pt-s4-back-woods--temple.is-built .pt-s4-temple-flora {
+  opacity: 0.92;
+  rotate: 1 0 0 0deg;
+}
+
+.pt-stage[data-calm='true'] .pt-s4-temple-flora {
+  transition: opacity 0.35s ease;
+  rotate: none;
+}
+
+/* 1929 Long Courtyard Wall/Fence: authentic 3D cardstock hinge pop-up + outward unfurl from Tam Quan gate */
+.pt-s4-wall-line {
+  perspective: 1100px;
+}
+
+.pt-s4-wall-seg {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  will-change: rotate, clip-path, opacity;
+  rotate: 1 0 0 88deg;
+  opacity: 0;
+  transition:
+    rotate 0.38s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    clip-path 0.36s cubic-bezier(0.55, 0.05, 0.72, 0.92) 0s,
+    opacity 0.24s ease 0.1s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--l {
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.18s var(--pt-spring-cardstock) 0.76s,
+    clip-path 0.72s cubic-bezier(0.22, 0.9, 0.32, 1) 0.74s,
+    opacity 0.22s ease 0.74s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-s4-wall-line.is-built .pt-s4-wall-seg--r {
+  rotate: 1 0 0 0deg;
+  opacity: 1;
+  transition:
+    rotate 1.22s var(--pt-spring-cardstock) 0.84s,
+    clip-path 0.86s cubic-bezier(0.22, 0.9, 0.32, 1) 0.82s,
+    opacity 0.22s ease 0.82s,
+    filter 1.45s cubic-bezier(0.38, 0, 0.22, 1);
+}
+
+.pt-stage[data-calm='true'] .pt-s4-wall-seg {
+  rotate: none;
+  opacity: 1;
+}
+
+.pt-stage[data-tod='dusk'] .pt-s4-temple-flora {
+  filter: sepia(0.18) saturate(0.95) brightness(0.9);
+}
+
+.pt-stage[data-tod='night'] .pt-s4-temple-flora {
+  filter: brightness(0.54) saturate(0.72) hue-rotate(8deg);
+}
+
+/* Cascading Grand Illumination when lighting the Nhà Lớn bronze censer */
+.pt-s4-world.is-grand-lit .pt-s4-hall-glow {
+  opacity: 1 !important;
+  transform: scale(1.16);
+  transition: opacity 0.9s ease 0.2s, transform 1.2s ease 0.2s;
+}
+
+.pt-s4-world.is-grand-lit .pt-s4-aux-glow--side-l,
+.pt-s4-world.is-grand-lit .pt-s4-aux-glow--side-r {
+  opacity: 0.95 !important;
+  transition: opacity 1s ease 0.65s;
+}
+
+.pt-s4-world.is-grand-lit .pt-s4-gate-glow,
+.pt-s4-world.is-grand-lit .pt-s4-aux-glow--pav-l {
+  opacity: 0.95 !important;
+  transition: opacity 1s ease 1.05s;
+}
+
+/* 44s Cinema progress bar duration match */
+.pt-cinema-bar__fill {
+  animation-duration: 44s !important;
+}
+
+/* ==========================================================================
+   7. LIVE-VERIFIED DEPTH, WATER GLINTS, NIGHT BALANCE & TACTILE PHYSICS
+   ========================================================================== */
+
+/* Keep Moon/Sun interactive hitbox glued closely to visible orb without 1.65s lag */
+.pt-sun-hit {
+  transition: translate 0.35s ease, opacity 0.35s ease !important;
+}
+
+/* Cut-Paper 1px Deckle Rim Light (Sun/Dusk/Moonlight catching physical cardstock edges) */
+.pt-stage[data-tod='day'] .pt-water-band__crest,
+.pt-stage[data-tod='day'] .pt-mountain-strip--near .pt-mountain-strip__tile,
+.pt-stage[data-tod='day'] .pt-s3-shore-strip {
+  filter: drop-shadow(1px -1.2px 0 rgba(255, 250, 238, 0.64)) drop-shadow(0 -2px 5px rgba(24, 38, 38, 0.14));
+}
+
+.pt-stage[data-tod='dusk'] .pt-water-band__crest,
+.pt-stage[data-tod='dusk'] .pt-mountain-strip--near .pt-mountain-strip__tile,
+.pt-stage[data-tod='dusk'] .pt-s3-shore-strip {
+  filter: sepia(0.18) saturate(0.98) brightness(0.92) drop-shadow(1.2px -1.2px 0 rgba(255, 212, 148, 0.72));
+}
+
+/* Visible Specular Glints riding directly on moving paper wave crests (Day Sun / Dusk River / Night Moon) */
+.pt-water-band--horizon::after,
+.pt-water-band--back::after,
+.pt-water-band--mid::after,
+.pt-water-band--front::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.52;
+  background: radial-gradient(
+    ellipse 24% 100% at 80% 45%,
+    rgba(255, 248, 224, 0.72) 0%,
+    rgba(255, 236, 186, 0.28) 44%,
+    transparent 76%
+  );
+  transition: opacity 0.9s ease, background 0.9s ease;
+}
+
+.pt-stage[data-tod='dusk'] .pt-water-band--horizon::after,
+.pt-stage[data-tod='dusk'] .pt-water-band--back::after,
+.pt-stage[data-tod='dusk'] .pt-water-band--mid::after,
+.pt-stage[data-tod='dusk'] .pt-water-band--front::after {
+  opacity: 0.76;
+  background: radial-gradient(
+    ellipse 34% 100% at 72% 45%,
+    rgba(255, 206, 124, 0.78) 0%,
+    rgba(232, 126, 62, 0.34) 48%,
+    transparent 78%
+  );
+}
+
+.pt-stage[data-tod='night'] .pt-water-band--horizon::after,
+.pt-stage[data-tod='night'] .pt-water-band--back::after,
+.pt-stage[data-tod='night'] .pt-water-band--mid::after,
+.pt-stage[data-tod='night'] .pt-water-band--front::after {
+  opacity: 0.72;
+  background: radial-gradient(
+    ellipse 22% 100% at 68% 45%,
+    rgba(230, 242, 255, 0.74) 0%,
+    rgba(176, 208, 238, 0.28) 45%,
+    transparent 74%
+  );
+}
+
+/* Act II Night Balance: Deepen pale-grey mountains & water so night sky, moonlight & lanterns pop */
+.pt-stage[data-scene='1'][data-tod='night'] .pt-mountain-strip__tile {
+  filter: brightness(0.56) saturate(0.78) contrast(1.08);
+}
+
+.pt-stage[data-scene='1'][data-tod='night'] .pt-water-band {
+  filter: brightness(0.62) saturate(0.84) contrast(1.08);
+}
+
+/* Boost warm oil-lantern water reflection under Ghe Sấm at Night */
+.pt-stage[data-tod='night'] .pt-fleet-ship--hero .pt-ship-reflection {
+  opacity: 0.78;
+  filter: blur(1.4px);
+}
+
+/* Act II Mid Escort Boats: lower cleanly into open water off mudbanks + waterline wakes + night lanterns */
+.pt-fleet-ship--mid-1 {
+  bottom: 16.5vh !important;
+}
+
+.pt-fleet-ship--mid-2 {
+  bottom: 16.8vh !important;
+}
+
+.pt-fleet-ship--mid-1::after,
+.pt-fleet-ship--mid-2::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 10%;
+  bottom: -2px;
+  height: 7px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(242, 248, 244, 0.56) 54%, transparent 100%);
+  filter: blur(1.2px);
+  opacity: 0.78;
+}
+
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship--mid-1::after,
+.pt-stage[data-scene='1'][data-calm='false'][data-s2-open='false'] .pt-fleet-ship--mid-2::after {
+  opacity: 0;
+}
+
+.pt-stage[data-tod='night'] .pt-ship-lantern--sm {
+  opacity: 0.92 !important;
+  box-shadow: 0 0 12px 4px rgba(255, 192, 96, 0.78), 0 0 28px 10px rgba(242, 146, 54, 0.34);
+}
+
+/* Act III Settlement: Inter-plane coastal mist & restrained dusk sunbeam (feathered left edge so 2 -> 3 slide has ZERO vertical seam!) */
+.pt-s3-atmo-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(122deg, rgba(255, 214, 148, 0.14) 16%, rgba(255, 194, 118, 0.04) 48%, transparent 74%),
+    linear-gradient(to top, rgba(248, 232, 206, 0.22) 0%, rgba(248, 232, 206, 0.06) 28%, transparent 52%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 8%, #000 28%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 8%, #000 28%, #000 100%);
+  opacity: 0;
+  transition: opacity 0.9s ease 0.55s;
+}
+
+.pt-s3-world.is-active .pt-s3-atmo-veil {
+  opacity: 0.65;
+}
+
+.pt-stage[data-tod='night'] .pt-s3-world.is-active .pt-s3-atmo-veil {
+  background: linear-gradient(to top, rgba(160, 194, 224, 0.14) 0%, transparent 46%);
+  opacity: 0.48;
+}
+
+.pt-s3-salt-basin-glint {
+  position: absolute;
+  right: 4.5%;
+  bottom: 7.4%;
+  width: min(30vw, 390px);
+  height: 18px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 232, 186, 0.38) 0px,
+    rgba(255, 232, 186, 0.38) 26px,
+    transparent 26px,
+    transparent 44px
+  );
+  filter: blur(1.8px);
+  opacity: 0.72;
+}
+
+.pt-stage[data-tod='night'] .pt-s3-salt-basin-glint {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(198, 224, 248, 0.28) 0px,
+    rgba(198, 224, 248, 0.28) 22px,
+    transparent 22px,
+    transparent 42px
+  );
+}
+
+/* Act III 4-Beat Build Progress Dots */
+.pt-s3-beat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.pt-s3-beat-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(143, 58, 36, 0.26);
+  transition: background-color 0.28s ease, transform 0.28s ease;
+}
+
+.pt-s3-beat-dots i.is-done {
+  background: #a44126;
+  transform: scale(1.2);
+}
+
+.pt-overlay[data-tod='night'] .pt-s3-beat-dots i {
+  background: rgba(235, 202, 138, 0.28);
+}
+
+.pt-overlay[data-tod='night'] .pt-s3-beat-dots i.is-done {
+  background: #e6bf7c;
+}
+
+/* Act III Drag-to-Rake Salt & Hold-to-Stoke Hearth */
+.pt-s3-salt-worker-wrap {
+  touch-action: pan-y;
+}
+
+.pt-s3-salt-worker-wrap .pt-s3-salt-worker {
+  transform: translate3d(var(--pt-rake-x, 0px), 0, 0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-s3-stilt-house.is-stoking .pt-s3-stilt-glow {
+  opacity: 1 !important;
+  transform: scale(1.38);
+  filter: brightness(1.24);
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.pt-s3-stilt-house.is-stoking .pt-s3-smoke {
+  opacity: 1 !important;
+  transform: scale(1.22, 1.32) translateY(-6px);
+  transition: opacity 0.35s ease, transform 0.5s ease;
+}
+
+/* Act IV Nhà Lớn: Night roof balance, unified fence brightness, courtyard light spill, grounded villagers & 3-depth fireflies */
+.pt-s4-sanctuary-haze {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46% 32% at 50% 62%,
+    rgba(255, 224, 168, 0.16) 0%,
+    transparent 74%
+  );
+  opacity: 0.7;
+  transition: opacity 0.8s ease;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-sanctuary-haze {
+  background: radial-gradient(
+    ellipse 52% 36% at 50% 64%,
+    rgba(255, 186, 94, 0.24) 0%,
+    rgba(242, 146, 56, 0.08) 48%,
+    transparent 76%
+  );
+  opacity: 0.92;
+}
+
+/* Dim terracotta roof at night so warm oil-lamp eave glow stands out dramatically */
+.pt-stage[data-tod='night'] .pt-s4-nha-thanh img {
+  filter: brightness(0.72) saturate(0.88) contrast(1.06) drop-shadow(0 8px 16px rgba(6, 10, 18, 0.48));
+}
+
+/* Unify brightness between Tam Quan gate flanking pillars and perimeter balustrade wall at night */
+.pt-stage[data-tod='night'] .pt-s4-wall-seg {
+  filter: brightness(0.76) saturate(0.84) sepia(0.08) contrast(1.04) drop-shadow(0 4px 8px rgba(6, 10, 18, 0.36)) !important;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-tam-quan img {
+  filter: brightness(0.76) saturate(0.86) contrast(1.06) drop-shadow(0 8px 16px rgba(6, 10, 18, 0.48));
+}
+
+/* Warm courtyard oil-lamp light spill & grounded villager contact shadow */
+.pt-stage[data-tod='night'] .pt-s4-gate-spill {
+  opacity: 0.82 !important;
+}
+
+.pt-stage[data-tod='night'] .pt-s4-courtyard-reflection {
+  opacity: 0.72 !important;
+}
+
+.pt-s4-villagers__shadow {
+  background: radial-gradient(ellipse at center, rgba(16, 12, 8, 0.54) 0%, rgba(16, 12, 8, 0.22) 55%, transparent 82%) !important;
+  filter: blur(2px);
+}
+
+/* Allow Tam Quan gate to be tapped for authentic Trống Cái Nhà Lớn */
+.pt-s4-world.is-active .pt-s4-tam-quan.is-built {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+/* Concentric Gold Sound-Ring SVG on Bronze Gong / Communal Drum strike */
+.pt-s4-sound-rings {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(44vw, 520px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.pt-s4-sound-ring {
+  stroke: rgba(246, 206, 128, 0.62);
+  stroke-width: 1.4;
+  transform-origin: 120px 120px;
+  animation: ptSoundRingExpand 1.35s cubic-bezier(0.18, 0.76, 0.28, 1) forwards;
+}
+
+.pt-s4-sound-ring--2 {
+  stroke: rgba(246, 206, 128, 0.38);
+  animation-delay: 0.18s;
+}
+
+@keyframes ptSoundRingExpand {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.15);
+  }
+}
+
+/* 3-Depth Natural Mangrove Fireflies + Oil-Lantern Magnetism */
+.pt-firefly {
+  translate: var(--pt-ff-x, 0px) var(--pt-ff-y, 0px);
+  transition: translate 0.45s ease-out;
+  box-shadow: 0 0 10px 3px rgba(255, 224, 132, 0.72), 0 0 22px 6px rgba(244, 186, 78, 0.32) !important;
+}
+
+.pt-firefly--1,
+.pt-firefly--4,
+.pt-firefly--7,
+.pt-firefly--10 {
+  width: 3.5px;
+  height: 3.5px;
+  opacity: 0.72;
+}
+
+.pt-firefly--2,
+.pt-firefly--5,
+.pt-firefly--8,
+.pt-firefly--11 {
+  width: 5.5px;
+  height: 5.5px;
+  opacity: 0.92;
+}
+
+.pt-firefly--3,
+.pt-firefly--6,
+.pt-firefly--9,
+.pt-firefly--12 {
+  width: 8px;
+  height: 8px;
+  filter: blur(1.2px);
+  opacity: 0.85;
+}
+
+/* Gió Chướng 2D Planar Wind Swipe Physics (strictly frontal 2D, gated on calm='false') */
+.pt-stage[data-calm='false'] .pt-island-tree {
+  rotate: calc(var(--pt-wind, 0) * 3.8deg);
+}
+
+.pt-stage[data-calm='false'] .pt-marsh-reed,
+.pt-stage[data-calm='false'] .pt-reeds {
+  rotate: calc(var(--pt-wind, 0) * 5.2deg);
+}
+
+.pt-stage[data-scene='1'][data-calm='false'] .pt-fleet-ship--hero .pt-ship-rocker {
+  translate: calc(var(--pt-wind, 0) * 14px) 0;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'] .pt-s4-lantern {
+  rotate: calc(var(--pt-wind, 0) * 14deg);
+}
+
+/* Smooth 2 <-> 3 conveyor start: keep Act III GPU-promoted & prevent 1-frame hero/escort transform snap */
+.pt-s3-world {
+  backface-visibility: hidden;
+  contain: layout style;
+}
+
+.pt-stage[data-scene='1'] .pt-fleet-ship--hero {
+  z-index: 12;
+}
+
+.pt-stage[data-scene='3'][data-calm='false'] .pt-s4-fg-left,
+.pt-stage[data-scene='3'][data-calm='false'] .pt-s4-fg-right {
+  rotate: calc(var(--pt-wind, 0) * 2.6deg);
+}

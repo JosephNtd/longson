@@ -389,11 +389,12 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     });
   }, [calmModeRef, withAudioCtx]);
 
-  const playSfx = useCallback((key, vol = 0.45) => {
+  const playSfx = useCallback((key, vol = 0.45, rateJitter = 0) => {
     const el = sfxPoolRef.current[key];
     if (!soundOnRef.current || !el) return;
     try {
       el.volume = Math.max(0, Math.min(1, vol * volumeRef.current));
+      el.playbackRate = rateJitter > 0 ? 1 + (Math.random() * 2 - 1) * rateJitter : 1;
       el.currentTime = 0;
       const p = el.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -402,12 +403,201 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     }
   }, []);
 
+  const playSaltRake = useCallback((speed = 1) => {
+    if (!soundOnRef.current || document.hidden) return;
+    const clamped = Math.max(0.5, Math.min(2.2, speed));
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.24 / Math.sqrt(clamped);
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.35 ? 1 : 0.25);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(2900 + clamped * 480, now);
+      hp.frequency.exponentialRampToValueAtTime(4200 + clamped * 520, now + dur);
+      hp.Q.setValueAtTime(1.6, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.min(0.16, 0.085 * clamped) * master, now + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  const playWindGust = useCallback((intensity = 1) => {
+    if (!soundOnRef.current || document.hidden) return;
+    const k = Math.max(0.45, Math.min(1.9, intensity));
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.65 + k * 0.16;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.35, now);
+      bp.frequency.setValueAtTime(240 + k * 60, now);
+      bp.frequency.exponentialRampToValueAtTime(520 + k * 220, now + 0.24);
+      bp.frequency.exponentialRampToValueAtTime(195, now + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.min(0.18, 0.11 * k) * master, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  // Cozy evening wood-ember crackle when stoking the Act III stilt-house hearth
+  const playHearthCrackle = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.52;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) {
+        const spark = Math.random() > 0.986 ? (Math.random() * 2 - 1) * 0.95 : (Math.random() * 2 - 1) * 0.12;
+        data[i] = spark;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1850, now);
+      bp.Q.setValueAtTime(0.9, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.12 * master, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [withAudioCtx]);
+
+  // Authentic low ceremonial communal drum (Trống cái Nhà Lớn — Đạo Ông Trần, 1910–1929)
+  const playVillageDrum = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(64, now + 0.34);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.24 * master, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.72);
+
+      // Crisp skin-slap transient
+      const dur = 0.06;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(420, now);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.14 * master, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(lp);
+      lp.connect(sg);
+      sg.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    });
+  }, [withAudioCtx]);
+
+  const playCardSlide = useCallback(() => {
+    if (!soundOnRef.current || calmModeRef?.current || document.hidden) return;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.34;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.8, now);
+      bp.frequency.setValueAtTime(420, now);
+      bp.frequency.exponentialRampToValueAtTime(980, now + dur * 0.72);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.09 * master, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    });
+  }, [calmModeRef, withAudioCtx]);
+
+  const pentatonicIdxRef = useRef(0);
+  const playPentatonicTouch = useCallback(() => {
+    if (!soundOnRef.current || document.hidden) return;
+    const scale = [293.66, 329.63, 392.0, 440.0, 587.33, 659.25];
+    const freq = scale[pentatonicIdxRef.current % scale.length];
+    pentatonicIdxRef.current += 1;
+    withAudioCtx((ctx) => {
+      const now = ctx.currentTime;
+      const master = volumeRef.current;
+      const dur = 0.85;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(freq * 4.2, now);
+      lp.frequency.exponentialRampToValueAtTime(freq * 1.5, now + dur * 0.7);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.052 * master, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    });
+  }, [withAudioCtx]);
+
   const playFishSplash = useCallback(
     (vol) => {
       const nowMs = performance.now();
       if (document.hidden || nowMs - lastFishSfxRef.current <= 1200) return;
       lastFishSfxRef.current = nowMs;
-      playSfx('fish', vol);
+      playSfx('fish', vol, 0.12);
     },
     [playSfx]
   );
@@ -617,5 +807,11 @@ export function usePaperAudio(sceneIdxRef, todRef, calmModeRef) {
     playPaperStageOpen,
     playTempleChime,
     playButotaiOpen,
+    playSaltRake,
+    playWindGust,
+    playHearthCrackle,
+    playVillageDrum,
+    playCardSlide,
+    playPentatonicTouch,
   };
 }

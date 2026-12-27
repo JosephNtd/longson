@@ -12,7 +12,7 @@ const ApertureMedallionHalf = memo(function ApertureMedallionHalf({ side }) {
       <div className="pt-bt-aperture__disc">
         <img
           className="pt-bt-aperture__img"
-          src={`${ASSET_BASE}/bt-longson-emblem.jpg`}
+          src={`${ASSET_BASE}/bt-longson-emblem.webp`}
           alt=""
           decoding="async"
         />

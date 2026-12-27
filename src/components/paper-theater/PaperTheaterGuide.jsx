@@ -24,11 +24,11 @@ const PaperTheaterGuide = memo(function PaperTheaterGuide({
           // Gentle label sits cleanly BELOW the Gentle button, right-aligned inside viewport (arrow goes up to Gentle)
           const calmLabelRight = Math.max(20, vw - Math.min(vw - 20, cx + 60));
           const calmWireStartX = cx - 4;
-          // Sun/Moon label flips to LEFT when orb is on the right half so it never clips off-screen or hits topbar labels
+          // Sun/Moon label flips to LEFT when orb is on the right half, kept close to orb so it never touches center explore arrow
           const orbTipX = orbOnRight ? orbLeft - 10 : orbRight + 10;
-          const orbWireEndX = orbOnRight ? orbTipX - 74 : orbTipX + 74;
-          const orbLabelY = orbOnRight ? Math.max(calmY + 46, orbY + 14) : orbY + 14;
-          const orbLabelRight = Math.max(24, vw - (orbWireEndX - 8));
+          const orbWireEndX = orbOnRight ? orbTipX - 54 : orbTipX + 54;
+          const orbLabelY = orbOnRight ? Math.max(calmY + 56, orbY + 28) : orbY + 14;
+          const orbLabelRight = Math.max(24, vw - (orbWireEndX - 6));
 
           return (
             <>
@@ -125,7 +125,7 @@ const PaperTheaterGuide = memo(function PaperTheaterGuide({
                 className="pt-guide__note pt-guide__note--pinned"
                 style={{ right: calmLabelRight, top: calmY - 6, textAlign: 'right' }}
               >
-                {isEn ? 'Pause motion for calmer eyes' : 'Bật Dịu mắt nếu muốn nhẹ mắt'}
+                {isEn ? 'Pause motion for a still view' : 'Bật Xem tĩnh nếu muốn dừng chuyển động'}
               </p>
 
               <p
@@ -215,8 +215,8 @@ const PaperTheaterGuide = memo(function PaperTheaterGuide({
             {isEn ? 'Tap the sun to change time of day, and try tapping objects around the scene.' : 'Chạm mặt trời đổi sáng tối, và thử chạm vào cò, thuyền hay nhà sàn.'}
           </li>
           <li>
-            <strong>{isEn ? 'Sound & Gentle view:' : 'Âm thanh & Dịu mắt:'}</strong>{' '}
-            {isEn ? 'Toggle river ambience or gentle mode on the top bar.' : 'Bật tiếng sông nước hoặc chọn Dịu mắt ở thanh trên cùng.'}
+            <strong>{isEn ? 'Sound & Still view:' : 'Âm thanh & Xem tĩnh:'}</strong>{' '}
+            {isEn ? 'Toggle river ambience or still mode on the top bar.' : 'Bật tiếng sông nước hoặc chọn Xem tĩnh ở thanh trên cùng.'}
           </li>
         </ul>
         <button type="button" className="pt-guide__mobile-btn" onClick={onDismiss}>
