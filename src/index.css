@@ -4380,4 +4380,10 @@ a:focus-visible,
   .hero-sky-flock {
     display: none;
   }
+
+  /* Ô số (SplitNumber): GSAP không chạy nên dải cuộn lên đứng ở ô đầu, tức là số giả.
+     Đặt sẵn ở ô cuối, cùng vị trí với yPercent: -80 trong App.jsx và ChapterTourism.jsx. */
+  .digit-reel-strip[data-dir="up"] {
+    transform: translateY(-80%);
+  }
 }
