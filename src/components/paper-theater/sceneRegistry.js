@@ -65,6 +65,7 @@ export function getSceneMeta(index) {
 /**
  * Data-driven Cinema Story Mode cue timeline (44s Kamishibai short film).
  * Includes gentle 1-line storyteller narrations and a serene Act IV Epilogue climax.
+ * Cue `action: 'caption'` chỉ đổi câu kể: giờ của câu tách khỏi giờ chạy cảnh để mỗi câu đứng ít nhất 4,5 giây.
  */
 export const CINEMA_CUES = [
   {
@@ -78,9 +79,10 @@ export const CINEMA_CUES = [
     },
   },
   { atMs: 0, action: 'goSceneIfDifferent', sceneIdx: 0 },
+  { atMs: 3200, action: 'triggerEgret', requireScene: 0 },
   {
-    atMs: 3200,
-    action: 'triggerEgret',
+    atMs: 5200,
+    action: 'caption',
     requireScene: 0,
     caption: {
       vi: 'Đàn cò trắng cất cánh trên làn sương sớm dưới chân núi Nứa.',
@@ -96,11 +98,10 @@ export const CINEMA_CUES = [
       en: 'In 1900, Ông Trần’s Ghe Sấm fleet sails across Gành Rái Bay toward the island…',
     },
   },
+  { atMs: 12200, action: 'windGust', sfx: 'boat', vol: 0.3 },
   {
-    atMs: 12200,
-    action: 'windGust',
-    sfx: 'boat',
-    vol: 0.3,
+    atMs: 15000,
+    action: 'caption',
     caption: {
       vi: 'Gió biển căng buồm đưa hai mươi con người mở cõi cập vào cửa rạch.',
       en: 'A sea breeze fills the sails as twenty pioneers approach the creek mouth.',
@@ -116,9 +117,10 @@ export const CINEMA_CUES = [
     },
   },
   { atMs: 21400, action: 'resetSettlement', requireScene: 2 },
+  { atMs: 21800, action: 'buildSettlement', requireScene: 2 },
   {
-    atMs: 21800,
-    action: 'buildSettlement',
+    atMs: 24200,
+    action: 'caption',
     requireScene: 2,
     caption: {
       vi: 'Từng nhịp cột gỗ, mái lá dừa nước nối nhau thành mái ấm đầu tiên giữa rừng đước.',
@@ -135,9 +137,10 @@ export const CINEMA_CUES = [
       en: '1910 – 1929: From the first sanctuary hall, the Nhà Lớn complex glows beneath the mountain.',
     },
   },
+  { atMs: 34600, action: 'lightIncense', requireScene: 3 },
   {
-    atMs: 34600,
-    action: 'lightIncense',
+    atMs: 37400,
+    action: 'caption',
     requireScene: 3,
     caption: {
       vi: 'Một nén hương trầm tỏa khói "Bình an" — giữ trọn nếp sống nghĩa tình qua hơn một thế kỷ.',

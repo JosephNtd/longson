@@ -13,6 +13,8 @@
   overflow: hidden;
   background: #e2d8c3;
   overscroll-behavior: none;
+  /* Vuốt ngang là để lia cảnh, không cho trình duyệt hiểu là lùi về trang trước */
+  touch-action: pan-y pinch-zoom;
 }
 
 .pt-desk-backdrop {

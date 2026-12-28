@@ -1,0 +1,233 @@
+/* ==========================================================================
+   PAPER THEATER — LỜI KỂ CỦA "KỂ CHUYỆN" & THANH KẾT
+   Cả hai thay chỗ dải chữ ở chân tranh, nên không che cảnh phía trên.
+   ========================================================================== */
+
+.pt-cinema-narration,
+.pt-epilogue-bar {
+  --pt-bar-bg: #efe7d5;
+  --pt-bar-ink: #2b2720;
+  --pt-bar-rule: rgba(59, 49, 41, 0.2);
+  --pt-bar-accent: #8f3a24;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1236;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px max(20px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  border-top: 1px solid var(--pt-bar-rule);
+  background: var(--pt-bar-bg);
+  color: var(--pt-bar-ink);
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.38;
+  text-align: center;
+  transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+  animation: ptStoryBarIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pt-overlay[data-tod='dusk'] .pt-cinema-narration,
+.pt-overlay[data-tod='dusk'] .pt-epilogue-bar {
+  --pt-bar-bg: #e4ccae;
+  --pt-bar-ink: #2d1c12;
+  --pt-bar-rule: rgba(68, 42, 28, 0.26);
+  --pt-bar-accent: #862a15;
+}
+
+.pt-overlay[data-tod='night'] .pt-cinema-narration,
+.pt-overlay[data-tod='night'] .pt-epilogue-bar {
+  --pt-bar-bg: #1b2935;
+  --pt-bar-ink: #f3ecda;
+  --pt-bar-rule: rgba(243, 236, 218, 0.22);
+  --pt-bar-accent: #e6bf7c;
+}
+
+.pt-cinema-narration {
+  pointer-events: none;
+}
+
+.pt-cinema-narration__line {
+  animation: ptNarrationIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  text-wrap: balance;
+}
+
+.pt-epilogue-bar {
+  gap: 10px 22px;
+}
+
+.pt-epilogue-bar__text {
+  text-wrap: balance;
+}
+
+.pt-epilogue-bar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pt-epilogue-bar__btn,
+.pt-epilogue-bar__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--pt-bar-accent);
+  font-family: var(--font-sans, 'Be Vietnam Pro', sans-serif);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pt-epilogue-bar__btn {
+  padding: 0 13px;
+  border-color: color-mix(in srgb, var(--pt-bar-accent) 42%, transparent);
+}
+
+.pt-epilogue-bar__close {
+  width: 30px;
+  font-size: 19px;
+}
+
+.pt-epilogue-bar__btn:hover,
+.pt-epilogue-bar__close:hover {
+  background: color-mix(in srgb, var(--pt-bar-accent) 12%, transparent);
+}
+
+.pt-epilogue-bar .pt-epilogue-bar__btn:focus-visible,
+.pt-epilogue-bar .pt-epilogue-bar__close:focus-visible {
+  border-radius: 99px;
+}
+
+@keyframes ptStoryBarIn {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes ptNarrationIn {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.pt-stage[data-calm='true'] ~ .pt-cinema-narration,
+.pt-stage[data-calm='true'] ~ .pt-epilogue-bar,
+.pt-stage[data-calm='true'] ~ .pt-cinema-narration .pt-cinema-narration__line {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-cinema-narration,
+  .pt-cinema-narration__line,
+  .pt-epilogue-bar {
+    animation: none;
+  }
+}
+
+/* Màn hẹp: chữ xuống hai dòng, thanh cao hơn, nên thanh số hồi nhích lên theo (điện thoại thì cả thẻ ghi chú, vì thẻ nằm ở cạnh dưới) */
+.pt-overlay .pt-scene-nav {
+  translate: 0 calc(var(--pt-lift, 0px) * -1);
+  transition:
+    opacity 0.32s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 960px) {
+  .pt-epilogue-bar ~ * {
+    --pt-lift: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pt-cinema-narration,
+  .pt-epilogue-bar {
+    font-size: 14.5px;
+    padding: 8px max(16px, env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .pt-cinema-narration {
+    min-height: 58px;
+  }
+
+  .pt-cinema-narration ~ * {
+    --pt-lift: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .pt-overlay .pt-hotspot-card.pt-paper-slip {
+    translate: 0 calc(var(--pt-lift, 0px) * -1);
+  }
+
+  .pt-epilogue-bar {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 11px;
+    padding-bottom: calc(11px + env(safe-area-inset-bottom));
+  }
+
+  .pt-epilogue-bar__text {
+    max-width: 34ch;
+  }
+
+  .pt-epilogue-bar__btn,
+  .pt-epilogue-bar__close {
+    height: 36px;
+  }
+
+  .pt-epilogue-bar__close {
+    width: 36px;
+  }
+
+  .pt-epilogue-bar ~ * {
+    --pt-lift: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Đang kể thì thanh trên có thêm nút Tạm dừng: điện thoại chỉ còn hình cho đủ chỗ, không gãy chữ "Quay lại" */
+@media (max-width: 640px) {
+  .pt-cinema-pause-btn {
+    justify-content: center;
+    width: 30px;
+    padding: 0;
+  }
+
+  .pt-cinema-pause-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .pt-cinema-narration {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 920px) and (max-height: 500px) {
+  .pt-cinema-narration,
+  .pt-epilogue-bar {
+    flex-direction: row;
+    min-height: 34px;
+    padding-top: 5px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    font-size: clamp(12px, 2.1vw, 13.5px);
+  }
+
+  .pt-cinema-narration ~ * {
+    --pt-lift: calc(30px + env(safe-area-inset-bottom));
+  }
+
+  .pt-epilogue-bar ~ * {
+    --pt-lift: calc(40px + env(safe-area-inset-bottom));
+  }
+}
