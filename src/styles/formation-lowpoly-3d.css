@@ -17,13 +17,15 @@
   overflow: visible;
 }
 
-/* ghim sát 4 mép tránh hở nền khi thanh địa chỉ ẩn hiện */
+/* Đứng yên trong khung cuộn bằng sticky, không dùng fixed: con trỏ hay ngón tay đang nằm trên ghe, nhà, thanh mốc thì cuộn vẫn tới được khung cuộn.
+   Cao 100dvh tránh hở nền khi thanh địa chỉ ẩn hiện; lề dưới âm để đoạn đường cuộn dài đúng bằng .flp-scroll-runway. */
 .flp-section--modal .flp-stage {
-  position: fixed;
-  inset: 0;
+  position: sticky;
+  top: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   min-height: 0;
+  margin-bottom: -100dvh;
   pointer-events: none;
 }
 
@@ -40,6 +42,11 @@
   background: #F5F1E8;
   overscroll-behavior: none;
   overscroll-behavior-y: none;
+  scrollbar-width: none;
+}
+
+.flp-modal-overlay::-webkit-scrollbar {
+  display: none;
 }
 
 .flp-modal-topbar {

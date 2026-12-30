@@ -57,6 +57,9 @@ function pulseClass(el, className) {
   });
 }
 
+// Lời kể và câu kết: dấu gạch đi liền chữ đứng trước, không rơi xuống đầu dòng
+const storyText = (text) => viText(text).replace(/ ([–—])/g, '\u00A0$1');
+
 const FormationPaperTheater = memo(function FormationPaperTheater({
   storyData,
   initialSceneIdx = 0,
@@ -1884,16 +1887,18 @@ const FormationPaperTheater = memo(function FormationPaperTheater({
 
       {cinemaPlaying && cinemaCaption && (
         <div className="pt-cinema-narration" role="status" aria-live="polite">
-          {cinemaCaption}
+          <span key={cinemaCaption} className="pt-cinema-narration__line">{storyText(cinemaCaption)}</span>
         </div>
       )}
 
       {showEpilogue && !cinemaPlaying && sceneIdx === 3 && (
         <aside className="pt-epilogue-bar" aria-label={isEn ? 'Story epilogue' : 'Lời kết hành trình'}>
           <span className="pt-epilogue-bar__text">
-            {isEn
-              ? 'From wild mangrove estuary to Nhà Lớn — over a century of Long Sơn heritage.'
-              : 'Từ cửa biển hoang sơ đến mái Nhà Lớn — hơn một thế kỷ nghĩa tình Long Sơn.'}
+            {storyText(
+              isEn
+                ? 'From wild mangrove estuary to Nhà Lớn — over a century of Long Sơn heritage.'
+                : 'Từ cửa biển hoang sơ đến mái Nhà Lớn — hơn một thế kỷ nghĩa tình Long Sơn.'
+            )}
           </span>
           <span className="pt-epilogue-bar__actions">
             <button

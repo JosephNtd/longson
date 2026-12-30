@@ -162,9 +162,12 @@
   }
 }
 
-.pt-copy {
-  top: clamp(78px, min(11vh, 11.5dvh), 118px);
-  left: clamp(54px, 5.6vw, 92px);
+/* Màn từ 920px trở xuống: vị trí khối chữ do pt-hud-transitions.css đặt (giữa màn, đứng yên khi lia cảnh). */
+@media (min-width: 921px) {
+  .pt-copy {
+    top: clamp(78px, min(11vh, 11.5dvh), 118px);
+    left: clamp(54px, 5.6vw, 92px);
+  }
 }
 
 @media (max-width: 767px) {
@@ -181,10 +184,6 @@
 
   .pt-topbar__left {
     padding-right: 8px;
-  }
-
-  .pt-copy {
-    left: 18px;
   }
 }
 
